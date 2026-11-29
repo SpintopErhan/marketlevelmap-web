@@ -401,6 +401,19 @@ the DO / WO / MO / ATH key levels).
 The home page no longer has the market context card or a weekly outlook link; its events card is full width.
 Header: the two-row header now starts below 1320 px (was 1180), so the longer menu never overflows.
 
+## Section images
+
+`assets/section-png.js` (29 Nov 2026): a "Download image / Görseli indir" button for every section marked
+`data-png="<name>"` (optional `data-png-slot`: where the button goes; else top right). On the market map page: the map
+with the breadth (`market-map`, in the map's header), Fed and inflation (`fed-inflation`), ETF flows (`etf-flows`),
+performance (`performance`) and market context (`market-context`); "Levels and structure" and the monthly returns
+keep their own drawn PNGs. A click draws the section as it is on screen (current theme, twice the screen size) with a
+line "MarketLevelMap · marketlevelmap.com · date" under it, without the buttons and ⓘ icons, as
+`marketlevelmap-<name>-<date>.png`; a section without its own background gets a 24 px frame (measured on the page with
+the frame on, so nothing is cut). The drawing uses html-to-image 1.11.11 (the browser's own rendering through SVG; it
+handles the site's CSS variables and color-mix), loaded from unpkg on the first click only. A section its script
+rebuilds (the Fed card) gets its button back.
+
 ## Back to top
 
 `assets/to-top.js` (28 Nov 2026): a round ↑ button at the bottom right that appears once a page has been scrolled
