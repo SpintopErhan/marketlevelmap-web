@@ -289,7 +289,13 @@ page in its own unminimised window.
   screen), brightness by the 99th percentile of the visible cells, approached gradually so colours do not jump
   between frames (power 0.9, so only clear walls glow; a venue whose book is briefly unusable keeps its last
   column for 15 s; a dark ramp on
-  the light theme). A legend under the title explains the marks. On top: the price line, big trades (≥5× the venue's running average, circles), liquidations on futures
+  the light theme). A legend under the title explains the marks. **Wide range**: the −/+ steps go on to ±5/10/20/35%; beyond ±1%
+  a second, coarser layer is drawn (`sampleWide`): every 10 s, buckets of 0.1% of the price (rounded 1-2-5), as far
+  as the books reach up to ±35%, kept for 60 minutes (about 1 MB); power 0.6 there so far walls show next to the
+  heavy book near the price; the price line still comes from the 1 s samples. A line under the map gives how far
+  each shown venue's book reached at the last sample ("Coinbase ±35%+ · Binance ±4.2% · OKX ±0.3%"): on spot only
+  Coinbase (full level2 book) and partly Binance (5000-level snapshot plus updates) reach far; futures books
+  (1000/400/500 levels) stay near the price. On top: the price line, big trades (≥5× the venue's running average, circles), liquidations on futures
   (squares) and the Critical Zones bands. "Full screen" uses the Fullscreen API, else a fixed overlay.
 - **Wall marks** on the heatmap (`detectWalls`): a wall is a bucket with ≥5× the median resting size within ±0.5%.
   Pulled (×): a wall within ±0.15% of the price shrinks by ≥70% in 3 s while <30% of the drop traded there and the
