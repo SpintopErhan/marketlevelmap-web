@@ -415,6 +415,17 @@ handles the site's CSS variables and color-mix), kept with the site in `assets/v
 and loaded on the first click only. A section its script
 rebuilds (the Fed card) gets its button back.
 
+## Third-party libraries (kept with the site)
+
+Since 29 Nov 2026 no page loads code from another host: the two outside libraries are copies in `assets/vendor/`,
+each with its licence file beside it, byte for byte the npm release (checked with sha256):
+- `lightweight-charts-5.2.1.standalone.production.js` (TradingView Lightweight Charts, Apache 2.0,
+  `lightweight-charts.LICENSE`; its own licence header kept), loaded by `assets/live-chart.js` (analysis page, multi
+  view) and `etf.html`. Before, from unpkg: a visitor whose network blocked unpkg saw no charts.
+- `html-to-image-1.11.11.js` (MIT, `html-to-image.LICENSE`), loaded by `assets/section-png.js` on the first click.
+The privacy pages say the chart libraries are served by the site. To update one: put the new release's file next to
+the old with its version in the name, change the path, keep the licence file.
+
 ## Back to top
 
 `assets/to-top.js` (28 Nov 2026): a round ↑ button at the bottom right that appears once a page has been scrolled
