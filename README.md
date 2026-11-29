@@ -293,7 +293,14 @@ page in its own unminimised window.
   a second, coarser layer is drawn (`sampleWide`): every 10 s, buckets of 0.1% of the price (rounded 1-2-5), as far
   as the books reach up to ±35%, kept for 60 minutes (about 1 MB); power 0.6 there so far walls show next to the
   heavy book near the price; the price line still comes from the 1 s samples; wall marks, big trades and
-  liquidations are left out there (they pile up on the price line at that scale). A line under the map gives how far
+  liquidations are left out there (they pile up on the price line at that scale).
+- **Volume profile strip** on the heatmap: its own column between the map and the price axis (9% of the width,
+  48–110 px), on the map's price axis, bars from the right, the busiest visible bucket brighter. Up to ±1%: the
+  session's traded volume of the shown venues (the profile panel's data, venue prices scaled like the book). On the
+  wide range: the last 7/30/90 days (30 by default, `mlm-flow-vpdays`; buttons under the map) from the site's 1-hour
+  candles (`data.marketlevelmap.com/candles/<PAIR>/1h/`: latest plus the last three monthly archives, loaded once on
+  the first wide view), each hour's volume spread evenly between its low and high in the wide layer's buckets — an
+  approximation, Binance spot volume only. Assets without candle files say so. A line under the map gives how far
   each shown venue's book reached at the last sample ("Coinbase ±35%+ · Binance ±4.2% · OKX ±0.3%"): on spot only
   Coinbase (full level2 book) and partly Binance (5000-level snapshot plus updates) reach far; futures books
   (1000/400/500 levels) stay near the price. On top: the price line, big trades (≥5× the venue's running average, circles), liquidations on futures
