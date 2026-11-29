@@ -411,7 +411,8 @@ keep their own drawn PNGs. A click draws the section as it is on screen (current
 line "MarketLevelMap · marketlevelmap.com · date" under it, without the buttons and ⓘ icons, as
 `marketlevelmap-<name>-<date>.png`; a section without its own background gets a 24 px frame (measured on the page with
 the frame on, so nothing is cut). The drawing uses html-to-image 1.11.11 (the browser's own rendering through SVG; it
-handles the site's CSS variables and color-mix), loaded from unpkg on the first click only. A section its script
+handles the site's CSS variables and color-mix), kept with the site in `assets/vendor/` (MIT, licence file beside it)
+and loaded on the first click only. A section its script
 rebuilds (the Fed card) gets its button back.
 
 ## Back to top
