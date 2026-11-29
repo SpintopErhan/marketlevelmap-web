@@ -732,6 +732,14 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
   or COMEX names; the allowed types are equity, etf, fund, token, spot, perp, future, option, index, and the search goes
   through /v3/resolve. Part 7 lists the "future", "index" and "spot" instruments in short (symbol · type · name) and
   asks /v3/resolve for gold, silver, XAU, XAG, GC, SI, DXY and SPX.
+- Part 7 found (29 Nov 2026): no "future" instruments at all; 11 indices (Nasdaq-100, Nasdaq Composite, S&P 100,
+  S&P MidCap 400, Dow Jones Transportation and Utility, SOX, VIX, NYSE Composite, two Keystone indices), but no S&P 500,
+  Dow Jones Industrial or DXY; no gold or silver spot or futures. Gold only as tokens (PAXG, Tether Gold XAUT) or the
+  GLD fund; silver only as the SLV fund. So the macro tiles' DXY, US 10Y, gold and silver stay with Yahoo / Swissquote;
+  Nasdaq-100 (NDX.INDX) and SPY (for the S&P 500) could come from SoSoValue later (Worker plan).
+- **Decision (29 Nov 2026):** nothing more is taken from SoSoValue for now. What the site uses stays as it is: the ETF
+  flows (`/api/etf-flows`), the FOMC probabilities and the CPI / core PCE history (`/api/fed`). The admin probe stays
+  for later checks.
 - No Fed decision history exists in SoSoValue (admin probe parts 4 and 5: "event not found" for every name tried),
   hence FRED. Everything else from SoSoValue waits for the Worker plan (December 2026).
 
