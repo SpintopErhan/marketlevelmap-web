@@ -294,6 +294,8 @@ page in its own unminimised window.
   as the books reach up to ±35%, kept for 60 minutes (about 1 MB); power 0.6 there so far walls show next to the
   heavy book near the price; the price line still comes from the 1 s samples; wall marks, big trades and
   liquidations are left out there (they pile up on the price line at that scale).
+- **Height**: the heatmap card is two board rows high by default (3x2; 380 px on phones) so the wide range has room;
+  layouts saved before (no `v: 2`) get a one-row heatmap raised to two rows once.
 - **Volume profile strip** on the heatmap: its own column between the map and the price axis (9% of the width,
   48–110 px), on the map's price axis, bars from the right, the busiest visible bucket brighter. Up to ±1%: the
   session's traded volume of the shown venues (the profile panel's data, venue prices scaled like the book). On the
