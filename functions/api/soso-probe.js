@@ -1,7 +1,7 @@
 // Admin-only check of which SoSoValue API data the site's key can read (README "ETF flows"). GET
-// /api/soso-probe?part=1|2|3|4|5: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
+// /api/soso-probe?part=1|2|3|4|5|6: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
 // per endpoint only the HTTP status, SoSoValue's code and message, the row count, the date range and the field names —
-// never the data itself (parts 4 and 5 also a short sample: README "Fed meetings"). Run the parts a minute apart.
+// never the data itself (parts 4 to 6 also a short sample: README "Fed meetings"). Run the parts a minute apart.
 import { adminUser } from "./auth/[[path]].js";
 import { reserve } from "./etf-flows.js";
 
@@ -75,8 +75,24 @@ export const PARTS = {
     ["Fed decision: Federal Funds Target Rate", V1 + "/macro/events/" + encodeURIComponent("Federal Funds Target Rate") + "/history?limit=60"],
     ["SOFR history", V1 + "/macro/rates/sofr/history?limit=60"],
   ],
+  // Gold and silver (29 Nov 2026): which instrument types the v3 catalogue has, a search, the gold and silver ETFs'
+  // candles (GLD, SLV: fund share prices, not the ounce) and a few guessed names for spot or futures gold and silver.
+  6: [
+    ["v3 instruments: commodity", V3 + "/instruments?type=commodity&limit=20"],
+    ["v3 instruments: futures", V3 + "/instruments?type=futures&limit=20"],
+    ["v3 instruments: forex", V3 + "/instruments?type=forex&limit=20"],
+    ["v3 instruments: index", V3 + "/instruments?type=index&limit=20"],
+    ["v3 search: gold", V3 + "/instruments?q=gold&limit=20"],
+    ["v3 search: XAU", V3 + "/instruments?search=XAU&limit=20"],
+    ["GLD daily candles", V3 + "/instruments/GLD.US/candles?interval=1d&limit=5"],
+    ["SLV daily candles", V3 + "/instruments/SLV.US/candles?interval=1d&limit=5"],
+    ["XAUUSD quote", V3 + "/instruments/XAUUSD/quote"],
+    ["XAU-USD spot quote", V3 + "/instruments/XAU-USD.SPOT/quote"],
+    ["GC futures quote", V3 + "/instruments/GC.COMEX/quote"],
+    ["PAXG spot candles (Binance)", V3 + "/instruments/PAXG-USDT.BINANCE/candles?interval=1d&limit=5"],
+  ],
 };
-const SAMPLE_PARTS = new Set([4, 5]);
+const SAMPLE_PARTS = new Set([4, 5, 6]);
 // A short look at the data itself: the chart list's names in full, else the first rows (or the object), cut short.
 export function sample(body, name) {
   const rows = rowsOf(body);
