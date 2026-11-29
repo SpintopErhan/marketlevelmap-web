@@ -2,11 +2,11 @@
    button; data-png-slot="<selector inside the section>" says where it goes (appended there), else it floats at the
    section's top right. A click draws the section as a PNG (twice the screen size, in the current theme) with a line
    "MarketLevelMap · marketlevelmap.com · date" under it, without the buttons and ⓘ icons, and saves it as
-   marketlevelmap-<name>-<date>.png. The drawing uses html-to-image (the browser's own rendering through SVG), loaded
-   from unpkg on the first click only. A section that is rebuilt by its script gets its button back. */
+   marketlevelmap-<name>-<date>.png. The drawing uses html-to-image (the browser's own rendering through SVG), a copy kept
+   in assets/vendor (MIT), loaded on the first click only. A section that is rebuilt by its script gets its button back. */
 (function () {
   "use strict";
-  var LIB = "https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js";
+  var LIB = "/assets/vendor/html-to-image-1.11.11.js"; // a copy kept with the site (MIT), so no outside host is needed
   var WORDS = { en: { dl: "Download image", busy: "Preparing…", fail: "Could not be made" }, tr: { dl: "Görseli indir", busy: "Hazırlanıyor…", fail: "Hazırlanamadı" } };
   var CSS = ".png-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
     ".png-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.png-btn:disabled{opacity:.6;cursor:default}.png-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
