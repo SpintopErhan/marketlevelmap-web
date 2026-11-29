@@ -292,7 +292,8 @@ page in its own unminimised window.
   the light theme). A legend under the title explains the marks. **Wide range**: the −/+ steps go on to ±5/10/20/35%; beyond ±1%
   a second, coarser layer is drawn (`sampleWide`): every 10 s, buckets of 0.1% of the price (rounded 1-2-5), as far
   as the books reach up to ±35%, kept for 60 minutes (about 1 MB); power 0.6 there so far walls show next to the
-  heavy book near the price; the price line still comes from the 1 s samples. A line under the map gives how far
+  heavy book near the price; the price line still comes from the 1 s samples; wall marks, big trades and
+  liquidations are left out there (they pile up on the price line at that scale). A line under the map gives how far
   each shown venue's book reached at the last sample ("Coinbase ±35%+ · Binance ±4.2% · OKX ±0.3%"): on spot only
   Coinbase (full level2 book) and partly Binance (5000-level snapshot plus updates) reach far; futures books
   (1000/400/500 levels) stay near the price. On top: the price line, big trades (≥5× the venue's running average, circles), liquidations on futures
