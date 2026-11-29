@@ -44,7 +44,7 @@
       noteF: "Live data from Binance, OKX and Bybit USDT perpetuals, read directly by your browser. Nothing is recorded; the flow stops when you leave the page. Prices are perpetual prices; zones come from the spot analysis. For information only, not a signal.",
       heat: "Liquidity heatmap", heatSub: "resting orders by price over time · since the page opened", heatFull: "Full screen", heatExit: "Close",
       heatNote: "Brighter = more resting orders at that price. Line: price; circles: big trades (≥5× average){liq}; bands: analysis zones. The map fills while the page is open.",
-      heatLiq: "; squares: liquidations", pngBtn: "Save PNG", pngSub: "{market} · {venues} · {time} UTC", pngNote: "Live order flow · for information only, not investment advice", lgAbs: "Absorption", lgPull: "Pulled wall", lgBuy: "Big buy", lgSell: "Big sell", lgLiq: "Liquidation", lgZone: "Analysis zone", lgFew: "few", lgMany: "many resting orders", heatNow: "now", heatMin: "−{m} min", heatZoom: "Price range ±{r}",
+      heatLiq: "; squares: liquidations", pngBtn: "Download image", lgAbs: "Absorption", lgPull: "Pulled wall", lgBuy: "Big buy", lgSell: "Big sell", lgLiq: "Liquidation", lgZone: "Analysis zone", lgFew: "few", lgMany: "many resting orders", heatNow: "now", heatMin: "−{m} min", heatZoom: "Price range ±{r}",
       note: "Live data from Binance, OKX and Coinbase spot, read directly by your browser. Nothing is recorded; the flow stops when you leave the page. In the combined book, Coinbase (USD) prices are aligned to USDT. For information only, not a signal."
     },
     tr: {
@@ -85,7 +85,7 @@
       noteF: "Canlı veri: Binance, OKX ve Bybit USDT sürekli vadeli; doğrudan tarayıcınız okur. Hiçbir veri kaydedilmez; sayfadan çıkınca akış durur. Fiyatlar vadeli fiyatlarıdır; bölgeler spot analizinden gelir. Bilgi amaçlıdır, sinyal değildir.",
       heat: "Likidite ısı haritası", heatSub: "fiyata göre bekleyen emirler, zaman içinde · sayfa açıldığından beri", heatFull: "Tam ekran", heatExit: "Kapat",
       heatNote: "Daha parlak = o fiyatta daha çok bekleyen emir. Çizgi: fiyat; daireler: büyük işlemler (ortalamanın ≥5 katı){liq}; bantlar: analiz bölgeleri. Harita sayfa açık kaldıkça dolar.",
-      heatLiq: "; kareler: likidasyonlar", pngBtn: "PNG indir", pngSub: "{market} · {venues} · {time} UTC", pngNote: "Canlı emir akışı · bilgi amaçlıdır, yatırım tavsiyesi değildir", lgAbs: "Emilim", lgPull: "Çekilen duvar", lgBuy: "Büyük alış", lgSell: "Büyük satış", lgLiq: "Likidasyon", lgZone: "Analiz bölgesi", lgFew: "az", lgMany: "çok bekleyen emir", heatNow: "şimdi", heatMin: "−{m} dk", heatZoom: "Fiyat aralığı ±{r}",
+      heatLiq: "; kareler: likidasyonlar", pngBtn: "Görseli indir", lgAbs: "Emilim", lgPull: "Çekilen duvar", lgBuy: "Büyük alış", lgSell: "Büyük satış", lgLiq: "Likidasyon", lgZone: "Analiz bölgesi", lgFew: "az", lgMany: "çok bekleyen emir", heatNow: "şimdi", heatMin: "−{m} dk", heatZoom: "Fiyat aralığı ±{r}",
       note: "Canlı veri: Binance, OKX ve Coinbase spot; doğrudan tarayıcınız okur. Hiçbir veri kaydedilmez; sayfadan çıkınca akış durur. Birleşik defterde Coinbase (USD) fiyatları USDT'ye hizalanır. Bilgi amaçlıdır, sinyal değildir."
     }
   };
@@ -805,7 +805,7 @@
     var RANGES = [0.001, 0.0025, 0.005, 0.01];
     function zoom(dir) { var i = RANGES.indexOf(heatRange) + dir; heatRange = RANGES[Math.max(0, Math.min(RANGES.length - 1, i))]; drawHeat(); }
     $("fl-heat-in").addEventListener("click", function () { zoom(-1); });
-    $("fl-png").addEventListener("click", function () { drawHeat(); exportPng(); });
+    $("fl-png").addEventListener("click", function () { drawHeat(); shootFlow(this); });
     $("fl-heat-out").addEventListener("click", function () { zoom(1); });
     $("fl-heat").addEventListener("wheel", function (e) { if (!card.classList.contains("fs") && !document.fullscreenElement) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });
     function setFull(on) { card.classList.toggle("fs", on); $("fl-heat-fs").textContent = on ? w().heatExit : w().heatFull; setTimeout(drawHeat, 50); }
@@ -819,55 +819,6 @@
     setInterval(function () { pulse(); drawHeat(); }, 1000);
   }
 
-  // ─── PNG export (for X posts) ────────────────────────────────────────────
-  // 1600×900 in the page's theme: title, the context line, the heatmap, CVD and depth as drawn on the page, and the
-  // key figures (zone flow, CVD, buy/sell; futures: funding, OI, liquidations).
-  function exportPng() {
-    var t = w(), W = 1600, H = 900, c = document.createElement("canvas"); c.width = W; c.height = H;
-    var g = c.getContext("2d"), bg = cssVar("--bg"), panel = cssVar("--panel"), line = cssVar("--line"), fg = cssVar("--fg"), muted = cssVar("--muted"), font = " Inter, 'Segoe UI', system-ui, sans-serif";
-    function txt(s2, x, y, size, weight, color, align) { g.font = (weight || 500) + " " + size + "px" + font; g.fillStyle = color || fg; g.textAlign = align || "left"; g.textBaseline = "alphabetic"; g.fillText(s2, x, y); }
-    function fit(s2, size, weight, max) { g.font = (weight || 500) + " " + size + "px" + font; if (g.measureText(s2).width <= max) return s2; while (s2.length > 1 && g.measureText(s2 + "…").width > max) s2 = s2.slice(0, -1); return s2 + "…"; }
-    function box(x, y, bw, bh) { g.fillStyle = panel; g.fillRect(x, y, bw, bh); g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, bw - 1, bh - 1); }
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    var now = new Date(), stamp = now.toISOString().slice(0, 16).replace("T", " ");
-    var vsel = $("fl-venue"), venuesText = vsel.options[vsel.selectedIndex] ? vsel.options[vsel.selectedIndex].textContent : "";
-    txt(base + " · " + t.title, 40, 58, 34, 700);
-    txt(fill(t.pngSub, { market: MARKET === "futures" ? t.futures : t.spot, venues: venuesText, time: stamp }), 40, 88, 17, 500, muted);
-    txt("MarketLevelMap", W - 40, 58, 26, 700, cssVar("--accent"), "right");
-    txt(t.pngNote, W - 40, 88, 14, 500, muted, "right");
-    // Context line: price, zone position, premium or futures figures, as on the page.
-    var ctx = [$("fl-ctx-price").textContent ? t.price + " " + $("fl-ctx-price").textContent : ""];
-    [].forEach.call($("fl-ctx-zones").children, function (e2) { ctx.push(e2.textContent.replace(/\s+/g, " ").trim()); });
-    if (MARKET === "futures") ["ff-fund", "ff-oich", "ff-basis"].forEach(function (id) { var e2 = $(id), lab = e2.previousElementSibling; ctx.push((lab ? lab.textContent + " " : "") + e2.textContent); });
-    else if (!$("fl-prem").hidden) ctx.push(t.prem + " " + $("fl-prem-v").textContent + " " + $("fl-prem-d").textContent);
-    box(40, 108, W - 80, 44); txt(fit(ctx.filter(Boolean).join("   ·   "), 16, 600, W - 120), 60, 137, 16, 600);
-    // Heatmap.
-    box(40, 166, W - 80, 430); txt(t.heat, 58, 194, 17, 700);
-    var hc = $("fl-heat"); try { g.drawImage(hc, 56, 206, W - 112, 378); } catch (e) {}
-    // CVD and depth.
-    var pw = 500;
-    box(40, 610, pw, 250); txt("CVD", 58, 638, 17, 700); try { g.drawImage($("fl-cvd"), 56, 650, pw - 32, 160); } catch (e) {}
-    txt(fit(t.cvdSession + " " + $("fl-k-cvd").textContent + "   " + $("fl-div").textContent, 13, 500, pw - 36), 58, 840, 13, 500, muted);
-    box(40 + pw + 20, 610, pw, 250); txt(t.depth + "  " + $("fl-depth-sub").textContent, 58 + pw + 20, 638, 17, 700); try { g.drawImage($("fl-depth"), 56 + pw + 20, 650, pw - 32, 160); } catch (e) {}
-    txt(t.r10 + " " + $("fl-r10").textContent + "    " + t.r25 + " " + $("fl-r25").textContent, 58 + pw + 20, 840, 13, 500, muted);
-    // Key figures.
-    var x3 = 40 + 2 * (pw + 20), w3 = W - 40 - x3, y = 638; box(x3, 610, w3, 250);
-    function row(label, value, color) { txt(fit(label, 13, 500, w3 * 0.55), x3 + 18, y, 13, 500, muted); txt(fit(value, 15, 700, w3 * 0.45 - 30), x3 + w3 - 18, y, 15, 700, color || fg, "right"); y += 28; }
-    txt(t.zf, x3 + 18, y, 17, 700); y += 30;
-    if (!$("fl-zf-body").hidden) {
-      txt(fit($("fl-zf-head").textContent, 12, 500, w3 - 36), x3 + 18, y, 12, 500, muted); y += 26;
-      row(t.zfCvd, $("fl-zf-c").textContent, $("fl-zf-c").classList.contains("up") ? cssVar("--up") : $("fl-zf-c").classList.contains("down") ? cssVar("--down") : fg);
-      if (!$("fl-zf-read").hidden) { txt(fit($("fl-zf-read").textContent, 13, 600, w3 - 36), x3 + 18, y, 13, 600, cssVar("--cz")); y += 28; }
-    } else { txt(fit($("fl-zf-msg").textContent, 13, 500, w3 - 36), x3 + 18, y, 13, 500, muted); y += 28; }
-    row(t.bs5, $("fl-k-5").textContent); row(t.bs15, $("fl-k-15").textContent);
-    if (MARKET === "futures") { row(t.fOi, $("ff-oi").textContent); row(t.liq + " (" + t.liq15 + ")", $("ff-lt").textContent.replace(/^[^0-9−+]*/, "L ") + " / " + $("ff-st").textContent.replace(/^[^0-9−+]*/, "S ")); }
-    c.toBlob(function (blob) {
-      if (!blob) return; var a = document.createElement("a"), url = URL.createObjectURL(blob);
-      a.href = url; a.download = "MarketLevelMap_" + base + "_" + (MARKET === "futures" ? "futures" : "spot") + "_flow_" + stamp.replace(/[-: ]/g, "").slice(0, 12) + ".png";
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-    }, "image/png");
-    return c;
-  }
 
   // ─── Futures panels ──────────────────────────────────────────────────────
   function signPct(r, d) { var z = Math.abs(r) * 100 < 0.5 * Math.pow(10, -(d == null ? 2 : d)); return (z ? "" : r > 0 ? "+" : r < 0 ? "−" : "") + pctText(r, d); }
@@ -1139,6 +1090,26 @@
     msg.textContent = t[msg.dataset.fl]; link.textContent = t[link.dataset.fl];
   }
 
+  // Images (README "Section images"): the heatmap's "Download image" draws the heatmap, the volume profile and the
+  // CVD together, in their places on the board (hidden ones left out), with the asset, market, exchanges and time as
+  // the title; the scanner has its own button. The depth, the trades, the order book, the flow in the zone and the big
+  // trades are not in any image (replaced the 1600×900 "Save PNG", 29 Nov 2026).
+  function stamp() { var d = new Date(); return d.toISOString().slice(0, 10) + " " + d.toISOString().slice(11, 16) + " UTC"; }
+  function shootFlow(btn) {
+    if (!window.SectionPng) return;
+    var t = w(), vsel = $("fl-venue"), venues = vsel && vsel.options[vsel.selectedIndex] ? vsel.options[vsel.selectedIndex].textContent : "";
+    btn.innerHTML = '<span></span>'; // the module writes its "Preparing…" into the last child
+    SectionPng.shootMany({ elements: [$("c-heat"), $("c-vp"), $("c-cvd")], name: "live-flow-" + (base || "asset").toLowerCase() + "-" + MARKET, button: btn,
+      title: (base || "") + " · " + t.title + " · " + (MARKET === "futures" ? t.futures : t.spot) + (venues ? " · " + venues : "") + " · " + stamp() })
+      .catch(function () {}).then(function () { setTimeout(function () { btn.textContent = w().pngBtn; }, 2600); });
+  }
+  function setupImages() {
+    if (!window.SectionPng) return;
+    $("c-scan").pngTitle = function () {
+      var t = w(), tf = document.querySelector("#sc-tf button[aria-pressed=true]"), name = document.querySelector("#c-scan h2>span:first-child");
+      return (name ? name.textContent.trim() : "") + " · " + (MARKET === "futures" ? t.futures : t.spot) + (tf ? " · " + tf.textContent.trim() : "") + " · " + stamp();
+    };
+  }
   function boot() {
     var q = new URLSearchParams(location.search), asset = String(q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
     var m = /^([A-Z0-9]{2,15})USDT$/.exec(asset);
@@ -1153,6 +1124,7 @@
       if (!member) { gate(user); return; }
       if (!base) { $("fl-gate").hidden = false; $("fl-gate-msg").dataset.fl = "notCrypto"; $("fl-gate-msg").textContent = w().notCrypto; $("fl-gate-link").hidden = true; return; }
       $("fl-app").hidden = false; $("fl-ctl").hidden = false;
+      setupImages();
       setupMarket(asset);
       buildDom(); start(); setInterval(render, 250); setupHeat(); setupHelp();
       fetch("/api/publication", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (body) {
@@ -1250,12 +1222,11 @@
     zf: { id: "c-zf", sizes: ["1x1", "1x2", "2x1"] },
     fund: { id: "c-fund", sizes: ["2x1", "2x2", "4x1"], fut: true },
     scan: { id: "c-scan", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] },
-    big: { id: "c-big", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    mkt: { id: "c-mkt", sizes: ["1x1", "1x2", "2x1"] }
+    big: { id: "c-big", sizes: ["1x1", "1x2", "2x1", "2x2"] }
   };
   var DEFAULTS = {
-    spot: [["heat", "3x1"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["zf", "2x1"], ["big", "2x1"], ["scan", "3x1"], ["mkt", "1x2"]],
-    futures: [["heat", "3x1"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["liq", "1x1"], ["zf", "1x1"], ["fund", "2x1"], ["scan", "2x2"], ["big", "1x2"], ["mkt", "1x2"]]
+    spot: [["heat", "3x1"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["zf", "2x1"], ["big", "2x1"], ["scan", "4x1"]],
+    futures: [["heat", "3x1"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["liq", "1x1"], ["zf", "1x1"], ["fund", "2x1"], ["scan", "2x2"], ["big", "2x2"]]
   };
   var layout = null, LKEY = "mlm-flow-layout-" + MARKET;
   function panelKeys() { return Object.keys(PANELS).filter(function (k) { return !PANELS[k].fut || MARKET === "futures"; }); }
@@ -1285,7 +1256,6 @@
     layout.hidden.forEach(function (k) { var c = $(PANELS[k].id); board.appendChild(c); c.hidden = true; });
     renderEditBar(); dirty = true;
     // Hidden panels listen to nothing: the scanner opens its feeds only for the panels shown.
-    if (window.MLMContext && MLMContext.setActive) MLMContext.setActive(layout.hidden.indexOf("mkt") < 0);
     if (window.MLMScanner && MLMScanner.setActive) MLMScanner.setActive(layout.hidden.indexOf("scan") < 0, layout.hidden.indexOf("big") < 0);
     setTimeout(function () { render(); drawHeat(); if (MARKET === "futures") drawOi(); }, 30);
   }
@@ -1345,6 +1315,6 @@
     var lastCols = boardCols();
     window.addEventListener("resize", function () { var c2 = boardCols(); if (c2 !== lastCols) { lastCols = c2; applyLayout(); } });
   }
-  window.MLMFlow = { _state: function () { return { layout: layout, exportPng: exportPng, wallMarks: wallMarks, venues: venues, trades: trades, secs: secs, zones: zones, step: step, liqs: liqs, oiS: oiS, market: MARKET, heat: heat, bigs: bigs, heatStep: heatStep }; } };
+  window.MLMFlow = { _state: function () { return { layout: layout, wallMarks: wallMarks, venues: venues, trades: trades, secs: secs, zones: zones, step: step, liqs: liqs, oiS: oiS, market: MARKET, heat: heat, bigs: bigs, heatStep: heatStep }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

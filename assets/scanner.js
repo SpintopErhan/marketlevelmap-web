@@ -1,4 +1,4 @@
-/* Zone scanner (README "Zone scanner"). Members-only page (scanner.html): every analysed asset's live price against
+/* Zone scanner (README "Zone scanner"). Members-only, inside the live flow: every crypto asset's live price against
    the bands of its latest Critical Zones report (timeframe chosen on the page), zone alarms, and big spot trades
    across all assets. Prices come from assets/market-feed.js; big trades from Binance's public aggTrade streams,
    opened by the visitor's browser. Nothing is stored on our side: alarms live in this browser (localStorage). */
@@ -8,7 +8,7 @@
     en: {
       title: "Scanner", sub: "live · Critical Zones", lead: "Where each asset's price stands against its analysis zones.", tf: "Timeframe",
       assets: "Assets", byNear: "nearest first", asset: "Asset", price: "Price", status: "Status", position: "Position", res: "Nearest resistance", sup: "Nearest support",
-      inS: "Inside the support zone", inR: "Inside the resistance zone", nearR: "{p} below resistance", nearS: "{p} above support", between: "Between zones", noZones: "No zones",
+      inS: "Inside the support zone", inR: "Inside the resistance zone", nearR: "{p} below resistance", nearS: "{p} above support", between: "Between zones", noZones: "No zones", noAn: "No analysis",
       inside: "inside", loading: "Loading…", noAnalysis: "No Critical Zones analysis on this timeframe",
       alarms: "Alarms", alarmsNone: "No alarms. Use the bell on a row.", alarmsNote: "Alarms ring while the live flow is open with the Scanner panel shown (also in a background tab) and are kept only in this browser.",
       enter: "When the price enters a zone", exit: "When the price leaves a zone", remove: "Remove",
@@ -25,7 +25,7 @@
     tr: {
       title: "Tarayıcı", sub: "canlı · Kritik Bölgeler", lead: "Her varlığın fiyatının analiz bölgelerine göre nerede durduğu.", tf: "Zaman dilimi",
       assets: "Varlıklar", byNear: "yakınlık sırasına göre", asset: "Varlık", price: "Fiyat", status: "Durum", position: "Konum", res: "En yakın direnç", sup: "En yakın destek",
-      inS: "Destek bölgesinin içinde", inR: "Direnç bölgesinin içinde", nearR: "Dirence {p} uzakta", nearS: "Desteğe {p} uzakta", between: "Bölgeler arası", noZones: "Bölge yok",
+      inS: "Destek bölgesinin içinde", inR: "Direnç bölgesinin içinde", nearR: "Dirence {p} uzakta", nearS: "Desteğe {p} uzakta", between: "Bölgeler arası", noZones: "Bölge yok", noAn: "Analiz yok",
       inside: "içinde", loading: "Yükleniyor…", noAnalysis: "Bu zaman diliminde Kritik Bölgeler analizi yok",
       alarms: "Alarmlar", alarmsNone: "Alarm yok. Satırdaki zili kullanın.", alarmsNote: "Alarmlar, canlı akış açık ve Tarayıcı paneli görünürken çalar (arka plandaki sekmede de) ve yalnızca bu tarayıcıda tutulur.",
       enter: "Fiyat bölgeye girince", exit: "Fiyat bölgeden çıkınca", remove: "Kaldır",
@@ -242,7 +242,6 @@
     if (!dirty) return; dirty = false;
     var t = w(), body = $("sc-rows"), zones = zonesBy[tf] || {};
     var rows = assets.map(function (a) { return { a: a, p: prices[a], st: zones[a] === undefined ? undefined : state(prices[a], zones[a]), has: !!(entries[a] && entries[a][tf]) }; })
-      .filter(function (r) { return r.has; })
       .sort(function (x, y) {
         if (sortKey) {
           function v(r) { if (sortKey === "flow") { var fl = flow5(r.a); return fl == null ? -1 : fl; } var f = fut[r.a] || {}, l = liq15(r.a); return sortKey === "fr" ? Math.abs(f.fr || 0) : sortKey === "oi" ? f.oiV || 0 : sortKey === "oi1h" ? Math.abs(f.oi1h || 0) : l.L + l.S; }
@@ -255,7 +254,7 @@
       var tr = el("tr"), o = opens[r.a], ch = r.p && o ? r.p / o - 1 : NaN;
       var c0 = el("td"); var link = el("a", "", MarketUI.baseOf(r.a)); link.href = "flow?asset=" + encodeURIComponent(r.a) + (FUT ? "&market=futures" : ""); c0.appendChild(el("b")).appendChild(link); tr.appendChild(c0);
       var c1 = el("td", "r num", r.p ? price(r.p) : "—"); if (isFinite(ch)) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("small", MarketUI.signClass(ch), (ch >= 0 ? "+" : "−") + pct(ch))); } tr.appendChild(c1);
-      var c2 = el("td"); c2.appendChild(zones[r.a] === null ? el("span", "pill far", t.noZones) : !r.st ? el("span", "pill far", t.loading) : statusPill(r.st)); tr.appendChild(c2);
+      var c2 = el("td"); c2.appendChild(!r.has ? el("span", "pill far", t.noAn) : zones[r.a] === null ? el("span", "pill far", t.noZones) : !r.st ? el("span", "pill far", t.loading) : statusPill(r.st)); tr.appendChild(c2);
       var fl = flow5(r.a), cfl = el("td", "flowc");
       if (fl == null) cfl.textContent = "—";
       else { var bar = el("span", "fbar"), bi = el("i", "b"), si = el("i", "s"); bi.style.flex = String(fl); si.style.flex = String(1 - fl); bar.appendChild(bi); bar.appendChild(si); cfl.appendChild(bar);
@@ -275,8 +274,8 @@
       tr.appendChild(el("td", "r num hide-m", r.st && r.st.sup ? price(r.st.sup.high) + " · −" + pct(r.st.ds) : r.st && r.st.inside && r.st.inside.type === "support" ? t.inside : "—"));
       }
       var c6 = el("td", "r"), key = r.a + "|" + tf, al = alarms[key], bell = el("button", "bell" + (al && (al.enter || al.exit) ? " on" : ""));
-      bell.type = "button"; bell.dataset.key = key; bell.setAttribute("aria-label", t.alarms + " · " + r.a); bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
-      c6.appendChild(bell); tr.appendChild(c6);
+      bell.type = "button"; bell.dataset.key = key; bell.setAttribute("data-png-skip", ""); // not in the image bell.setAttribute("aria-label", t.alarms + " · " + r.a); bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
+      if (r.has) c6.appendChild(bell); tr.appendChild(c6); // alarms need zones
       body.appendChild(tr);
     });
     renderAlarmList();
@@ -448,14 +447,20 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
     $("sc-mult").addEventListener("click", function (e) { var b = e.target.closest("button[data-x]"); if (!b) return; bigMult = +b.dataset.x; this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); bigDirty = true; renderBig(); });
     setInterval(function () { if (document.hidden) return; render(); renderBig(); }, 500);
-    inited = fetch("/api/publication", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (body) {
+    // Every crypto asset with candles is listed (README "Zone scanner", 29 Nov 2026); the zones come from the analysed
+    // ones. Tokenized stocks are left out (no exchange stream).
+    var pub = fetch("/api/publication", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    inited = Promise.all([pub, MarketUI.catalog ? MarketUI.catalog().catch(function () { return {}; }) : {}]).then(function (res) {
+      var body = res[0], cat = res[1] || {};
       ((body && body.entries) || []).forEach(function (e) {
         if (MarketUI.methodOf(e) !== "cz" || !e.report) return;
         var a = MarketUI.assetOf(e), f = MarketUI.timeframeOf(e).toLowerCase(); if (!/^[A-Z0-9]{2,20}$/.test(a) || TF_ORDER.indexOf(f) < 0) return;
         if (MarketUI.isTokenized && MarketUI.isTokenized(a)) return; // tokenized stocks have no exchange stream (README "Tokenized stocks")
         (entries[a] || (entries[a] = {}))[f] = e;
       });
-      assets = Object.keys(entries).sort(MarketUI.byPopularity);
+      var all = {}; Object.keys(entries).forEach(function (a) { all[a] = 1; });
+      Object.keys(cat).forEach(function (a) { if (/^[A-Z0-9]{2,20}USDT$/.test(a) && !(MarketUI.isTokenized && MarketUI.isTokenized(a))) all[a] = 1; });
+      assets = Object.keys(all).sort(MarketUI.byPopularity);
       var tfs = TF_ORDER.filter(function (f) { return assets.some(function (a) { return entries[a][f]; }); }), seg = $("sc-tf");
       seg.textContent = "";
       tfs.forEach(function (f) { var b = el("button", "", f.toUpperCase()); b.type = "button"; b.dataset.tf = f; seg.appendChild(b); });

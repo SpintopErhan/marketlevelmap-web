@@ -16,7 +16,7 @@
    the R2 candles and the page's existing live price line (MarketFeed, e.g. Coinbase) is used. */
 var LiveChart = (function () {
   var DATA = "https://data.marketlevelmap.com/candles/";
-  var LIB = "https://unpkg.com/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js";
+  var LIB = "/assets/vendor/lightweight-charts-5.2.1.standalone.production.js"; // kept with the site (Apache 2.0, licence beside it): no outside host
   var STEP = { "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800 };
   var MONTHLY = { "1h": true, "4h": true };
   var PAGE = 2; // monthly files per page = "2 months", like the local chart window

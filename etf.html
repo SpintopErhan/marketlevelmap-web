@@ -8,7 +8,7 @@ main{padding:0 0 70px}
 .page-head h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.5px}
 .meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;color:var(--muted);font-size:13px}
 [hidden]{display:none!important}
-.ef-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.ef-bar>.png-btn{margin-left:auto}.ef-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
 .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ef-assets{flex-wrap:wrap}.ef-assets button{padding:0 10px}@media(max-width:520px){.ef-assets button{padding:0 8px;font-size:12px}}
 .seg button{height:32px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--raise);color:var(--fg)}
@@ -33,18 +33,18 @@ main{padding:0 0 70px}
 </script>
 <main class="shell">
 <div class="page-head"><div><h1 data-i18n="heading">ETF flows</h1><p class="meta" data-i18n="lead">Daily net inflows and outflows of the US spot crypto ETFs.</p></div></div>
-<div class="ef-bar"><div class="seg ef-assets" id="ef-asset"><button type="button" data-a="BTC" title="Bitcoin" aria-pressed="true">BTC</button><button type="button" data-a="ETH" title="Ethereum" aria-pressed="false">ETH</button><button type="button" data-a="SOL" title="Solana" aria-pressed="false">SOL</button><button type="button" data-a="XRP" title="XRP" aria-pressed="false">XRP</button><button type="button" data-a="LTC" title="Litecoin" aria-pressed="false">LTC</button><button type="button" data-a="HBAR" title="Hedera" aria-pressed="false">HBAR</button><button type="button" data-a="DOGE" title="Dogecoin" aria-pressed="false">DOGE</button><button type="button" data-a="LINK" title="Chainlink" aria-pressed="false">LINK</button><button type="button" data-a="AVAX" title="Avalanche" aria-pressed="false">AVAX</button><button type="button" data-a="DOT" title="Polkadot" aria-pressed="false">DOT</button></div>
+<div class="ef-bar" id="ef-bar"><div class="seg ef-assets" id="ef-asset"><button type="button" data-a="BTC" title="Bitcoin" aria-pressed="true">BTC</button><button type="button" data-a="ETH" title="Ethereum" aria-pressed="false">ETH</button><button type="button" data-a="SOL" title="Solana" aria-pressed="false">SOL</button><button type="button" data-a="XRP" title="XRP" aria-pressed="false">XRP</button><button type="button" data-a="LTC" title="Litecoin" aria-pressed="false">LTC</button><button type="button" data-a="HBAR" title="Hedera" aria-pressed="false">HBAR</button><button type="button" data-a="DOGE" title="Dogecoin" aria-pressed="false">DOGE</button><button type="button" data-a="LINK" title="Chainlink" aria-pressed="false">LINK</button><button type="button" data-a="AVAX" title="Avalanche" aria-pressed="false">AVAX</button><button type="button" data-a="DOT" title="Polkadot" aria-pressed="false">DOT</button></div>
 <div class="seg" id="ef-period"><button type="button" data-p="d" aria-pressed="true" data-i18n="daily">Daily</button><button type="button" data-p="w" aria-pressed="false" data-i18n="weekly">Weekly</button><button type="button" data-p="m" aria-pressed="false" data-i18n="monthly">Monthly</button></div></div>
 <div class="ef-state" id="ef-state" data-i18n="loading">Loading…</div>
 <section id="ef-body" hidden>
-<div class="ef-tiles" id="ef-tiles"></div>
+<div id="ef-main" data-png="etf-flows" data-png-slot="#ef-bar"><div class="ef-tiles" id="ef-tiles"></div>
 <div class="ef-chart-wrap"><div class="ef-legend" id="ef-legend"></div><div id="ef-chart"></div></div>
-<p class="ef-note" id="ef-credit"><span id="ef-note"></span></p><p class="ef-note" id="ef-note-more" data-tip="#ef-credit"></p>
-<section class="ef-funds"><h2 data-i18n="fundsTitle">By fund</h2><p id="ef-funds-sub"></p><div style="overflow-x:auto"><table class="ef-table"><thead><tr><th data-i18n="colFund">Fund</th><th class="name" data-i18n="colName">Name</th><th class="r" data-i18n="colFlow">Net flow</th><th class="r" data-i18n="colAssets">Net assets</th><th class="r" data-i18n="colPrem">Premium / discount</th></tr></thead><tbody id="ef-funds"></tbody></table></div></section>
+<p class="ef-note" id="ef-credit"><span id="ef-note"></span></p><p class="ef-note" id="ef-note-more" data-tip="#ef-credit"></p></div>
+<section class="ef-funds" id="ef-funds-box" data-png="etf-funds"><h2 data-i18n="fundsTitle">By fund</h2><p id="ef-funds-sub"></p><div style="overflow-x:auto"><table class="ef-table"><thead><tr><th data-i18n="colFund">Fund</th><th class="name" data-i18n="colName">Name</th><th class="r" data-i18n="colFlow">Net flow</th><th class="r" data-i18n="colAssets">Net assets</th><th class="r" data-i18n="colPrem">Premium / discount</th></tr></thead><tbody id="ef-funds"></tbody></table></div></section>
 </section>
 </main>
 <div class="shell"><footer><p>© 2026 MarketLevelMap<a href="https://x.com/marketlevelmap" target="_blank" rel="noopener" aria-label="MarketLevelMap on X" style="display:inline-flex;align-items:center;gap:5px;margin-left:10px;color:inherit;text-decoration:none"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="fill:currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>@marketlevelmap</a></p><p class="footnote"><span data-tr="İçerikler genel bilgilendirme amaçlıdır; yatırım tavsiyesi değildir. Tablodaki fiyatlar ve grafikteki mumlar anlıktır; bölgeler, seviyeler ve analizler belirtilen analiz tarihine aittir ve canlı güncellenmez. Finansal piyasalarda işlem yapmak yüksek risk taşır; analizler getiri garantisi sunmaz.">Content is for general information only and is not investment advice. Prices in the table and the chart candles are live; zones, levels and analyses reflect the stated analysis date and are not updated live. Trading in financial markets carries high risk; analyses offer no guarantee of returns.</span><br><button class="disclaimer-link" type="button" data-disclaimer>Information and Risk Notice</button></p></footer></div>
-<script src="assets/info-tip.js?v=99a5c153" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="https://unpkg.com/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js"></script>
+<script src="assets/info-tip.js?v=99a5c153" defer></script><script src="assets/section-png.js?v=fbea4f53" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/vendor/lightweight-charts-5.2.1.standalone.production.js"></script>
 <script>
 var copy={
   en:{title:"ETF flows",heading:"ETF flows",lead:"Daily net inflows and outflows of the US spot crypto ETFs.",loading:"Loading…",failed:"The ETF flows could not be loaded. Please try again later.",daily:"Daily",weekly:"Weekly",monthly:"Monthly",
@@ -165,6 +165,15 @@ toggle.addEventListener("click",function(){document.documentElement.dataset.them
   document.querySelectorAll("#ef-period button").forEach(function(b){b.addEventListener("click",function(){state.period=b.dataset.p;render()})});
   new MutationObserver(function(){render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   load(state.asset);
+})();
+</script>
+<script>
+/* Image titles (README "Section images"): the chosen asset and period. */
+(function(){
+  function pressed(id){var b=document.querySelector("#"+id+" button[aria-pressed=true]");return b?b.textContent.trim():""}
+  var t=function(){return copy[document.getElementById("lang").value]||copy.en};
+  document.getElementById("ef-main").pngTitle=function(){return t().heading+" · "+pressed("ef-asset")+" · "+pressed("ef-period")};
+  document.getElementById("ef-funds-box").pngTitle=function(){return t().heading+" · "+pressed("ef-asset")+" · "+t().fundsTitle};
 })();
 </script>
 </body></html>
