@@ -1063,9 +1063,14 @@
     var box = $("fl-vp"), poc = $("fl-vp-poc");
     if (!pts.length) { box.textContent = ""; poc.textContent = t.waiting; return; }
     var lo = Infinity, hi = 0; pts.forEach(function (x) { if (x[0] < lo) lo = x[0]; if (x[0] > hi) hi = x[0]; });
-    var maxRows = $("fl-board") && $("fl-board").classList.contains("one") ? 16 : Math.max(4, Math.min(30, Math.floor(box.clientHeight / 14) || 16));
+    // Rows that fit the box, measured on the rows already drawn (a row is taller than 14 px), and a bucket big enough
+    // that every traded price gets a row: the POC is then always among the rows shown.
+    var rowH = box.firstChild && box.firstChild.offsetHeight > 8 ? box.firstChild.offsetHeight : 14;
+    var maxRows = $("fl-board") && $("fl-board").classList.contains("one") ? 16 : Math.max(4, Math.min(30, Math.floor((box.clientHeight + 2) / (rowH + 2)) || 16));
     var bucket = Math.max(step || 0, niceStep(Math.max((hi - lo) / maxRows, lo * 0.00001)));
-    var top = Math.ceil(hi / bucket) * bucket, n = Math.max(1, Math.min(maxRows, Math.round((top - Math.floor(lo / bucket) * bucket) / bucket) + 1)), rows = new Array(n).fill(0);
+    function span(b) { return Math.round((Math.ceil(hi / b) * b - Math.floor(lo / b) * b) / b) + 1; }
+    for (var g2 = 0; g2 < 12 && span(bucket) > maxRows; g2++) bucket = nextStep(bucket);
+    var top = Math.ceil(hi / bucket) * bucket, n = Math.max(1, Math.min(maxRows, span(bucket))), rows = new Array(n).fill(0);
     pts.forEach(function (x) { var i = Math.round((top - x[0]) / bucket); if (i >= 0 && i < n) rows[i] += x[1]; });
     var max = Math.max.apply(null, rows) || 1, pi = rows.indexOf(max), d = Math.max(digits || 0, decimals(bucket)), cur = bs ? bs.mid : 0;
     box.textContent = "";
