@@ -44,7 +44,7 @@
       noteF: "Live data from Binance, OKX and Bybit USDT perpetuals, read directly by your browser. Nothing is recorded; the flow stops when you leave the page. Prices are perpetual prices; zones come from the spot analysis. For information only, not a signal.",
       heat: "Liquidity heatmap", heatSub: "resting orders by price over time · since the page opened", heatFull: "Full screen", heatExit: "Close",
       heatNote: "Brighter = more resting orders at that price. Line: price; circles: big trades (≥5× average){liq}; bands: analysis zones. The map fills while the page is open.",
-      heatLiq: "; squares: liquidations", pngBtn: "Download image", lgAbs: "Absorption", lgPull: "Pulled wall", lgBuy: "Big buy", lgSell: "Big sell", lgLiq: "Liquidation", lgZone: "Analysis zone", lgFew: "few", lgMany: "many resting orders", heatNow: "now", heatMin: "−{m} min", heatZoom: "Price range ±{r}", heatReach: "Books reach: {v}", heatWide: "wide range: sampled every 10 s, price step {s}",
+      heatLiq: "; squares: liquidations", pngBtn: "Download image", lgAbs: "Absorption", lgPull: "Pulled wall", lgBuy: "Big buy", lgSell: "Big sell", lgLiq: "Liquidation", lgZone: "Analysis zone", lgFew: "few", lgMany: "many resting orders", heatNow: "now", heatMin: "−{m} min", heatZoom: "Price range ±{r}", heatReach: "Books reach: {v}", heatWideMarks: "Marks and big trades show up to ±1%.", heatWide: "wide range: sampled every 10 s, price step {s}",
       note: "Live data from Binance, OKX and Coinbase spot, read directly by your browser. Nothing is recorded; the flow stops when you leave the page. In the combined book, Coinbase (USD) prices are aligned to USDT. For information only, not a signal."
     },
     tr: {
@@ -85,7 +85,7 @@
       noteF: "Canlı veri: Binance, OKX ve Bybit USDT sürekli vadeli; doğrudan tarayıcınız okur. Hiçbir veri kaydedilmez; sayfadan çıkınca akış durur. Fiyatlar vadeli fiyatlarıdır; bölgeler spot analizinden gelir. Bilgi amaçlıdır, sinyal değildir.",
       heat: "Likidite ısı haritası", heatSub: "fiyata göre bekleyen emirler, zaman içinde · sayfa açıldığından beri", heatFull: "Tam ekran", heatExit: "Kapat",
       heatNote: "Daha parlak = o fiyatta daha çok bekleyen emir. Çizgi: fiyat; daireler: büyük işlemler (ortalamanın ≥5 katı){liq}; bantlar: analiz bölgeleri. Harita sayfa açık kaldıkça dolar.",
-      heatLiq: "; kareler: likidasyonlar", pngBtn: "Görseli indir", lgAbs: "Emilim", lgPull: "Çekilen duvar", lgBuy: "Büyük alış", lgSell: "Büyük satış", lgLiq: "Likidasyon", lgZone: "Analiz bölgesi", lgFew: "az", lgMany: "çok bekleyen emir", heatNow: "şimdi", heatMin: "−{m} dk", heatZoom: "Fiyat aralığı ±{r}", heatReach: "Defterlerin ulaştığı uzaklık: {v}", heatWide: "geniş aralık: 10 sn'de bir ölçülür, fiyat adımı {s}",
+      heatLiq: "; kareler: likidasyonlar", pngBtn: "Görseli indir", lgAbs: "Emilim", lgPull: "Çekilen duvar", lgBuy: "Büyük alış", lgSell: "Büyük satış", lgLiq: "Likidasyon", lgZone: "Analiz bölgesi", lgFew: "az", lgMany: "çok bekleyen emir", heatNow: "şimdi", heatMin: "−{m} dk", heatZoom: "Fiyat aralığı ±{r}", heatReach: "Defterlerin ulaştığı uzaklık: {v}", heatWideMarks: "İşaretler ve büyük işlemler ±%1'e kadar gösterilir.", heatWide: "geniş aralık: 10 sn'de bir ölçülür, fiyat adımı {s}",
       note: "Canlı veri: Binance, OKX ve Coinbase spot; doğrudan tarayıcınız okur. Hiçbir veri kaydedilmez; sayfadan çıkınca akış durur. Birleşik defterde Coinbase (USD) fiyatları USDT'ye hizalanır. Bilgi amaçlıdır, sinyal değildir."
     }
   };
@@ -764,7 +764,7 @@
     g.fillStyle = cssVar("--bg"); g.fillRect(0, 0, W, H);
     $("fl-heat-zoom").textContent = fill(t.heatZoom, { r: pctText(heatRange, heatRange < 0.01 ? 1 : 0) }) +
       (wide && heatStepW ? " (" + fill(t.heatWide, { s: fmtPrice(heatStepW, decimals(heatStepW)) }) + ")" : "");
-    var rt = $("fl-heat-reach"); if (rt) { var rx = reachText(); rt.hidden = !wide || !rx; rt.textContent = rx ? fill(t.heatReach, { v: rx }) : ""; }
+    var rt = $("fl-heat-reach"); if (rt) { var rx = reachText(); rt.hidden = !wide || !rx; rt.textContent = rx ? fill(t.heatReach, { v: rx }) + ". " + t.heatWideMarks : ""; }
     if (cols.length < 2 || !st) { g.fillStyle = cssVar("--muted"); g.font = "12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(t.waiting, W / 2, H / 2); return; }
     var center = cols[cols.length - 1].p, top = center * (1 + heatRange), bot = center * (1 - heatRange);
     var r0 = Math.floor(bot / st), r1 = Math.ceil(top / st), rows = r1 - r0 + 1;
@@ -794,7 +794,7 @@
     function Y(pr) { return (top - pr) / (top - bot) * H; }
     g.imageSmoothingEnabled = false;
     g.drawImage(heatImg, 0, 0, cols.length, rows, x0, Y((r1 + 1) * st), W - x0, Y(r0 * st) - Y((r1 + 1) * st));
-    // Zones (one timeframe label per 15 px, so nearby bands do not print over each other).
+    // Zones (one timeframe label per 16 px, drawn last, so nearby bands do not print over each other).
     var labelsDrawn = [];
     zones.forEach(function (z) {
       if (z.high < bot || z.low > top) return;
@@ -804,14 +804,17 @@
       g.setLineDash([]); g.globalAlpha = 1;
       // Timeframe label at the left edge (several timeframes joined with "+" where they overlap).
       var lyTry = Math.max(y1, 0) + 1;
-      if (z.tf && y2 - y1 >= 0 && !labelsDrawn.some(function (q) { return Math.abs(q - lyTry) < 15; })) { labelsDrawn.push(lyTry); var lab = tfTag(z); g.font = (conf ? "700 " : "600 ") + "10px Inter, system-ui, sans-serif"; var lw = g.measureText(lab).width + 8, ly = Math.max(y1, 0) + 1; g.globalAlpha = 0.9; g.fillStyle = col2; g.fillRect(4, ly, lw, 13); g.globalAlpha = 1; g.fillStyle = "#fff"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(lab, 8, ly + 1.5); g.textBaseline = "alphabetic"; }
+      // Drawn after the bands, the price line and the marks, so a later band or the line does not cover it.
+      if (z.tf && y2 - y1 >= 0 && !labelsDrawn.some(function (q) { return Math.abs(q.y - lyTry) < 16; })) labelsDrawn.push({ y: lyTry, lab: tfTag(z), col: col2, conf: conf });
     });
     // Price line.
     g.beginPath(); g.strokeStyle = cssVar("--fg"); g.lineWidth = 1.5;
     line.forEach(function (col, i) { var xx = X(col.t), yy = Y(col.l); if (i) g.lineTo(xx, yy); else g.moveTo(xx, yy); }); g.stroke();
     // Wall marks: absorption ◆ (amber), pulled wall × (text colour).
+    // On the wide range (beyond ±1%) the marks, big trades and liquidations are left out: at that scale they pile up on
+    // the price line and hide the far walls; they describe what happens next to the price, shown on the near ranges.
     var cz = cssVar("--cz"), fgc = cssVar("--fg");
-    wallMarks.forEach(function (m2) {
+    if (!wide) wallMarks.forEach(function (m2) {
       if (m2.t <= now - win || m2.p > top || m2.p < bot) return;
       var mx = X(m2.t), my = Y(m2.p);
       if (m2.kind === "abs") { g.beginPath(); g.moveTo(mx, my - 6); g.lineTo(mx + 6, my); g.lineTo(mx, my + 6); g.lineTo(mx - 6, my); g.closePath(); g.fillStyle = cz; g.fill(); g.strokeStyle = cssVar("--bg"); g.lineWidth = 1; g.stroke(); }
@@ -819,19 +822,21 @@
     });
     // Big prints of the shown venues and, on futures, liquidations.
     var sel = selected(), up = cssVar("--up"), down = cssVar("--down"), maxN = 1;
-    var bp = bigs.filter(function (b) { return b.t > now - win && sel.indexOf(b.v) > -1 && b.p <= top && b.p >= bot; });
+    var bp = wide ? [] : bigs.filter(function (b) { return b.t > now - win && sel.indexOf(b.v) > -1 && b.p <= top && b.p >= bot; });
     bp.forEach(function (b) { maxN = Math.max(maxN, b.q); });
     bp.forEach(function (b) { g.beginPath(); g.arc(X(b.t), Y(b.p), 2 + 5 * Math.sqrt(b.q / maxN), 0, Math.PI * 2); g.globalAlpha = 0.45; g.fillStyle = b.buy ? up : down; g.fill(); g.globalAlpha = 1; g.strokeStyle = b.buy ? up : down; g.stroke(); });
-    if (MARKET === "futures") liqs.forEach(function (l) {
+    if (MARKET === "futures" && !wide) liqs.forEach(function (l) {
       if (l.t <= now - win || sel.indexOf(l.v) < 0 || l.p > top || l.p < bot) return;
       var s2 = 3 + Math.min(8, Math.sqrt(l.p * l.q / 20000)); g.fillStyle = l.side === "long" ? down : up; g.fillRect(X(l.t) - s2 / 2, Y(l.p) - s2 / 2, s2, s2);
     });
-    // Price axis and time labels.
+    labelsDrawn.forEach(function (q) { g.font = (q.conf ? "700 " : "600 ") + "10px Inter, system-ui, sans-serif"; var lw = g.measureText(q.lab).width + 8; g.globalAlpha = 0.9; g.fillStyle = q.col; g.fillRect(4, q.y, lw, 13); g.globalAlpha = 1; g.fillStyle = "#fff"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText(q.lab, 8, q.y + 1.5); g.textBaseline = "alphabetic"; });
+    // Price axis and time labels (a tick next to the current price's box is left out so the two do not overlap).
     g.fillStyle = cssVar("--panel"); g.fillRect(W, 0, axisW, cv.h); g.fillRect(0, H, W, 16);
     g.fillStyle = cssVar("--muted"); g.font = "11px ui-monospace, Menlo, monospace"; g.textAlign = "left"; g.textBaseline = "middle";
     var tickStep = niceStep((top - bot) / 6), d2 = Math.max(digits || 0, decimals(tickStep));
-    for (var v3 = Math.ceil(bot / tickStep) * tickStep; v3 <= top; v3 += tickStep) { var yy2 = Y(v3); if (yy2 < 7 || yy2 > H - 7) continue; g.fillRect(W, yy2, 4, 1); g.fillText(fmtPrice(v3, d2), W + 7, yy2); }
-    var last = line.length ? line[line.length - 1].l : cols[cols.length - 1].l; g.fillStyle = cssVar("--fg"); g.fillRect(W, Y(last) - 8, axisW, 16); g.fillStyle = cssVar("--bg"); g.font = "bold 11px ui-monospace, Menlo, monospace"; g.fillText(fmtPrice(last), W + 4, Y(last));
+    var last = line.length ? line[line.length - 1].l : cols[cols.length - 1].l, yLast = Y(last);
+    for (var v3 = Math.ceil(bot / tickStep) * tickStep; v3 <= top; v3 += tickStep) { var yy2 = Y(v3); if (yy2 < 7 || yy2 > H - 7 || Math.abs(yy2 - yLast) < 15) continue; g.fillRect(W, yy2, 4, 1); g.fillText(fmtPrice(v3, d2), W + 7, yy2); }
+    g.fillStyle = cssVar("--fg"); g.fillRect(W, Y(last) - 8, axisW, 16); g.fillStyle = cssVar("--bg"); g.font = "bold 11px ui-monospace, Menlo, monospace"; g.fillText(fmtPrice(last), W + 4, Y(last));
     g.fillStyle = cssVar("--muted"); g.font = "11px Inter, system-ui, sans-serif"; g.textBaseline = "alphabetic";
     g.textAlign = "left"; var wm = win / 60000, mt = function (m) { return fill(t.heatMin, { m: m >= 10 ? Math.round(m) : nf(m, 1) }); };
     g.fillText(mt(wm), 2, cv.h - 3); g.textAlign = "center"; g.fillText(mt(wm / 2), W / 2, cv.h - 3); g.textAlign = "right"; g.fillText(t.heatNow, W - 2, cv.h - 3);
