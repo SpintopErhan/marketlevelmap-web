@@ -728,6 +728,10 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
 - Admin probe part 6 (29 Nov 2026) looks for gold and silver: the v3 instrument types (commodity, futures, forex,
   index), a search, the GLD and SLV ETFs' daily candles (fund share prices, not the ounce) and a few guessed spot /
   futures names. Nothing is built on it yet.
+- Part 6 found: GLD and SLV candles (fund prices), PAXG candles, 11 indices (Nasdaq-100 and others); no XAU / XAG spot
+  or COMEX names; the allowed types are equity, etf, fund, token, spot, perp, future, option, index, and the search goes
+  through /v3/resolve. Part 7 lists the "future", "index" and "spot" instruments in short (symbol · type · name) and
+  asks /v3/resolve for gold, silver, XAU, XAG, GC, SI, DXY and SPX.
 - No Fed decision history exists in SoSoValue (admin probe parts 4 and 5: "event not found" for every name tried),
   hence FRED. Everything else from SoSoValue waits for the Worker plan (December 2026).
 
