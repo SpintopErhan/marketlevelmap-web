@@ -725,6 +725,9 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
   minutes after a failed try), 3 requests from the SoSoValue minute budget shared with the ETF flows (`reserve`). A
   part that fails keeps its previous copy; with no copy at all the card says the data could not be loaded and the
   home line stays hidden.
+- Admin probe part 6 (29 Nov 2026) looks for gold and silver: the v3 instrument types (commodity, futures, forex,
+  index), a search, the GLD and SLV ETFs' daily candles (fund share prices, not the ounce) and a few guessed spot /
+  futures names. Nothing is built on it yet.
 - No Fed decision history exists in SoSoValue (admin probe parts 4 and 5: "event not found" for every name tried),
   hence FRED. Everything else from SoSoValue waits for the Worker plan (December 2026).
 
