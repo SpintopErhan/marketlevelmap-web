@@ -1,7 +1,7 @@
 // Admin-only check of which SoSoValue API data the site's key can read (README "ETF flows"). GET
-// /api/soso-probe?part=1|2|3|4|5|6: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
+// /api/soso-probe?part=1|2|3|4|5|6|7: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
 // per endpoint only the HTTP status, SoSoValue's code and message, the row count, the date range and the field names —
-// never the data itself (parts 4 to 6 also a short sample: README "Fed meetings"). Run the parts a minute apart.
+// never the data itself (parts 4 to 7 also a short sample: README "Fed meetings"). Run the parts a minute apart.
 import { adminUser } from "./auth/[[path]].js";
 import { reserve } from "./etf-flows.js";
 
@@ -91,13 +91,32 @@ export const PARTS = {
     ["GC futures quote", V3 + "/instruments/GC.COMEX/quote"],
     ["PAXG spot candles (Binance)", V3 + "/instruments/PAXG-USDT.BINANCE/candles?interval=1d&limit=5"],
   ],
+  // Gold and silver, second look (29 Nov 2026): the "future" type, SoSoValue's own search (/v3/resolve, which its error
+  // message pointed to) and the whole index list (S&P 500, DXY?).
+  7: [
+    ["v3 instruments: future", V3 + "/instruments?type=future&limit=50"],
+    ["v3 instruments: index (all)", V3 + "/instruments?type=index&limit=50"],
+    ["v3 instruments: spot", V3 + "/instruments?type=spot&limit=50"],
+    ["resolve: gold", V3 + "/resolve?q=gold"],
+    ["resolve: silver", V3 + "/resolve?q=silver"],
+    ["resolve: XAU", V3 + "/resolve?q=XAU"],
+    ["resolve: XAG", V3 + "/resolve?q=XAG"],
+    ["resolve: GC", V3 + "/resolve?q=GC"],
+    ["resolve: SI", V3 + "/resolve?q=SI"],
+    ["resolve: DXY", V3 + "/resolve?q=DXY"],
+    ["resolve: SPX", V3 + "/resolve?q=SPX"],
+  ],
 };
-const SAMPLE_PARTS = new Set([4, 5, 6]);
+const SAMPLE_PARTS = new Set([4, 5, 6, 7]);
 // A short look at the data itself: the chart list's names in full, else the first rows (or the object), cut short.
 export function sample(body, name) {
   const rows = rowsOf(body);
   if (name === "Chart names" && rows) return rows.map((r) => r && r.chart_name).filter(Boolean);
   if (name === "Macro events (all)" && rows) return rows; // the names are what is wanted: all of them
+  // v3 instrument lists and searches: every entry in short (full symbol, type, name), so nothing is cut off.
+  const list = body && body.data && Array.isArray(body.data.instruments) ? body.data.instruments : body && Array.isArray(body.instruments) ? body.instruments
+    : body && body.data && Array.isArray(body.data.matches) ? body.data.matches : body && body.data && Array.isArray(body.data) ? body.data : null;
+  if (/^v3 instruments|^resolve/.test(name) && list) return list.map((x) => x && typeof x === "object" ? [x.primary_full_symbol || x.full_symbol || x.symbol, x.instrument_type || x.type, x.name].filter(Boolean).join(" · ") : x);
   const v = rows ? rows.slice(0, 3) : body && body.data !== undefined ? body.data : body;
   const t = JSON.stringify(v);
   return t && t.length > 2500 ? t.slice(0, 2500) + "…" : v;
