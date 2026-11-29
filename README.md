@@ -336,7 +336,9 @@ choice is kept). Read in the browser; nothing is stored.
 
 The scanner lives in the live flow page as two panels (`assets/scanner.js`): **Scanner** (`#c-scan`) and **Big trades**
 (`#c-big`). `/scanner` (`scanner.html`) only forwards to `/flow`, keeping `?market=futures`, so old links keep working;
-the menu no longer lists it. The panels follow the flow page's spot/futures mode, and a row or big trade opens the
+the menu no longer lists it. Since 29 Nov 2026 the scanner lists every crypto asset with candles (the candle index; tokenized stocks left out):
+an asset without a Critical Zones analysis on the chosen timeframe shows "No analysis" and no alarm bell, its flow
+and futures columns still filled. The panels follow the flow page's spot/futures mode, and a row or big trade opens the
 live flow of that asset in the same mode. **Hidden panels listen to nothing:** `flow.js` calls
 `MLMScanner.setActive(scannerShown, bigShown)` after every layout change; the price feed (`MarketFeed`, with `stop()`)
 and the futures sockets run only while the Scanner panel is shown, the trade stream while either panel is (it feeds both
@@ -414,6 +416,25 @@ the frame on, so nothing is cut). The drawing uses html-to-image 1.11.11 (the br
 handles the site's CSS variables and color-mix), kept with the site in `assets/vendor/` (MIT, licence file beside it)
 and loaded on the first click only. A section its script
 rebuilds (the Fed card) gets its button back.
+
+**More pages (29 Nov 2026):**
+- ETF flows (`etf.html`): the tiles and the chart (`#ef-main`, "ETF flows · BTC · Daily" as the title, button in the
+  asset/period bar) and the fund table (`#ef-funds-box`, its own button).
+- Multi view: the whole grid of charts, each chart's asset and timeframe in the title (members only; the button is in
+  the layout bar, hidden with it for guests).
+- Live flow: the heatmap's button (formerly "Save PNG", a 1600×900 picture with the depth and key figures) now draws
+  the heatmap, the volume profile and the CVD together, each where it is on the board (hidden panels left out), titled
+  with the asset, market, exchanges and time. The scanner panel has its own button; its table is drawn whole (all
+  rows, `data-png-expand`), without the alarm bells. The depth, the trades, the order book, the flow in the zone and
+  the big trades are not drawn.
+- Module options added for these: `data-png-slot="#id"` (a button outside the section), a title (`data-png-title` /
+  `pngTitle()`), `data-png-skip` (an element left out), `data-png-expand`, `data-png-small`, and grid or flex
+  sections (the multi view grid, the heat map card) drawn alone with the title and brand line painted around them
+  (`SectionPng.shootMany`). Pixel ratio: at least 2 (up to 3 on sharper screens).
+
+**Live flow, 29 Nov 2026:** the market context panel is gone from the board (a saved layout that still names it simply
+skips it; the spot default gives the scanner the full width, the futures default gives the big trades 2×2). The
+market context stays on the market map page.
 
 ## Third-party libraries (kept with the site)
 
