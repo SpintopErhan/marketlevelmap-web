@@ -121,7 +121,7 @@ export async function onRequestGet(context) {
   if (!["0", "1", "2", "macro"].includes(part)) return json({ error: "part" });
   const now = Date.now(), P = periods(now);
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(`${url.origin}/api/closed-changes?part=${part}&d=${iso(P.day.to)}&v=3`);
+  const key = new Request(`${url.origin}/api/closed-changes?part=${part}&d=${iso(P.day.to)}&v=4`); // v4: the answer says whether it is complete
   if (cache) { const hit = await cache.match(key); if (hit) return hit; }
   const budget = { left: 45 };
   const body = { at: new Date(now).toISOString(), periods: {
@@ -145,6 +145,8 @@ export async function onRequestGet(context) {
       return a && ["day", "week", "month"].every((k) => a[k] != null || first > P[k].from);
     });
   }
+  // Pages keep a complete answer for the rest of the day and ask again every 10 minutes until then.
+  body.complete = !!complete;
   const untilMidnight = Math.max(60, P.day.to + DAY - Math.floor(now / 1000));
   const response = json(body, complete ? untilMidnight : 600);
   if (cache && context.waitUntil) context.waitUntil(cache.put(key, response.clone()));

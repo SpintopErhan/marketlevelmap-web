@@ -390,7 +390,12 @@ page (the library generator and the static about, guide and privacy pages includ
 weekly outlook page: `/weekly` and `/weekly.html` answer 301 to `/market-map#ozet` (`functions/_middleware.js`,
 the query kept; the admin social desk embeds `market-map.html?embed=1`). Since 30 Nov 2026 the page is a report of the
 market as a whole (the heat map and breadth card stay on the home page only; "Levels and structure" was removed, as it
-repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`. Sections, with
+repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`.
+Closed-period answers (`/api/closed-changes`) say `complete` (1 Dec 2026, `&v=4`): the heat map keeps its copy for the
+day only when every part is complete, else asks again every 10 minutes. Before, a copy loaded before the morning's
+candle upload (tokenized stocks still empty) was kept all day and the "Yesterday" and "Last week" tabs showed "–" for
+the tokenized stocks.
+ Sections, with
 in-page links at the top:
 1. **Week summary** (`#ozet`): plain sentences with context, each left out when its figures are missing: last week's
    BTC and ETH change, how much of the market rose or fell and BTC since the start of the month
@@ -430,6 +435,14 @@ in-page links at the top:
    (`#getiriler`), as before (below).
 Page order (30 Nov 2026): week summary, market context, relative strength, ETF flows, performance, monthly returns,
 volatility, Fed and inflation.
+**Stablecoins** (`#stabil`, 1 Dec 2026, before ETF flows): `GET /api/stablecoins` (`functions/api/stablecoins.js`):
+SoSoValue's "stablecoin_total_market_cap" (total and per coin) and "fiat_backed_stablecoins_usd_pegged_mcap_net_inflows"
+(daily net inflow into fiat-backed USD coins above $100M), 2 requests from the shared minute budget, stored in D1
+(`stablecoins:v1`, the history only grows), refreshed when older than 6 hours. The section: total value and its 7-day,
+30-day and 1-year change, the fiat-backed net inflow of 7 and 30 days, the total value line (hover row), the daily net
+inflow bars of the last 90 days and the coins with value, share and 30-day change; a note explains how to read it,
+credit SoSoValue. The week summary adds a sentence (total value, 30-day change, 7-day net inflow; for an archived
+week as of its Sunday).
 Breadth over time and the correlation table were tried on 30 Nov 2026 and removed the same day (breadth told too
 little; performance already shows how assets move against BTC).
 Sections 1, 2 and 4 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
@@ -803,6 +816,17 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
   hourly with the extended session (2000), answered in full as compact rows `[time, open, high, low, close, volume,
   trade_date, provisional]`, plus the quote and `/v3/resolve?q=AAPL`: to compare the real share with the site's
   AAPLCUSDC token (on-chain, Base, trades every day) before tokenized stocks come back to the market map.
+- Part 8 found (30 Nov 2026): the stablecoin charts work (400 daily rows from Oct 2025: total and per coin USDT, USDC,
+  USDe, DAI, USDS, RLUSD, USD1, USDG, PYUSD, U; fiat-backed net inflows; asset-backed net mint); "USD inflows into
+  crypto" looks broken (cumulative 0, the same daily value every day) and is not used. Apple's daily candles work on
+  the free plan (up to 2000 a request), hourly ones do not ("Plan free: interval 60m is not available"); SoSoValue
+  knows the token as "Apple xStock" (AAPLX). Compared over 69 trading days (21 Aug – 27 Nov 2026), the AAPLCUSDC
+  token at the share's official close was +0.05% from it on average (largest +0.44%); before each Monday open the
+  token had already moved the way the share then opened (13 of 13 weekends); its weekday volatility from UTC-day
+  closes ±1.99% against the share's ±1.76% (after-hours inside the token's day). So the token data is sound for Apple.
+- Part 9 (1 Dec 2026) asks the daily candles (150, one line each: "trade_date open close") of the other real shares
+  (NVDA, AMD, TSLA, MSFT, AMZN, GOOGL, META, MSTR, AAPL) to compare each with its token, and what SoSoValue knows of
+  SpaceX and Anthropic (not listed: no real share).
 - **Decision (29 Nov 2026):** nothing more is taken from SoSoValue for now. What the site uses stays as it is: the ETF
   flows (`/api/etf-flows`), the FOMC probabilities and the CPI / core PCE history (`/api/fed`). The admin probe stays
   for later checks.
