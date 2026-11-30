@@ -555,7 +555,7 @@
     loadWeeks();
     getJson("/api/auth/me").then(function (d) { arc.admin = !!(d && d.user && d.user.isAdmin); trySave(); });
     // BTC and ETH sit in different parts of the closed changes; the summary needs all three for the "n of m" count.
-    Promise.all(["0", "1", "2"].map(function (p) { return getJson("/api/closed-changes?part=" + p + "&v=3"); })).then(function (parts) {
+    Promise.all(["0", "1", "2"].map(function (p) { return getJson("/api/closed-changes?part=" + p + "&v=4"); })).then(function (parts) {
       var all = { assets: {}, periods: null };
       parts.forEach(function (m) { if (m && m.assets) { all.periods = all.periods || m.periods; Object.keys(m.assets).forEach(function (k) { all.assets[k] = m.assets[k]; }); } });
       extra.closed = all; render("ozet"); trySave();

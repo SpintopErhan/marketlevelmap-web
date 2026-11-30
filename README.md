@@ -390,7 +390,12 @@ page (the library generator and the static about, guide and privacy pages includ
 weekly outlook page: `/weekly` and `/weekly.html` answer 301 to `/market-map#ozet` (`functions/_middleware.js`,
 the query kept; the admin social desk embeds `market-map.html?embed=1`). Since 30 Nov 2026 the page is a report of the
 market as a whole (the heat map and breadth card stay on the home page only; "Levels and structure" was removed, as it
-repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`. Sections, with
+repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`.
+Closed-period answers (`/api/closed-changes`) say `complete` (1 Dec 2026, `&v=4`): the heat map keeps its copy for the
+day only when every part is complete, else asks again every 10 minutes. Before, a copy loaded before the morning's
+candle upload (tokenized stocks still empty) was kept all day and the "Yesterday" and "Last week" tabs showed "–" for
+the tokenized stocks.
+ Sections, with
 in-page links at the top:
 1. **Week summary** (`#ozet`): plain sentences with context, each left out when its figures are missing: last week's
    BTC and ETH change, how much of the market rose or fell and BTC since the start of the month
