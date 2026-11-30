@@ -407,12 +407,16 @@ in-page links at the top:
    under the map. The followed coin is picked from a list or by clicking a dot (kept in `mlm-rot-coin`); until then
    the coin whose path moved most. Round tick values; labels placed where they overlap nothing.
 3. **Performance** (`#performans`): as before (below).
-4. **Volatility** (`#oynaklik`): the typical daily move (±, the 30-day figure per day), annualised volatility over
-   30 and 90 days (×√365; tokenized stocks weekdays, ×√252), grouped crypto / gold / tokenized stocks, and where
-   today's 30-day figure stands in the asset's own last year (calm below the 25th percentile, rough above the 75th;
-   needs 120 days).
+4. **Volatility** (`#oynaklik`): per asset, in plain daily terms (the annualised figures were dropped on 30 Nov 2026,
+   as "116%" read as a price change): a usual day over the last 30 days and over the last 3 months (± the standard
+   deviation of daily changes), the roughest single day of the last 30 days with its date, and how far apart the
+   lowest and highest daily close of those 30 days are; grouped crypto / gold / tokenized stocks (weekdays only), and
+   where today's usual day stands in the asset's own last year (calm below the 25th percentile, rough above the 75th;
+   needs 120 days). Kept on trial: to be removed if it still says too little.
 5. **ETF flows** (`#etf`), 6. **Fed and inflation** (`#fed`), 7. **Market context** (`#genel`), 8. **Monthly returns**
    (`#getiriler`), as before (below).
+Page order (30 Nov 2026): week summary, market context, relative strength, ETF flows, performance, monthly returns,
+volatility, Fed and inflation.
 Breadth over time and the correlation table were tried on 30 Nov 2026 and removed the same day (breadth told too
 little; performance already shows how assets move against BTC).
 Sections 1, 2 and 4 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
