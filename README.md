@@ -498,6 +498,13 @@ Header: the two-row header now starts below 1320 px (was 1180), so the longer me
 
 ## Section images
 
+**Brand row** (1 Dec 2026, as on the monthly returns image): every downloaded image ends with a thin line and a row
+with the logo at the left and "marketlevelmap.com · Sinyal değil, harita / Charts, not signals" at the right
+(`assets/brand-mark.js`, `window.MLMBrand`: the white-lettered logo `MarketLevelMap-mark-reverse.svg` on dark images,
+the coloured `MarketLevelMap-mark-color.svg` on light ones). Section images put the date in front of the words; the
+analysis page's chart images (chart, and chart with tables) have the row under the times line instead of the old
+"MarketLevelMap / marketlevelmap.com" text at the top right.
+
 `assets/section-png.js` (29 Nov 2026): a "Download image / Görseli indir" button for every section marked
 `data-png="<name>"` (optional `data-png-slot`: where the button goes; else top right). On the market map page: the map
 with the breadth (`market-map`, in the map's header), Fed and inflation (`fed-inflation`), ETF flows (`etf-flows`),
@@ -649,7 +656,8 @@ the same six tiles in its macro block.
 
 Marks (1 Dec 2026): on the analysis page a timeframe tab without a published analysis is dimmed with a small "none /
 yok" badge (title: no analysis published for this timeframe), and the Critical Zones button says "no analysis / analiz
-yok" when the asset has no Critical Zones analysis on any timeframe.
+yok" when the asset has no Critical Zones analysis on any timeframe. The note "No analysis has been published for this timeframe" was dropped then (the tab says it);
+the note for an asset without any analysis stays (its method buttons are hidden).
 
 Every asset with candles on the data host is on the site, with or without a published analysis (decided 25 Nov 2026;
 the same for crypto and tokenized stocks: uploading an asset's candles is enough). The list comes from

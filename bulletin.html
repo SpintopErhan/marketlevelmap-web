@@ -427,7 +427,7 @@ html.mlm-leaving body::before,html.mlm-switching body::before{content:"";positio
 .mlm-going{box-shadow:inset 0 0 0 2px var(--accent);border-radius:8px}
 </style>
 <script>try{var t=localStorage.getItem("mlm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><script>/* embed=1: inside the admin social media desk, without the site header and footer. */if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script><style>html.embed body>.shell>header,html.embed footer{display:none!important}html.embed .flow-link{display:none!important}html.embed .chart .live-chart{height:500px}</style>
-<script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="/assets/account.js?v=c70364fc" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/info-tip.js?v=99a5c153" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/market-ui.js?v=db91a54f"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/live-chart.js?v=034354c9"></script><script src="assets/chart-draw.js?v=593a27e5" defer></script><script src="assets/asset-picker.js?v=3df31969"></script><script src="assets/alarms.js?v=ef38840f" defer></script><script src="assets/side-order.js?v=1fc34a79" defer></script><script src="assets/flow-mini.js?v=119f7b0b" defer></script><script src="assets/market-context.js?v=7ae56172" defer></script><script src="assets/features.js?v=5b5669df"></script></head>
+<script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="/assets/account.js?v=c70364fc" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/info-tip.js?v=99a5c153" defer></script><script src="assets/brand-mark.js?v=35b3877c" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/market-ui.js?v=db91a54f"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/live-chart.js?v=034354c9"></script><script src="assets/chart-draw.js?v=593a27e5" defer></script><script src="assets/asset-picker.js?v=3df31969"></script><script src="assets/alarms.js?v=ef38840f" defer></script><script src="assets/side-order.js?v=1fc34a79" defer></script><script src="assets/flow-mini.js?v=119f7b0b" defer></script><script src="assets/market-context.js?v=7ae56172" defer></script><script src="assets/features.js?v=5b5669df"></script></head>
 <body><div class="shell"><header>
 <a href="index.html" aria-label="MarketLevelMap home"><picture class="logo-light"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-color.svg?v=3d9a4574"><img class="logo logo-header" src="assets/MarketLevelMap-full-color.svg?v=083238c5" alt="MarketLevelMap"></picture><picture class="logo-dark"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-reverse.svg?v=b884e3ca"><img class="logo logo-header" src="assets/MarketLevelMap-full-reverse.svg?v=16ce6cf9" alt="MarketLevelMap"></picture></a>
 <nav class="nav" aria-label="Primary navigation"><div class="nav-links"><a href="index.html" data-tr="Piyasa" aria-current="page">Market</a><a href="market-map" data-tr="Piyasa haritası">Market map</a><a href="weekly-events.html" data-tr="Haftalık olaylar">Weekly events</a><a href="flow" data-tr="Canlı akış">Live flow</a><a href="multi" data-tr="Çoklu izleme">Multi view</a><a href="etf" data-tr="ETF akışları">ETF flows</a><a href="/en/library/" data-tr="Kütüphane" data-href-tr="/tr/kutuphane/">Library</a><a href="/en/about/" data-tr="Hakkında" data-href-tr="/tr/hakkinda/">About</a></div><div class="controls" aria-label="Site preferences"><div class="lang"><label for="lang">Language</label><select id="lang"><option value="en">EN</option><option value="tr">TR</option></select></div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><span class="toggle-thumb"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.7A8.5 8.5 0 0 1 8.3 3.4 8.5 8.5 0 1 0 20.6 15.7Z"></path></svg></button></div></nav>
@@ -1423,7 +1423,8 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     // After an asset switch with no report to show, the tables are redrawn empty rather than left on the old asset.
     var reportDone=function(){if(request!==pending)return;if(awaitingReport){awaitingReport=false;renderAll()}reportIn=true;done()};
     // No analysis here: the whole asset ("not published yet") or this timeframe only.
-    var na=document.getElementById("no-analysis");na.hidden=!chosen.chartOnly;na.firstChild.dataset.i18n=noneAnalysed?"noAnalysis":"noAnalysisTf";na.firstChild.textContent=words()[na.firstChild.dataset.i18n];
+    // Only for an asset without any analysis: a timeframe without one is marked on its tab instead ("yok").
+    var na=document.getElementById("no-analysis");na.hidden=!(chosen.chartOnly&&noneAnalysed);na.firstChild.dataset.i18n=noneAnalysed?"noAnalysis":"noAnalysisTf";na.firstChild.textContent=words()[na.firstChild.dataset.i18n];
     if(chosen.report)loadReport(chosen).catch(function(){return null}).then(function(rep){whenLevels(function(){if(rep)paint(rep,false);sidePart("report");reportDone()})});
     else if(window.DemoData&&DemoData.enabled&&!chosen.chartOnly)whenLevels(function(){paint(DemoData.report(asset,MarketUI.timeframeOf(chosen),priceNow()),true);sidePart("report");reportDone()});
     else whenLevels(function(){awaitingReport=false;report=null;reportDemo=false;commentText=null;renderAll();sidePart("report");reportDone()});
@@ -1496,8 +1497,9 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
   function shotSize(){var cw=liveBox.clientWidth,ch=liveBox.clientHeight;return cw&&cw<SHOT_MIN?{w:SHOT_W,h:Math.max(ch,SHOT_H)}:null}
   function chartImage(opts){
     var size=shotSize(),css=size?size.w:liveBox.clientWidth,shot=liveChart.screenshot(size),k=shot.width/(css||shot.width),w=words();
-    var head=Math.round(54*k),foot=Math.round(34*k),pad=Math.round(14*k);
-    var out=document.createElement("canvas");out.width=shot.width;out.height=shot.height+head+foot;
+    // The brand row (README "Section images", brand row) under the times line, unless the caller draws its own.
+    var head=Math.round(54*k),foot=Math.round(34*k),pad=Math.round(14*k),brandH=opts&&opts.noBrand?0:Math.round(46*k);
+    var out=document.createElement("canvas");out.width=shot.width;out.height=shot.height+head+foot+brandH;
     var g=out.getContext("2d"),font=" Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
     g.fillStyle="#101820";g.fillRect(0,0,out.width,out.height);
     g.drawImage(shot,0,head);
@@ -1508,8 +1510,6 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     // The indicators drawn on the chart, so the coloured lines in the image can be told apart.
     if(on.length){var full=sub+" · "+on.join(" · ");sub=g.measureText(full).width<=out.width*0.62?full:sub+" · "+on.length+" "+w.indicators.toLocaleLowerCase(MarketUI.locale())}
     g.fillText(sub,pad,Math.round(39*k));
-    // The brand sits top right; with the tables beside the chart it moves to the far right of the whole image.
-    if(!(opts&&opts.noBrand))brandMark(g,out.width-pad,k,font);
     var y=head+shot.height+Math.round(foot/2);
     // Narrow charts (phones): the times shrink to fit and the advice note is left out if it would overlap.
     var times=chartTime.textContent,size=11;
@@ -1517,15 +1517,19 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     g.textAlign="left";g.fillText(times,pad,y);
     g.font="500 "+Math.round(11*k)+"px"+font;
     if(g.measureText(times).width*size/11+g.measureText(w.notAdvice).width+3*pad<=out.width){g.textAlign="right";g.fillText(w.notAdvice,out.width-pad,y)}
+    if(brandH)brandRow(g,0,head+shot.height+foot,out.width,brandH,pad,k,font);
     out.cssWidth=css||shot.width/k;return out;
   }
   // Chart + tables in one PNG (admin social media desk, README "Social media planner"): the chart image on the left and,
   // on the right, what the page shows for this view, read from the page itself so the values always match:
   // Price Action → "at a glance" boxes, price range, FVG, structure; Critical Zones → support and resistance zones.
   // Titles, column heads and values only; the explanations under the titles are left out.
-  function brandMark(g,x,k,font){
-    g.textBaseline="middle";g.textAlign="right";g.fillStyle="#e8a765";g.font="700 "+Math.round(15*k)+"px"+font;g.fillText("MarketLevelMap",x,Math.round(20*k));
-    g.fillStyle="#9aa6b8";g.font="500 "+Math.round(11*k)+"px"+font;g.fillText("marketlevelmap.com",x,Math.round(39*k));
+  // Brand row of the downloaded images: a thin line, the logo at the left, "marketlevelmap.com · Sinyal değil, harita" at
+  // the right (assets/brand-mark.js; the white-lettered logo on these dark images).
+  function brandRow(g,x0,y0,w,h,pad,k,font){
+    g.fillStyle="#26303c";g.fillRect(x0,y0,w,Math.max(1,Math.round(k)));
+    if(window.MLMBrand)MLMBrand.draw(g,{x:x0+pad,y:y0+h/2,w:w-2*pad,h:Math.round(22*k),theme:"dark",color:"#9aa6b8",size:Math.round(11*k),font:font.trim()});
+    else{g.textBaseline="middle";g.textAlign="right";g.fillStyle="#9aa6b8";g.font="500 "+Math.round(11*k)+"px"+font;g.fillText("marketlevelmap.com",x0+w-pad,y0+h/2)}
   }
   function tableData(id){
     var block=document.getElementById(id);if(!block||block.hidden||getComputedStyle(block).display==="none")return null;
@@ -1574,11 +1578,11 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     var m=document.createElement("canvas").getContext("2d");
     function h(){var y=y0+pad;if(glance)y+=Math.ceil(glance.length/2)*Math.round(52*k)+pad;parts.forEach(function(p){y+=Math.round(30*k)+(p.summary?Math.round(20*k):0)+rowH*(p.rows.length+1)+pad});
       if(sig){y+=Math.round(30*k);if(sig.mtf)y+=Math.round(22*k)+rowH*(sig.mtf.rows.length+1)+pad;y+=rowH*sig.rows.length+pad}return y+pad}
-    var W=chartCanvas.width+pw,H=Math.max(chartCanvas.height,h());
+    var brandH=Math.round(46*k),W=chartCanvas.width+pw,H=Math.max(chartCanvas.height,h())+brandH;
     var out=document.createElement("canvas");out.width=W;out.height=H;var g=out.getContext("2d");
     g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.drawImage(chartCanvas,0,0);
-    g.fillStyle=C.line;g.fillRect(chartCanvas.width,y0,Math.max(1,Math.round(k)),H-y0);g.fillRect(chartCanvas.width,y0-Math.max(1,Math.round(k)),pw,Math.max(1,Math.round(k)));
-    brandMark(g,W-pad,k,font);
+    g.fillStyle=C.line;g.fillRect(chartCanvas.width,y0,Math.max(1,Math.round(k)),H-y0-brandH);g.fillRect(chartCanvas.width,y0-Math.max(1,Math.round(k)),pw,Math.max(1,Math.round(k)));
+    brandRow(g,0,H-brandH,W,brandH,pad,k,font);
     var x0=chartCanvas.width+pad,w=pw-2*pad,y=y0+pad;g.textBaseline="middle";
     function text(t,x,yy,size,weight,color,align){g.font=(weight||500)+" "+Math.round(size*k)+"px"+font;g.fillStyle=color;g.textAlign=align||"left";g.fillText(t,x,yy)}
     function fitText(t,size,weight,maxW){g.font=(weight||500)+" "+Math.round(size*k)+"px"+font;if(g.measureText(t).width<=maxW)return t;while(t.length>1&&g.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t+"…"}
