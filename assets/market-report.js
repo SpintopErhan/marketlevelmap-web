@@ -53,10 +53,11 @@
       nLag: "behind BTC both over the month and this week", nImp: "behind BTC over the month but ahead this week",
       rowVals: "month {x} · week {y}",
       rotNote: "Each dot is a coin. Right of the centre line: did better than BTC over the last 30 days; above it: did better over the last 7 days. The arrows show where the chosen coin stood 3, 2 and 1 weeks ago and where it is today; click a dot or pick a coin to follow it. It describes the past, not what comes next.",
+      shareWarn: "In the last 20 trading days this token was {p} off its real share at the close ({d}): it trades little and can lag or drift.",
       voTitle: "Volatility", voSub: "How far prices move in a day",
       voLo: "L", voHi: "H", voAsset: "Asset", voDay: "Daily (30 days)", vo90: "Daily (3 months)", voMax: "Roughest day (30 days)", voRange: "L–H close (30 days)", voRank: "Vs its last year",
       voLow: "calm", voMid: "usual", voHigh: "rough",
-      voNote: "Daily: how far the price typically moves up or down in one day (the standard deviation of daily changes). ZEC at ±6% means an ordinary ZEC day moves about 6% up or down; BTC at ±2.4% about 2.4%. 3 months: the same over 90 days, to see whether the swings grew or calmed. Roughest day: the largest single daily change of the last 30 days, with the close before and after. L–H close: how far apart the lowest (L) and highest (H) daily close of the last 30 days are, with their days. The bar compares each asset with itself: where today's usual day stands among its own past year (left = its calmest, right = its roughest), so a coin that always swings hard can read usual. Tokenized stocks are left out for now: their on-chain token prices may not follow the real shares.",
+      voNote: "Daily: how far the price typically moves up or down in one day (the standard deviation of daily changes). ZEC at ±6% means an ordinary ZEC day moves about 6% up or down; BTC at ±2.4% about 2.4%. 3 months: the same over 90 days, to see whether the swings grew or calmed. Roughest day: the largest single daily change of the last 30 days, with the close before and after. L–H close: how far apart the lowest (L) and highest (H) daily close of the last 30 days are, with their days. The bar compares each asset with itself: where today's usual day stands among its own past year (left = its calmest, right = its roughest), so a coin that always swings hard can read usual. Tokenized stocks (weekdays only) are the on-chain token prices; they follow the real shares closely (checked daily against the official close, SoSoValue); ⚠ marks a token that was more than 1% off its share on one of the last 20 trading days.",
       scTitle: "Stablecoins", scSub: "Dollars waiting on the crypto side · SoSoValue · last day {d}",
       scTotal: "Total value", sc7: "7 days", sc30: "30 days", sc365: "1 year", scFlow7: "Fiat-backed net inflow, 7 days", scFlow30: "30 days",
       scChart: "Total stablecoin value", scFlows: "Daily net inflow into fiat-backed stablecoins (last 90 days)",
@@ -105,10 +106,11 @@
       nLag: "hem son ayda hem bu hafta BTC'nin gerisinde", nImp: "son ayda BTC'nin gerisinde ama bu hafta BTC'den iyi",
       rowVals: "ay {x} · hafta {y}",
       rotNote: "Her nokta bir coin. Orta çizginin sağı: son 30 günde BTC'den iyi gitmiş; üstü: son 7 günde BTC'den iyi gitmiş. Oklar, seçilen coinin 3, 2 ve 1 hafta önce nerede olduğunu ve bugün nerede olduğunu gösterir; bir noktaya tıklayarak ya da listeden seçerek başka bir coini izleyebilirsiniz. Geçmişi tarif eder; sonrası için bir şey söylemez.",
+      shareWarn: "Bu token son 20 işlem gününde borsa kapanışında gerçek hisseden {p} ayrıştı ({d}): az işlem görüyor, gecikebilir ya da sapabilir.",
       voTitle: "Oynaklık", voSub: "Fiyatların bir günde ne kadar hareket ettiği",
       voLo: "ED", voHi: "EY", voAsset: "Varlık", voDay: "Günlük (30 gün)", vo90: "Günlük (3 ay)", voMax: "En sert gün (30 gün)", voRange: "ED–EY kapanış (30 gün)", voRank: "Son bir yıla göre",
       voLow: "sakin", voMid: "olağan", voHigh: "sert",
-      voNote: "Günlük: fiyatın bir günde tipik olarak ne kadar yukarı ya da aşağı gittiği (günlük değişimlerin standart sapması). ZEC için ±%6, sıradan bir ZEC gününde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir; BTC için ±%2,4 yaklaşık %2,4. 3 ay: aynı ölçü 90 gün için; dalgalanmanın arttığını mı azaldığını mı görmek için. En sert gün: son 30 gündeki en büyük tek günlük değişim, önceki ve sonraki kapanışla. ED–EY kapanış: son 30 gündeki en düşük (ED) ve en yüksek (EY) günlük kapanışın birbirinden ne kadar uzak olduğu, tarihleriyle. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü sıradan günün, o varlığın son bir yılı içindeki yeri (sol = en sakin dönemi, sağ = en sert dönemi); bu yüzden hep sert dalgalanan bir coin «olağan» görünebilir. Tokenize hisseler şimdilik dahil değil: zincir üstü token fiyatları gerçek hisseyi izlemeyebilir.",
+      voNote: "Günlük: fiyatın bir günde tipik olarak ne kadar yukarı ya da aşağı gittiği (günlük değişimlerin standart sapması). ZEC için ±%6, sıradan bir ZEC gününde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir; BTC için ±%2,4 yaklaşık %2,4. 3 ay: aynı ölçü 90 gün için; dalgalanmanın arttığını mı azaldığını mı görmek için. En sert gün: son 30 gündeki en büyük tek günlük değişim, önceki ve sonraki kapanışla. ED–EY kapanış: son 30 gündeki en düşük (ED) ve en yüksek (EY) günlük kapanışın birbirinden ne kadar uzak olduğu, tarihleriyle. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü sıradan günün, o varlığın son bir yılı içindeki yeri (sol = en sakin dönemi, sağ = en sert dönemi); bu yüzden hep sert dalgalanan bir coin «olağan» görünebilir. Tokenize hisselerde (yalnız hafta içi) zincir üstü token fiyatı kullanılır; gerçek hisseyi yakından izler (her gün resmi kapanışla karşılaştırılır, SoSoValue). ⚠ işareti, son 20 işlem gününden birinde gerçek hisseden %1'den fazla ayrışan tokeni gösterir.",
       scTitle: "Stabilcoinler", scSub: "Kripto tarafında bekleyen dolar · SoSoValue · son gün {d}",
       scTotal: "Toplam değer", sc7: "7 gün", sc30: "30 gün", sc365: "1 yıl", scFlow7: "Fiat destekli net giriş, 7 gün", scFlow30: "30 gün",
       scChart: "Stabilcoinlerin toplam değeri", scFlows: "Fiat destekli stabilcoinlere günlük net giriş (son 90 gün)",
@@ -127,6 +129,7 @@
     ".mr-tools select{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg);font:600 13px Inter,system-ui,sans-serif}" +
     ".mr-svg{display:block;width:100%;overflow:visible}.mr-svg text{font:11px Inter,system-ui,sans-serif;fill:var(--muted)}.mr-svg .lab{fill:var(--fg);font-weight:600}.mr-svg .q{font-weight:700;font-size:12px;opacity:.7}.mr-svg .dot{cursor:pointer}.mr-svg .wk{font-size:10.5px;font-weight:700}" +
     ".mr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}.mr-kpi{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.mr-kpi small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}.mr-kpi b{display:block;margin-top:2px;font-size:18px;font-variant-numeric:tabular-nums}.mr-kpi em{display:block;color:var(--muted);font-size:11.5px;font-style:normal;font-variant-numeric:tabular-nums}.mr-kpi .up,.mr-sc .up{color:var(--up)}.mr-kpi .down,.mr-sc .down{color:var(--down)}" +
+    ".mr-warn{color:var(--cz);cursor:help}" +
     ".mr-h3{margin:14px 0 6px;font-size:13.5px;font-weight:600;color:var(--fg)}.mr-sc{margin-top:14px}.mr-sc small{color:var(--muted)}" +
     ".mr-note{margin:10px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}" +
     ".mr-path{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}.mr-path h3{margin:0 0 8px;font-size:14px}.mr-path ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}" +
@@ -322,12 +325,12 @@
     }
     return { big: big, lo: lo, hi: hi, range: lo && hi ? hi.c / lo.c - 1 : null };
   }
-  var volCache = null;
+  var volCache = null, shareCheck = null;
   function volRows() {
     if (volCache && volCache.last === S.last) return volCache.rows;
-    // Tokenized stocks are left out: their on-chain token prices jump in ways the real shares may not (to be checked
-    // against real share prices first).
-    var rows = S.crypto.concat(S.gold ? [S.gold] : []).map(function (s) { var r = volRank(s); return r ? Object.assign({ s: s, v30: r.now, v90: vol(s, S.last, 90), pc: r.pc }, extremes(s)) : null; }).filter(Boolean);
+    // Tokenized stocks back since 1 Dec 2026: compared with the real shares their tokens follow closely; one that drifted
+    // from its share lately is marked (/api/share-check).
+    var rows = S.crypto.concat(S.gold ? [S.gold] : [], S.stocks).map(function (s) { var r = volRank(s); return r ? Object.assign({ s: s, v30: r.now, v90: vol(s, S.last, 90), pc: r.pc }, extremes(s)) : null; }).filter(Boolean);
     var grp = function (s) { return s === S.gold ? 1 : MarketUI.isTokenized(s) ? 2 : 0; };
     rows.sort(function (a, b) { return grp(a.s) - grp(b.s) || b.v30 - a.v30; });
     volCache = { last: S.last, rows: rows };
@@ -340,7 +343,8 @@
       rows.map(function (r, i) {
         var cat = r.s === S.gold ? t.gold : MarketUI.isTokenized(r.s) ? t.stocks : t.crypto, prev = i ? rows[i - 1].s : null;
         var prevCat = prev == null ? null : prev === S.gold ? t.gold : MarketUI.isTokenized(prev) ? t.stocks : t.crypto;
-        return (cat !== prevCat ? '<tr class="gh"><td colspan="6">' + esc(cat) + "</td></tr>" : "") + "<tr><td><b>" + esc(base(r.s)) + '</b></td><td class="dm">±' + esc(pct(perDay(r.s, r.v30), 1)) + '</td><td class="h90">' + (r.v90 == null ? "–" : "±" + esc(pct(perDay(r.s, r.v90), 1))) + "</td><td>" +
+        var chk = shareCheck && shareCheck[base(r.s).replace(/c$/, "")], warn = MarketUI.isTokenized(r.s) && chk && chk.flagged ? ' <span class="mr-warn" title="' + esc(fill(t.shareWarn, { p: pct(Math.abs(chk.maxAbs), 1), d: day(Date.parse(chk.maxDate + "T00:00:00Z") / 1000, { year: "numeric" }) })) + '">⚠</span>' : "";
+        return (cat !== prevCat ? '<tr class="gh"><td colspan="6">' + esc(cat) + "</td></tr>" : "") + "<tr><td><b>" + esc(base(r.s)) + "</b>" + warn + '</td><td class="dm">±' + esc(pct(perDay(r.s, r.v30), 1)) + '</td><td class="h90">' + (r.v90 == null ? "–" : "±" + esc(pct(perDay(r.s, r.v90), 1))) + "</td><td>" +
           (r.big ? '<span class="' + (r.big.r >= 0 ? "up" : "down") + '">' + esc(pct(r.big.r, 1, true)) + "</span> <small>" + esc(day(r.big.t)) + "</small><br><small>" + esc(MarketUI.price(r.big.from) + " → " + MarketUI.price(r.big.to)) + "</small>" : "–") + '</td><td class="h90">' +
           (r.range == null ? "–" : esc(pct(r.range, 0)) + "<br><small>" + esc(t.voLo + " " + MarketUI.price(r.lo.c) + " (" + day(r.lo.t) + ") · " + t.voHi + " " + MarketUI.price(r.hi.c) + " (" + day(r.hi.t) + ")") + "</small>") + "</td><td>" +
           (r.pc == null ? "–" : '<div class="mr-pc"><span><i style="left:' + (r.pc * 100).toFixed(1) + '%"></i></span><em>' + esc(level(r.pc)) + "</em></div>") + "</td></tr>";
@@ -563,6 +567,7 @@
     getJson("/api/etf-flows?asset=BTC").then(function (d) { extra.btc = d || {}; render("ozet"); trySave(); });
     getJson("/api/etf-flows?asset=ETH").then(function (d) { extra.eth = d || {}; render("ozet"); trySave(); });
     getJson("/api/fed").then(function (d) { extra.fed = d || {}; render("ozet"); trySave(); });
+    getJson("/api/share-check").then(function (d) { if (d && d.stocks) { shareCheck = d.stocks; render("oynaklik"); } });
     getJson("/api/stablecoins").then(function (d) {
       if (d && Array.isArray(d.days) && d.days.length) { sc.days = d.days; sc.flows = Array.isArray(d.flows) ? d.flows : []; sc.state = "ok"; } else sc.state = "none";
       render("stabil"); render("ozet"); trySave();
