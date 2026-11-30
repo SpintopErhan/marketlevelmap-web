@@ -413,7 +413,7 @@ in-page links at the top:
    lowest and highest daily close of those 30 days are; grouped crypto / gold / tokenized stocks (weekdays only), and
    where today's usual day stands in the asset's own last year (calm below the 25th percentile, rough above the 75th;
    needs 120 days). The roughest day shows the close before and after; the close range shows the lowest and highest
-   close with their days. About ten rows show at once, the rest scroll (sticky header and asset column); the image
+   close with their days (short headers: "Daily (30 days)", "L–H close"; Turkish ED/EY; cells centred). About ten rows show at once, the rest scroll (sticky header and asset column); the image
    download opens the whole table (`data-png-expand=".mr-vscroll"`). Kept on trial: to be removed if it still says
    too little.
 5. **ETF flows** (`#etf`), 6. **Fed and inflation** (`#fed`), 7. **Market context** (`#genel`), 8. **Monthly returns**
