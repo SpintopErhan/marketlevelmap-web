@@ -21,6 +21,25 @@ safe image/comment URLs. `/api/publication/image/<publicationId>` and
 current pointer. R2 remains private; browser clients never receive the R2 writer
 credential.
 
+## Publication marks
+
+Local program change of 30 Nov 2026 (its PR #74): entries of `site-publication/active.json`, records of
+`site-publication/archive/<PAIR>.json` and the package manifest's `artifacts[]` carry `mark`: `"CRITICAL_ZONES"` or
+`"PA"`. The mark decides the chart type; the method name inside `graphicKey` (CZ, CZ_SHORT, CZ_MIN, PA) is only a
+trace. CZ, CZ SHORT and CZ MIN are always "Critical Zones / Kritik Bölgeler" on the site, on every timeframe (1H, 4H,
+1D, 1W). Older entries without `mark`: CZ, CZ_SHORT or CZ_MIN prefix → Critical Zones, PA → Price Action.
+`active.json` holds at most one entry per mark + asset + timeframe; a publication made with another method replaces
+the older one, which goes to the archive, and the archive shows the records of one asset × timeframe as one chart's
+history whatever method made them.
+
+- Browser: `MarketUI.methodOf(entry)` reads `mark` first, then the prefix, then the old guess.
+- Server: `markOf(entry)` (`functions/api/auth/[[path]].js`) is used by the link previews (`functions/_middleware.js`),
+  the weekly outlook's Critical Zones 1D (`functions/api/weekly.js`) and the admin social plan (which before took only
+  the exact prefixes "cz" and "pa", so CZ_SHORT / CZ_MIN charts were left out).
+- `/api/publication` and `/api/archive` pass `mark` through when an entry has it.
+- The analysis page's archive list marks two records of the same close by chart (mark, asset, timeframe), not by
+  `graphicKey`, so a CZ and a CZ_MIN record of one chart count as the same chart.
+
 ## Chart times
 
 Each entry returned by `/api/publication` carries `chartTime: { at, source }`, shown under the chart on
