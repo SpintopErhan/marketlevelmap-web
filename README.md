@@ -498,6 +498,13 @@ Header: the two-row header now starts below 1320 px (was 1180), so the longer me
 
 ## Section images
 
+**Brand row** (1 Dec 2026, as on the monthly returns image): every downloaded image ends with a thin line and a row
+with the logo at the left and "marketlevelmap.com · Sinyal değil, harita / Charts, not signals" at the right
+(`assets/brand-mark.js`, `window.MLMBrand`: the white-lettered logo `MarketLevelMap-mark-reverse.svg` on dark images,
+the coloured `MarketLevelMap-mark-color.svg` on light ones). Section images put the date in front of the words; the
+analysis page's chart images (chart, and chart with tables) have the row under the times line instead of the old
+"MarketLevelMap / marketlevelmap.com" text at the top right.
+
 `assets/section-png.js` (29 Nov 2026): a "Download image / Görseli indir" button for every section marked
 `data-png="<name>"` (optional `data-png-slot`: where the button goes; else top right). On the market map page: the map
 with the breadth (`market-map`, in the map's header), Fed and inflation (`fed-inflation`), ETF flows (`etf-flows`),

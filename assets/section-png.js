@@ -3,7 +3,8 @@
    starts with "#", in the whole page), else it floats at the section's top right. A title line can be put above the
    image: data-png-title="<text>", or a function set as the element's pngTitle property (for titles that follow the
    page's state, e.g. the chosen asset). A click draws the section as a PNG (at least twice the screen size, in the
-   current theme) with a line "MarketLevelMap · marketlevelmap.com · date" under it, without the buttons and ⓘ icons,
+   current theme) with the brand row under it (logo left, "date · marketlevelmap.com · Charts, not signals" right,
+   assets/brand-mark.js), without the buttons and ⓘ icons,
    and saves it as marketlevelmap-<name>-<date>.png. SectionPng.shootMany({ elements, name, title }) draws several
    panels into one image in their places on the screen (the live flow). The drawing uses html-to-image (the
    browser's own rendering through SVG; canvases are taken at their own pixel size), a copy kept in assets/vendor
@@ -11,25 +12,37 @@
 (function () {
   "use strict";
   var LIB = "/assets/vendor/html-to-image-1.11.11.js"; // a copy kept with the site (MIT), so no outside host is needed
+  var BRAND = "/assets/brand-mark.js"; // the brand row: logo left, "marketlevelmap.com · Charts, not signals" right
   var WORDS = { en: { dl: "Download image", busy: "Preparing…", fail: "Could not be made" }, tr: { dl: "Görseli indir", busy: "Hazırlanıyor…", fail: "Hazırlanamadı" } };
   var CSS = ".png-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
     ".png-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.png-btn:disabled{opacity:.6;cursor:default}.png-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
     ".png-btn.png-sm{min-height:24px;padding:0 8px;border-radius:7px;font-size:11px;gap:4px}.png-btn.png-sm svg{width:12px;height:12px}" +
     ".png-host{position:relative}.png-float{position:absolute;top:14px;right:16px;z-index:2}" +
-    ".png-shooting>.page-head:first-child{margin-top:0}.png-brand{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font:500 12px Inter,system-ui,sans-serif;text-align:right}" +
+    ".png-shooting>.page-head:first-child{margin-top:0}.png-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font:500 12.5px Inter,system-ui,sans-serif}.png-brand img{display:block;height:30px;width:auto}" +
     ".png-title{margin:0 0 12px;color:var(--fg);font:700 16px Inter,system-ui,sans-serif}";
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
   var lib = null;
   function w() { return WORDS[document.documentElement.lang === "tr" ? "tr" : "en"]; }
+  function script(src, has) { return has() ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  var brandLib = null;
+  function brand() { if (!brandLib) brandLib = script(BRAND, function () { return !!window.MLMBrand; }).catch(function () {}); return brandLib; }
   function load() {
-    if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
-    if (!lib) lib = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = LIB; s.onload = function () { window.htmlToImage ? ok(window.htmlToImage) : no(); }; s.onerror = no; document.head.appendChild(s); });
-    return lib;
+    if (!lib) lib = script(LIB, function () { return !!window.htmlToImage; }).then(function () { if (!window.htmlToImage) throw new Error("lib"); return window.htmlToImage; });
+    return Promise.all([lib, brand()]).then(function (r) { return r[0]; });
   }
+  // "light" when the colour behind the image is light (the logo with dark letters), else "dark".
+  function themeOf(color) { var m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(color || ""); return m && (+m[1] * 0.299 + +m[2] * 0.587 + +m[3] * 0.114) > 150 ? "light" : "dark"; }
   function ratio() { return Math.max(2, Math.min(3, window.devicePixelRatio || 1)); }
   function today() { return new Date().toISOString().slice(0, 10); }
   function dateText() { return new Date().toLocaleDateString(document.documentElement.lang === "tr" ? "tr-TR" : "en-US", { day: "numeric", month: "long", year: "numeric" }); }
-  function brandText() { return "MarketLevelMap · marketlevelmap.com · " + dateText(); }
+  function brandText() { return window.MLMBrand ? MLMBrand.text(dateText()) : dateText() + " · marketlevelmap.com"; }
+  // The brand row of an HTML shot: the logo (for the section's background) and the words; filled once the logo loaded.
+  function brandRow(theme) {
+    var row = document.createElement("div"); row.className = "png-brand";
+    var img = document.createElement("img"); img.alt = "MarketLevelMap"; var span = document.createElement("span"); span.textContent = brandText();
+    row.appendChild(img); row.appendChild(span);
+    return (window.MLMBrand ? MLMBrand.load(theme) : Promise.resolve(null)).then(function (i) { if (i) img.src = i.src; else img.remove(); return row; });
+  }
   function clear(c) { return !c || c === "transparent" || /rgba\(.*,\s*0\)$/.test(c); }
   function bg(el) {
     for (var n = el; n && n.nodeType === 1; n = n.parentElement) { var c = getComputedStyle(n).backgroundColor; if (!clear(c)) return c; }
@@ -57,13 +70,13 @@
     // section is drawn alone and the title and the brand line are painted around it.
     if (/grid|flex/.test(getComputedStyle(sec).display)) { shootMany({ elements: [sec], name: name, title: titleOf(sec), button: btn }).catch(function () {}); return; }
     busy(btn, true);
-    var brand = document.createElement("div"); brand.className = "png-brand"; brand.textContent = brandText();
-    var head = null, title = titleOf(sec);
+    var brand = document.createElement("div"), head = null, title = titleOf(sec);
     if (title) { head = document.createElement("div"); head.className = "png-title"; head.textContent = title; }
     var undo = function () {};
     function done(ok) { brand.remove(); if (head) head.remove(); undo(); sec.classList.remove("png-shooting"); busy(btn, false, ok); }
-    load().then(function (h2i) {
-      sec.appendChild(brand); if (head) sec.insertBefore(head, sec.firstChild); undo = expand(sec);
+    var h2i = null;
+    load().then(function (lib) { h2i = lib; return brandRow(themeOf(bg(sec))); }).then(function (row) {
+      brand = row; sec.appendChild(brand); if (head) sec.insertBefore(head, sec.firstChild); undo = expand(sec);
       // margin 0: an outer margin (the Fed card has one) would push the drawing down and cut its bottom. A section
       // without its own background (a plain block) gets a 24 px frame so its content does not touch the edges.
       var plain = clear(getComputedStyle(sec).backgroundColor), style = { margin: "0" }, size = {};
@@ -87,8 +100,10 @@
     var pr = ratio(), page = getComputedStyle(document.body), boxes = els.map(function (e) { return e.getBoundingClientRect(); });
     var L = Math.min.apply(null, boxes.map(function (b) { return b.left; })), T = Math.min.apply(null, boxes.map(function (b) { return b.top; }));
     var R = Math.max.apply(null, boxes.map(function (b) { return b.right; })), B = Math.max.apply(null, boxes.map(function (b) { return b.bottom; }));
-    var pad = 20, top = o.title ? 44 : 0, foot = 36, Wd = R - L + pad * 2, Hd = B - T + pad * 2 + top + foot;
+    var pad = 20, top = o.title ? 44 : 0, foot = 58, Wd = R - L + pad * 2, Hd = B - T + pad * 2 + top + foot;
     return load().then(function (h2i) {
+      return window.MLMBrand ? MLMBrand.load(themeOf(page.backgroundColor)).then(function () { return h2i; }) : h2i;
+    }).then(function (h2i) {
       return Promise.all(els.map(function (e) { return h2i.toCanvas(e, { pixelRatio: pr, backgroundColor: bg(e), cacheBust: false, filter: skip, style: { margin: "0" } }); }));
     }).then(function (canvases) {
       var c = document.createElement("canvas"); c.width = Math.round(Wd * pr); c.height = Math.round(Hd * pr);
@@ -97,7 +112,11 @@
       var fg = page.color || "#edf2f4", muted = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#9aaab5";
       if (o.title) { x.fillStyle = fg; x.font = "700 17px Inter, system-ui, sans-serif"; x.textBaseline = "middle"; x.fillText(o.title, pad, pad + 14); }
       canvases.forEach(function (cv, i) { var b = boxes[i]; x.drawImage(cv, pad + b.left - L, pad + top + b.top - T, b.width, b.height); });
-      x.fillStyle = muted; x.font = "500 12px Inter, system-ui, sans-serif"; x.textAlign = "right"; x.textBaseline = "middle"; x.fillText(brandText(), Wd - pad, Hd - foot / 2 - 4);
+      // Brand row: a thin line, the logo at the left and the words at the right.
+      var lineCol = getComputedStyle(document.documentElement).getPropertyValue("--line").trim() || "#28343d";
+      x.fillStyle = lineCol; x.fillRect(pad, Hd - foot + 6, Wd - 2 * pad, 1);
+      if (window.MLMBrand) MLMBrand.draw(x, { x: pad, y: Hd - foot / 2 + 4, w: Wd - 2 * pad, h: 30, theme: themeOf(page.backgroundColor), color: muted, size: 12.5, date: dateText() });
+      else { x.fillStyle = muted; x.font = "500 12px Inter, system-ui, sans-serif"; x.textAlign = "right"; x.textBaseline = "middle"; x.fillText(brandText(), Wd - pad, Hd - foot / 2); }
       save(c.toDataURL("image/png"), o.name); busy(o.button, false, true);
     }).catch(function (e) { busy(o.button, false, false); throw e; });
   }
