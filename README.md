@@ -647,6 +647,10 @@ the same six tiles in its macro block.
 
 ## Assets without analysis
 
+Marks (1 Dec 2026): on the analysis page a timeframe tab without a published analysis is dimmed with a small "none /
+yok" badge (title: no analysis published for this timeframe), and the Critical Zones button says "no analysis / analiz
+yok" when the asset has no Critical Zones analysis on any timeframe.
+
 Every asset with candles on the data host is on the site, with or without a published analysis (decided 25 Nov 2026;
 the same for crypto and tokenized stocks: uploading an asset's candles is enough). The list comes from
 `candles/index.json` (`MarketUI.catalog()`: pair → its 1H/4H/1D/1W timeframes); the active publication only says which
@@ -732,6 +736,18 @@ Descriptive wording: the price is the token's on-chain price, not the exchange p
   `{ "schemaVersion": "marketlevelmap-onchain-pools-v1", "pair": "NVDACUSDC", "chainId": 8453, "token": { "address", "decimals" },
   "quote": { "address", "decimals", "symbol": "USDC" }, "pools": [ { "address", "kind": "v3" } ], "updatedAt" }` — main
   pool first (at most 3 are tried); only `kind: "v3"` (Uniswap v3 and its forks, Aerodrome Slipstream) is read.
+
+### Share check (1 Dec 2026)
+
+`GET /api/share-check` (`functions/api/share-check.js`) compares each tokenized stock with its real share: the real
+share's official daily close (SoSoValue v3 daily candles, 9 requests from the shared minute budget) against the close
+of the token's hourly candle ending at 16:00 New York time (the site's hourly candle files, this month's and last
+month's). Over the last 20 trading days it gives the mean and largest difference, the last one, and `flagged` when a
+day was more than 1% off. Stored in D1 (`share-check:v1`), refreshed every 12 hours. Anthropic and SpaceX have no listed
+share. The first comparison (probe parts 8 and 9, Aug–Nov 2026): eight tokens were 0.06–0.10% off their shares on
+average and never above 0.6%; AMD (listed on Base on 2 Oct) stuck for days in its first two weeks (up to 11% off) and
+was 3.3% off on 5 Nov. A flagged token gets ⚠ in the market map's volatility table (tokenized stocks are back in it)
+and a warning under the stock note on the analysis page.
 
 ## ETF flows
 
