@@ -412,7 +412,10 @@ in-page links at the top:
    deviation of daily changes), the roughest single day of the last 30 days with its date, and how far apart the
    lowest and highest daily close of those 30 days are; grouped crypto / gold / tokenized stocks (weekdays only), and
    where today's usual day stands in the asset's own last year (calm below the 25th percentile, rough above the 75th;
-   needs 120 days). Kept on trial: to be removed if it still says too little.
+   needs 120 days). The roughest day shows the close before and after; the close range shows the lowest and highest
+   close with their days. About ten rows show at once, the rest scroll (sticky header and asset column); the image
+   download opens the whole table (`data-png-expand=".mr-vscroll"`). Kept on trial: to be removed if it still says
+   too little.
 5. **ETF flows** (`#etf`), 6. **Fed and inflation** (`#fed`), 7. **Market context** (`#genel`), 8. **Monthly returns**
    (`#getiriler`), as before (below).
 Page order (30 Nov 2026): week summary, market context, relative strength, ETF flows, performance, monthly returns,
