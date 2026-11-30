@@ -5,21 +5,27 @@
 // - Token: the site's hourly candles (data.marketlevelmap.com, this month's file and last month's): the close of the
 //   hourly candle that ends at 16:00 New York time on each trading day.
 // - flagged: a difference above 1% on any of those days (a token with little trading can stick or drift).
-// Stored in D1 (snapshots, "share-check:v1"), refreshed when older than 12 hours (30 minutes after a failed try).
+// Stored in D1 (snapshots, "share-check:v2"), refreshed when older than 12 hours (30 minutes after a failed try).
 // Anthropic and SpaceX tokens have no listed share and are not checked.
 import { readSnapshot, writeSnapshot } from "./weekly.js";
 import { reserve } from "./etf-flows.js";
 
 const V3 = "https://openapi.sosovalue.com/openapi/v3/instruments/";
 const CANDLES = "https://data.marketlevelmap.com/candles/";
-const KEY = "share-check:v1";
+const KEY = "share-check:v2"; // v2: reads v3's data.candles
 const SHARES = ["AAPL", "NVDA", "TSLA", "MSFT", "AMZN", "GOOGL", "META", "MSTR", "AMD"];
 const FRESH_MS = 12 * 3600 * 1000, RETRY_MS = 30 * 60 * 1000, DAYS = 20, LIMIT = 0.01;
 
 function json(value, status = 200, maxAge = 0) {
   return new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": maxAge ? `public, max-age=${maxAge}` : "no-store" } });
 }
-const rowsOf = (b) => { const d = b && b.data !== undefined ? b.data : b; return Array.isArray(d) ? d : d && Array.isArray(d.list) ? d.list : []; };
+// v3 answers { data: { candles: [...] } } (as the probe reads it); a plain list or { list } is accepted too.
+export function rowsOf(b) {
+  const d = b && b.data !== undefined ? b.data : b;
+  if (Array.isArray(d)) return d;
+  for (const k of ["candles", "list", "items", "rows"]) if (d && Array.isArray(d[k])) return d[k];
+  return [];
+}
 // UTC seconds of 16:00 in New York on a trading date (EDT or EST).
 const NY_HOUR = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" });
 export function closeUtc(date) {
