@@ -42,7 +42,7 @@
       fedHold: "The market prices the Fed holding rates at {r} at its {d} meeting{sure} ({p}).",
       fedMove: "The market prices the Fed {verb} rates by {bp} to {r} at its {d} meeting{sure} ({p}).",
       raising: "raising", cutting: "cutting", sure90: " as almost certain", sure65: " as likely", sureLow: " as the most likely outcome, though far from certain",
-      sumNote: "A description of what happened, not a forecast or advice.",
+      sumNote: "A description of what happened, not a forecast or advice.", arcNow: "This week", arcPick: "Earlier weeks", arcWeek: "Week {n} · {r}", arcSub: "Saved summary of the week {r} · written {d}",
       rotTitle: "Relative strength map", rotSub: "Crypto against BTC · 30 days and 7 days",
       rotX: "Last 30 days vs BTC", rotY: "Last 7 days vs BTC", qLead: "Leading", qWeak: "Weakening", qLag: "Lagging", qImp: "Improving",
       rotPick: "Coin to follow", rotPath: "{c} week by week: {q}",
@@ -56,7 +56,7 @@
       voTitle: "Volatility", voSub: "How far prices move in a day",
       voLo: "L", voHi: "H", voAsset: "Asset", voDay: "Daily (30 days)", vo90: "Daily (3 months)", voMax: "Roughest day (30 days)", voRange: "L–H close (30 days)", voRank: "Vs its last year",
       voLow: "calm", voMid: "usual", voHigh: "rough",
-      voNote: "Daily: how far the price typically moves up or down in one day (the standard deviation of daily changes). ZEC at ±6% means an ordinary ZEC day moves about 6% up or down; BTC at ±2.4% about 2.4%. 3 months: the same over 90 days, to see whether the swings grew or calmed. Roughest day: the largest single daily change of the last 30 days, with the close before and after. L–H close: how far apart the lowest (L) and highest (H) daily close of the last 30 days are, with their days. The bar compares each asset with itself: where today's usual day stands among its own past year (left = its calmest, right = its roughest), so a coin that always swings hard can read usual. Tokenized stocks: weekdays only.",
+      voNote: "Daily: how far the price typically moves up or down in one day (the standard deviation of daily changes). ZEC at ±6% means an ordinary ZEC day moves about 6% up or down; BTC at ±2.4% about 2.4%. 3 months: the same over 90 days, to see whether the swings grew or calmed. Roughest day: the largest single daily change of the last 30 days, with the close before and after. L–H close: how far apart the lowest (L) and highest (H) daily close of the last 30 days are, with their days. The bar compares each asset with itself: where today's usual day stands among its own past year (left = its calmest, right = its roughest), so a coin that always swings hard can read usual. Tokenized stocks are left out for now: their on-chain token prices may not follow the real shares.",
       loading: "Loading candles…", none: "Not enough candle data.", gold: "Gold", stocks: "Tokenized stocks", crypto: "Crypto",
       last: "Last close {d}"
     },
@@ -86,7 +86,7 @@
       fedHold: "Piyasa, Fed'in {d} toplantısında faizi {r} aralığında sabit tutmasını{sure} ({p}).",
       fedMove: "Piyasa, Fed'in {d} toplantısında faizi {bp} {verb} {r} aralığına çekmesini{sure} ({p}).",
       raising: "artırarak", cutting: "indirerek", sure90: " neredeyse kesin görüyor", sure65: " güçlü bir olasılık olarak görüyor", sureLow: " en olası sonuç olarak görüyor ama emin değil",
-      sumNote: "Olanların tarifidir; tahmin ya da tavsiye değildir.",
+      sumNote: "Olanların tarifidir; tahmin ya da tavsiye değildir.", arcNow: "Bu hafta", arcPick: "Önceki haftalar", arcWeek: "{n}. hafta · {r}", arcSub: "{r} haftasının kaydedilmiş özeti · yazıldığı gün {d}",
       rotTitle: "Göreli güç haritası", rotSub: "Kripto varlıklar BTC'ye göre · 30 gün ve 7 gün",
       rotX: "Son 30 günde BTC'ye göre", rotY: "Son 7 günde BTC'ye göre", qLead: "Önde", qWeak: "Zayıflıyor", qLag: "Geride", qImp: "Toparlanıyor",
       rotPick: "İzlenecek coin", rotPath: "{c} hafta hafta: {q}",
@@ -100,7 +100,7 @@
       voTitle: "Oynaklık", voSub: "Fiyatların bir günde ne kadar hareket ettiği",
       voLo: "ED", voHi: "EY", voAsset: "Varlık", voDay: "Günlük (30 gün)", vo90: "Günlük (3 ay)", voMax: "En sert gün (30 gün)", voRange: "ED–EY kapanış (30 gün)", voRank: "Son bir yıla göre",
       voLow: "sakin", voMid: "olağan", voHigh: "sert",
-      voNote: "Günlük: fiyatın bir günde tipik olarak ne kadar yukarı ya da aşağı gittiği (günlük değişimlerin standart sapması). ZEC için ±%6, sıradan bir ZEC gününde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir; BTC için ±%2,4 yaklaşık %2,4. 3 ay: aynı ölçü 90 gün için; dalgalanmanın arttığını mı azaldığını mı görmek için. En sert gün: son 30 gündeki en büyük tek günlük değişim, önceki ve sonraki kapanışla. ED–EY kapanış: son 30 gündeki en düşük (ED) ve en yüksek (EY) günlük kapanışın birbirinden ne kadar uzak olduğu, tarihleriyle. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü sıradan günün, o varlığın son bir yılı içindeki yeri (sol = en sakin dönemi, sağ = en sert dönemi); bu yüzden hep sert dalgalanan bir coin «olağan» görünebilir. Tokenize hisselerde yalnız hafta içi günler.",
+      voNote: "Günlük: fiyatın bir günde tipik olarak ne kadar yukarı ya da aşağı gittiği (günlük değişimlerin standart sapması). ZEC için ±%6, sıradan bir ZEC gününde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir; BTC için ±%2,4 yaklaşık %2,4. 3 ay: aynı ölçü 90 gün için; dalgalanmanın arttığını mı azaldığını mı görmek için. En sert gün: son 30 gündeki en büyük tek günlük değişim, önceki ve sonraki kapanışla. ED–EY kapanış: son 30 gündeki en düşük (ED) ve en yüksek (EY) günlük kapanışın birbirinden ne kadar uzak olduğu, tarihleriyle. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü sıradan günün, o varlığın son bir yılı içindeki yeri (sol = en sakin dönemi, sağ = en sert dönemi); bu yüzden hep sert dalgalanan bir coin «olağan» görünebilir. Tokenize hisseler şimdilik dahil değil: zincir üstü token fiyatları gerçek hisseyi izlemeyebilir.",
       loading: "Mumlar yükleniyor…", none: "Yeterli mum verisi yok.", gold: "Altın", stocks: "Tokenize hisseler", crypto: "Kripto",
       last: "Son kapanış {d}"
     }
@@ -121,7 +121,8 @@
     ".mr-pc{display:flex;align-items:center;gap:8px;justify-content:center}.mr-pc span{position:relative;width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 45%,transparent),color-mix(in srgb,var(--muted) 30%,transparent),color-mix(in srgb,var(--down) 55%,transparent))}.mr-pc span i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--fg)}.mr-pc em{font-style:normal;min-width:52px;text-align:left;color:var(--muted);font-size:12px}" +
     "@media(max-width:640px){.mr-box{padding:14px}.mr-pc span{width:64px}.mr-vol .h90{display:none}.mr-path li{grid-template-columns:1fr auto;}.mr-path li span:last-child{grid-column:1/-1}}";
 
-  function lang() { return document.documentElement.lang === "tr" ? "tr" : "en"; }
+  var forceLang = null; // set while the summary is written in both languages for the archive
+  function lang() { return forceLang || (document.documentElement.lang === "tr" ? "tr" : "en"); }
   function w() { return WORDS[lang()]; }
   function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return o[k] != null ? o[k] : ""; }); }
   function esc(s) { return MarketUI.escape(String(s)); }
@@ -306,7 +307,9 @@
   var volCache = null;
   function volRows() {
     if (volCache && volCache.last === S.last) return volCache.rows;
-    var rows = S.crypto.concat(S.gold ? [S.gold] : [], S.stocks).map(function (s) { var r = volRank(s); return r ? Object.assign({ s: s, v30: r.now, v90: vol(s, S.last, 90), pc: r.pc }, extremes(s)) : null; }).filter(Boolean);
+    // Tokenized stocks are left out: their on-chain token prices jump in ways the real shares may not (to be checked
+    // against real share prices first).
+    var rows = S.crypto.concat(S.gold ? [S.gold] : []).map(function (s) { var r = volRank(s); return r ? Object.assign({ s: s, v30: r.now, v90: vol(s, S.last, 90), pc: r.pc }, extremes(s)) : null; }).filter(Boolean);
     var grp = function (s) { return s === S.gold ? 1 : MarketUI.isTokenized(s) ? 2 : 0; };
     rows.sort(function (a, b) { return grp(a.s) - grp(b.s) || b.v30 - a.v30; });
     volCache = { last: S.last, rows: rows };
@@ -348,8 +351,9 @@
     }
     return out;
   }
+  var etfBefore = null; // "YYYY-MM-DD": only days before it (the archive's closed week)
   function etfStats(d) {
-    var days = d && Array.isArray(d.days) ? d.days.filter(function (x) { return x && isFinite(x.netInflow); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }) : [];
+    var days = d && Array.isArray(d.days) ? d.days.filter(function (x) { return x && isFinite(x.netInflow) && (!etfBefore || x.date < etfBefore); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }) : [];
     if (days.length < 6) return null;
     var lastV = days[days.length - 1].netInflow, sign = lastV > 0 ? 1 : lastV < 0 ? -1 : 0, run = 0;
     for (var i = days.length - 1; i >= 0 && sign; i--) { var s = days[i].netInflow > 0 ? 1 : days[i].netInflow < 0 ? -1 : 0; if (s !== sign) break; run++; }
@@ -399,9 +403,38 @@
     return out;
   }
 
+  // ─── Week summary archive ───────────────────────────────────────────────
+  // An admin's browser saves the last closed week's summary once (POST /api/week-summary), both languages, when the
+  // candles reach that week's Sunday and are at most three days past it: the candle figures are then worked out as
+  // of that Sunday and the ETF flows up to it. Everyone can pick a saved week from the list.
+  var arc = { weeks: [], sel: "", data: {}, admin: false, tried: false };
+  function weekLabel(x) { var f = Date.parse(x.from + "T00:00:00Z") / 1000; return fill(w().arcWeek, { n: x.isoWeek || "", r: day(f) + " – " + day(f + 6 * DAY) }); }
+  function arcTools() {
+    if (!arc.weeks.length) return "";
+    return "<label>" + esc(w().arcPick) + ' <select id="mr-arc-pick"><option value="">' + esc(w().arcNow) + "</option>" +
+      arc.weeks.map(function (x) { return '<option value="' + esc(x.from) + '"' + (x.from === arc.sel ? " selected" : "") + ">" + esc(weekLabel(x)) + "</option>"; }).join("") + "</select></label>";
+  }
+  function loadWeeks() { return getJson("/api/week-summary").then(function (d) { arc.weeks = d && Array.isArray(d.weeks) ? d.weeks : []; render("ozet"); }); }
+  function trySave() {
+    if (arc.tried || !arc.admin || S.state !== "ok" || !extra.closed || !extra.closed.periods || !extra.btc || !extra.eth || !extra.fed) return;
+    var p = extra.closed.periods.week, end = Date.parse(p.to + "T00:00:00Z") / 1000 - DAY;
+    if (S.last < end || S.last > end + 3 * DAY) return;
+    if (arc.weeks.some(function (x) { return x.from === p.from; })) { arc.tried = true; return; }
+    arc.tried = true;
+    var keep = S.last; S.last = end; volCache = null; etfBefore = p.to;
+    var body = { from: p.from, to: p.to, isoWeek: p.isoWeek, asOf: new Date(end * 1000).toISOString().slice(0, 10) };
+    try { forceLang = "tr"; body.tr = sentences(); forceLang = "en"; body.en = sentences(); } finally { forceLang = null; S.last = keep; volCache = null; etfBefore = null; }
+    fetch("/api/week-summary", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.ok ? loadWeeks() : null; }).catch(function () {});
+  }
+  function drawSummary(b) {
+    var t = w(), saved = arc.sel && arc.data[arc.sel], s = saved ? saved[lang()] || saved.en || [] : sentences();
+    b.className = "mr-box mr-sum";
+    b.innerHTML = s.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + '<p class="mr-fine">' + esc(t.sumNote) + "</p>";
+  }
+
   // ─── Sections ───────────────────────────────────────────────────────────
   var SECS = [
-    { id: "ozet", title: "sumTitle", sub: "sumSub", draw: function (b) { var s = sentences(); b.className = "mr-box mr-sum"; b.innerHTML = s.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + '<p class="mr-fine">' + esc(w().sumNote) + "</p>"; } },
+    { id: "ozet", title: "sumTitle", sub: "sumSub", tools: arcTools, draw: drawSummary },
     { id: "rotasyon", title: "rotTitle", sub: "rotSub", note: "rotNote", tools: rotTools, draw: drawRotation },
     { id: "oynaklik", title: "voTitle", sub: "voSub", note: "voNote", draw: drawVol }
   ];
@@ -410,9 +443,10 @@
     SECS.forEach(function (c) {
       if (only && only !== c.id) return;
       var sec = document.getElementById(c.id); if (!sec) return;
-      var sub = fill(t[c.sub], { d: S.last ? day(S.last, { year: "numeric" }) : "…" });
+      var sub = fill(t[c.sub], { d: S.last ? day(S.last, { year: "numeric" }) : "…" }), sv = c.id === "ozet" && arc.sel && arc.data[arc.sel];
+      if (sv) { var f0 = Date.parse(sv.from + "T00:00:00Z") / 1000; sub = fill(t.arcSub, { r: day(f0) + " – " + day(f0 + 6 * DAY), d: day(Date.parse(sv.savedAt) / 1000, { year: "numeric" }) }); }
       if (c.id !== "ozet" && S.last) sub += " · " + fill(t.last, { d: day(S.last, { year: "numeric" }) });
-      sec.innerHTML = '<div class="page-head"><div><h2 class="mm-h2">' + esc(t[c.title]) + '</h2><p class="meta">' + esc(sub) + '</p></div><div class="mr-tools">' + (c.tools && S.state === "ok" ? c.tools() : "") + "</div></div>" +
+      sec.innerHTML = '<div class="page-head"><div><h2 class="mm-h2">' + esc(t[c.title]) + '</h2><p class="meta">' + esc(sub) + '</p></div><div class="mr-tools">' + (c.tools && (S.state === "ok" || c.id === "ozet") ? c.tools() : "") + "</div></div>" +
         '<div class="mr-box"></div>' + (c.note ? '<p class="mr-note">' + esc(t[c.note]) + "</p>" : "");
       var box = sec.querySelector(".mr-box");
       sec.hidden = false;
@@ -423,18 +457,27 @@
   function start() {
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     document.addEventListener("click", function (e) { var d = e.target.closest && e.target.closest("#rotasyon .dot[data-coin]"); if (d) follow(d.getAttribute("data-coin")); });
-    document.addEventListener("change", function (e) { if (e.target && e.target.id === "mr-rot-pick") follow(e.target.value); });
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "mr-rot-pick") follow(e.target.value);
+      if (e.target && e.target.id === "mr-arc-pick") {
+        var v = e.target.value; arc.sel = v;
+        if (!v || arc.data[v]) { render("ozet"); return; }
+        getJson("/api/week-summary?week=" + encodeURIComponent(v)).then(function (d) { if (d && d.from) arc.data[v] = d; else arc.sel = ""; render("ozet"); });
+      }
+    });
     render();
-    load().then(function () { render(); });
+    load().then(function () { render(); trySave(); });
+    loadWeeks();
+    getJson("/api/auth/me").then(function (d) { arc.admin = !!(d && d.user && d.user.isAdmin); trySave(); });
     // BTC and ETH sit in different parts of the closed changes; the summary needs all three for the "n of m" count.
     Promise.all(["0", "1", "2"].map(function (p) { return getJson("/api/closed-changes?part=" + p + "&v=3"); })).then(function (parts) {
       var all = { assets: {}, periods: null };
       parts.forEach(function (m) { if (m && m.assets) { all.periods = all.periods || m.periods; Object.keys(m.assets).forEach(function (k) { all.assets[k] = m.assets[k]; }); } });
-      extra.closed = all; render("ozet");
+      extra.closed = all; render("ozet"); trySave();
     });
-    getJson("/api/etf-flows?asset=BTC").then(function (d) { extra.btc = d; render("ozet"); });
-    getJson("/api/etf-flows?asset=ETH").then(function (d) { extra.eth = d; render("ozet"); });
-    getJson("/api/fed").then(function (d) { extra.fed = d; render("ozet"); });
+    getJson("/api/etf-flows?asset=BTC").then(function (d) { extra.btc = d || {}; render("ozet"); trySave(); });
+    getJson("/api/etf-flows?asset=ETH").then(function (d) { extra.eth = d || {}; render("ozet"); trySave(); });
+    getJson("/api/fed").then(function (d) { extra.fed = d || {}; render("ozet"); trySave(); });
     new MutationObserver(function () { render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
     var rt = null, lastW = window.innerWidth;
     window.addEventListener("resize", function () { if (Math.abs(window.innerWidth - lastW) < 40) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(function () { render("rotasyon"); }, 250); });
