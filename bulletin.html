@@ -1423,7 +1423,8 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     // After an asset switch with no report to show, the tables are redrawn empty rather than left on the old asset.
     var reportDone=function(){if(request!==pending)return;if(awaitingReport){awaitingReport=false;renderAll()}reportIn=true;done()};
     // No analysis here: the whole asset ("not published yet") or this timeframe only.
-    var na=document.getElementById("no-analysis");na.hidden=!chosen.chartOnly;na.firstChild.dataset.i18n=noneAnalysed?"noAnalysis":"noAnalysisTf";na.firstChild.textContent=words()[na.firstChild.dataset.i18n];
+    // Only for an asset without any analysis: a timeframe without one is marked on its tab instead ("yok").
+    var na=document.getElementById("no-analysis");na.hidden=!(chosen.chartOnly&&noneAnalysed);na.firstChild.dataset.i18n=noneAnalysed?"noAnalysis":"noAnalysisTf";na.firstChild.textContent=words()[na.firstChild.dataset.i18n];
     if(chosen.report)loadReport(chosen).catch(function(){return null}).then(function(rep){whenLevels(function(){if(rep)paint(rep,false);sidePart("report");reportDone()})});
     else if(window.DemoData&&DemoData.enabled&&!chosen.chartOnly)whenLevels(function(){paint(DemoData.report(asset,MarketUI.timeframeOf(chosen),priceNow()),true);sidePart("report");reportDone()});
     else whenLevels(function(){awaitingReport=false;report=null;reportDemo=false;commentText=null;renderAll();sidePart("report");reportDone()});

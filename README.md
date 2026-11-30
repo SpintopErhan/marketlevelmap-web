@@ -649,7 +649,8 @@ the same six tiles in its macro block.
 
 Marks (1 Dec 2026): on the analysis page a timeframe tab without a published analysis is dimmed with a small "none /
 yok" badge (title: no analysis published for this timeframe), and the Critical Zones button says "no analysis / analiz
-yok" when the asset has no Critical Zones analysis on any timeframe.
+yok" when the asset has no Critical Zones analysis on any timeframe. The note "No analysis has been published for this timeframe" was dropped then (the tab says it);
+the note for an asset without any analysis stays (its method buttons are hidden).
 
 Every asset with candles on the data host is on the site, with or without a published analysis (decided 25 Nov 2026;
 the same for crypto and tokenized stocks: uploading an asset's candles is enough). The list comes from
