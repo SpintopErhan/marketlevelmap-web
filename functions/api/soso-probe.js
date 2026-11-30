@@ -1,5 +1,5 @@
 // Admin-only check of which SoSoValue API data the site's key can read (README "ETF flows"). GET
-// /api/soso-probe?part=1…8: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
+// /api/soso-probe?part=1…9: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
 // per endpoint only the HTTP status, SoSoValue's code and message, the row count, the date range and the field names —
 // never the data itself (parts 4 to 7 also a short sample: README "Fed meetings"). Run the parts a minute apart.
 import { adminUser } from "./auth/[[path]].js";
@@ -120,13 +120,34 @@ export const PARTS = {
     ["AAPL quote", V3 + "/instruments/AAPL.US/quote"],
     ["resolve: AAPL", V3 + "/resolve?q=AAPL"],
   ],
+  // The other real shares behind the site's tokenized stocks (1 Dec 2026): daily candles in full, to compare each with
+  // its token as part 8 did for Apple (AMD and NVDA swing far more than the real shares usually do). Anthropic and
+  // SpaceX are not listed companies: what SoSoValue knows of them.
+  9: [
+    ["NVDA daily candles", V3 + "/instruments/NVDA.US/candles?interval=1d&limit=150"],
+    ["AMD daily candles", V3 + "/instruments/AMD.US/candles?interval=1d&limit=150"],
+    ["TSLA daily candles", V3 + "/instruments/TSLA.US/candles?interval=1d&limit=150"],
+    ["MSFT daily candles", V3 + "/instruments/MSFT.US/candles?interval=1d&limit=150"],
+    ["AMZN daily candles", V3 + "/instruments/AMZN.US/candles?interval=1d&limit=150"],
+    ["GOOGL daily candles", V3 + "/instruments/GOOGL.US/candles?interval=1d&limit=150"],
+    ["META daily candles", V3 + "/instruments/META.US/candles?interval=1d&limit=150"],
+    ["MSTR daily candles", V3 + "/instruments/MSTR.US/candles?interval=1d&limit=150"],
+    ["AAPL daily candles", V3 + "/instruments/AAPL.US/candles?interval=1d&limit=150"],
+    ["resolve: SpaceX", V3 + "/resolve?q=SpaceX"],
+    ["resolve: Anthropic", V3 + "/resolve?q=Anthropic"],
+  ],
 };
-const SAMPLE_PARTS = new Set([4, 5, 6, 7, 8]);
+const SAMPLE_PARTS = new Set([4, 5, 6, 7, 8, 9]);
 // Answered in full as compact rows [time, open, high, low, close, volume, provisional?] (part 8's share candles).
-const FULL = new Set(["AAPL daily candles", "AAPL hourly candles"]);
+const FULL = new Set(["AAPL daily candles", "AAPL hourly candles", "NVDA daily candles", "AMD daily candles", "TSLA daily candles", "MSFT daily candles",
+  "AMZN daily candles", "GOOGL daily candles", "META daily candles", "MSTR daily candles"]);
 export function compactCandles(body) {
   const rows = rowsOf(body) || [];
   return rows.map((r) => r && [r.trade_date && !r.bar_start_at ? r.trade_date : r.bar_start_at || r.trade_date, r.open, r.high, r.low, r.close, r.volume, r.trade_date, r.provisional ? 1 : 0]);
+}
+// Part 9 answers one line per candle ("trade_date open close") so eleven lists stay short enough to paste.
+export function shortCandles(body) {
+  return (rowsOf(body) || []).map((r) => r && [r.trade_date, r.open, r.close].join(" "));
 }
 // A short look at the data itself: the chart list's names in full, else the first rows (or the object), cut short.
 export function sample(body, name) {
@@ -198,7 +219,7 @@ export async function onRequestGet({ request, env }) {
       let body = null;
       try { body = await r.json(); } catch (_) { /* not JSON */ }
       const row = { name, path: url.replace(/^https:\/\/openapi\.sosovalue\.com\/openapi/, ""), ...describe(r.status, body) };
-      if (FULL.has(name)) { row.data = compactCandles(body); row.meta = body && body.meta; }
+      if (FULL.has(name)) { if (part === 9) row.data = shortCandles(body); else { row.data = compactCandles(body); row.meta = body && body.meta; } }
       else if (SAMPLE_PARTS.has(part)) row.sample = sample(body, name);
       results.push(row);
     } catch (e) {
