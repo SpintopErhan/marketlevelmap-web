@@ -1531,9 +1531,11 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     if(window.MLMBrand)MLMBrand.draw(g,{x:x0+pad,y:y0+h/2,w:w-2*pad,h:Math.round(22*k),theme:"dark",color:"#9aa6b8",size:Math.round(11*k),font:font.trim()});
     else{g.textBaseline="middle";g.textAlign="right";g.fillStyle="#9aa6b8";g.font="500 "+Math.round(11*k)+"px"+font;g.fillText("marketlevelmap.com",x0+w-pad,y0+h/2)}
   }
+  // An element's visible words for the image: without the ⓘ tips' hidden explanations, buttons and icons.
+  function plainText(el){if(!el)return"";var c=el.cloneNode(true);[].forEach.call(c.querySelectorAll(".tip-wrap,.tip-pop,.tip,.q,button,[data-png-skip],[hidden]"),function(x){x.remove()});return c.textContent.replace(/\s+/g," ").trim()}
   function tableData(id){
     var block=document.getElementById(id);if(!block||block.hidden||getComputedStyle(block).display==="none")return null;
-    var title=(block.querySelector(".block-head h2")||{}).textContent||"",table=block.querySelector("table");if(!table)return null;
+    var title=plainText(block.querySelector(".block-head h2")),table=block.querySelector("table");if(!table)return null;
     var head=[].map.call(table.querySelectorAll("thead th"),function(th){return th.textContent.trim()});
     var rows=[];[].forEach.call(table.querySelectorAll("tbody tr"),function(tr){
       if(tr.classList.contains("fib-note")||tr.offsetParent===null)return;
@@ -1545,17 +1547,17 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     return{title:title.trim(),head:head,rows:rows,summary:extra?[].map.call(extra.children,function(c){return c.textContent.replace(/\s+/g," ").trim()}).join(" · "):""};
   }
   function glanceData(){var g=document.getElementById("glance");if(!g||g.hidden)return null;
-    var items=[].map.call(g.children,function(d){var s=d.querySelector("span"),b=d.querySelector("b");return s&&b?{label:s.textContent.trim(),value:b.textContent.replace(/\s+/g," ").trim(),cls:b.classList.contains("up")?"up":b.classList.contains("down")?"down":""}:null}).filter(Boolean);
+    var items=[].map.call(g.children,function(d){var s=d.querySelector("span"),b=d.querySelector("b");return s&&b?{label:plainText(s),value:b.textContent.replace(/\s+/g," ").trim(),cls:b.classList.contains("up")?"up":b.classList.contains("down")?"down":""}:null}).filter(Boolean);
     return items.length?items:null}
   // The indicator card for the image (README "Chart download"): the by-timeframe table and each row's name and state
   // (the explanations are left out). Null when the card is not shown on this timeframe.
   function sigData(){
     var blk=document.getElementById("sig-block");if(!blk||blk.hidden||blk.classList.contains("sig-loading"))return null;
-    var title=(blk.querySelector(".block-head h2")||{}).textContent||"",mt=blk.querySelector(".mtf table"),mtf=null;
+    var title=plainText(blk.querySelector(".block-head h2")),mt=blk.querySelector(".mtf table"),mtf=null;
     if(mt){var cell=function(td){var sp=td.querySelector("span");return{text:td.textContent.trim(),cls:sp?sp.className:td.className}};
-      mtf={title:((blk.querySelector(".mtf-h")||{}).textContent||""),head:[].map.call(mt.querySelectorAll("thead th"),function(th){return th.textContent.trim()}),
+      mtf={title:plainText(blk.querySelector(".mtf-h")),head:[].map.call(mt.querySelectorAll("thead th"),function(th){return th.textContent.trim()}),
         rows:[].map.call(mt.querySelectorAll("tbody tr"),function(tr){return{label:tr.querySelector("th").textContent.trim(),cells:[].map.call(tr.querySelectorAll("td"),cell)}})}}
-    var rows=[].map.call(blk.querySelectorAll(".sig-row"),function(r){var v=r.querySelector(".sig-v");return{t:(r.querySelector("b")||{}).textContent||"",v:v?v.textContent:"",cls:v?v.className:""}});
+    var rows=[].map.call(blk.querySelectorAll(".sig-row"),function(r){var v=r.querySelector(".sig-v");return{t:plainText(r.querySelector("b")),v:v?v.textContent:"",cls:v?v.className:""}});
     return rows.length?{title:title,mtf:mtf,rows:rows}:null;
   }
   // Names of the indicators shown on the chart now (menu order).
