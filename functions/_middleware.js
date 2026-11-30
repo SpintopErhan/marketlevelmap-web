@@ -1,3 +1,4 @@
+import { markOf } from "./api/auth/[[path]].js";
 // Adds link-preview (Open Graph / Twitter) and description tags to every HTML page.
 // Crawlers do not run the page scripts, so analysis titles and chart images are set here.
 const ACTIVE_POINTER_KEY = "site-publication/active.json";
@@ -54,7 +55,6 @@ const PA_TEXT = {
 
 // Timeframes of the asset's active analyses of one discipline (graphicKey "<source>:<ASSET>:<tf>:…"), or
 // null when the asset has none, so a preview never describes an analysis that does not exist.
-const PRICE_ACTION = /(^|[^a-z])pa([^a-z]|$)|price[ _-]?action/;
 async function activeTimeframes(env, asset, priceAction = false) {
   const bucket = env.MARKETLEVELMAP_PUBLIC;
   if (!bucket) return null;
@@ -64,7 +64,7 @@ async function activeTimeframes(env, asset, priceAction = false) {
     const pointer = await object.json();
     const tfs = (pointer?.entries || [])
       .filter((entry) => (entry.image || entry.report) && (entry.graphicKey || "").split(":")[1] === asset)
-      .filter((entry) => PRICE_ACTION.test((entry.graphicKey || "").toLowerCase()) === priceAction)
+      .filter((entry) => (markOf(entry) === "pa") === priceAction)
       .map((entry) => ((entry.graphicKey || "").split(":")[2] || "").toLowerCase());
     return tfs.length ? tfs : null;
   } catch (_) {

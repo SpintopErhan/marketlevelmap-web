@@ -65,6 +65,7 @@ function publicItems(items, activeIds, symbol) {
   }
   return [...groups.values()].map(({ item, from, until }) => ({
     graphicKey: item.graphicKey,
+    ...(item.mark ? { mark: item.mark } : {}),
     publicationId: item.publicationId,
     // Listed for everyone; opening a non-1D analysis needs an approved membership (README "Accounts").
     restricted: !isOpenEntry(item),

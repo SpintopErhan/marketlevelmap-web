@@ -17,6 +17,7 @@ function publicEntry(entry, member) {
   const id = encodeURIComponent(entry.publicationId);
   return {
     graphicKey: entry.graphicKey,
+    ...(entry.mark ? { mark: entry.mark } : {}),
     // Members only (README "Accounts"): every timeframe but 1D needs an approved membership.
     restricted: !isOpenEntry(entry),
     locked: !isOpenEntry(entry) && !member,
