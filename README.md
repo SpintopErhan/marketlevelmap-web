@@ -404,9 +404,12 @@ in-page links at the top:
    **Archive** (1 Dec 2026): an admin's browser saves the last closed week's summary once, in Turkish and English, when
    the daily candles reach that week's Sunday and are at most three days past it (the candle figures are then worked
    out as of that Sunday, the ETF flows up to it); `POST /api/week-summary` (admin only, `functions/api/week-summary.js`,
-   D1 `snapshots` key `week-summary:<Monday>`, an existing week is kept). "Earlier weeks" on the section lists the saved
-   weeks (`GET /api/week-summary`, `?week=YYYY-MM-DD` for one) and shows the chosen one with the day it was written.
-   A week in which no admin opens the page is not saved (the December Worker can take this over).
+   D1 `snapshots` key `week-summary:<Monday>`, an existing week is kept). The saved weeks are read on the Archive page,
+   tab "Week summaries" (`archive?view=summaries`, `&week=YYYY-MM-DD` opens one; `GET /api/week-summary`, `?week=` for
+   one), each opening in place with the day it was written and "Copy text". The section on the market map has
+   "Copy text" (title, the sentences, the note and the address as plain text) and an "Archive" link instead of
+   "Download image"; the admin social desk's "Weekly outlook" post copies that text. A week in which no admin opens
+   the page is not saved (the December Worker can take this over).
 2. **Relative strength map** (`#rotasyon`): each crypto asset, x = 30-day change against BTC, y = 7-day change
    against BTC ((1 + asset) / (1 + BTC) − 1); quadrants leading / weakening / lagging / improving. One coin is
    followed: its position 3, 2 and 1 weeks ago and today joined by arrows, and the same four steps told in words
@@ -431,7 +434,7 @@ Breadth over time and the correlation table were tried on 30 Nov 2026 and remove
 little; performance already shows how assets move against BTC).
 Sections 1, 2 and 4 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
 and last year's, about 70 small files), so nothing waits on a server build; the date of the last daily candle is
-shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post now saves the week summary's image (`#ozet .png-btn`).
+shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post copies the week summary's text (`#ozet .mr-copy`).
 
 Earlier sections, kept as they were:
 - **Monthly returns** (`#getiriler`): `returns.html?embed=1` in a frame that takes its content's height and follows

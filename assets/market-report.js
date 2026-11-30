@@ -42,7 +42,7 @@
       fedHold: "The market prices the Fed holding rates at {r} at its {d} meeting{sure} ({p}).",
       fedMove: "The market prices the Fed {verb} rates by {bp} to {r} at its {d} meeting{sure} ({p}).",
       raising: "raising", cutting: "cutting", sure90: " as almost certain", sure65: " as likely", sureLow: " as the most likely outcome, though far from certain",
-      sumNote: "A description of what happened, not a forecast or advice.", arcNow: "This week", arcPick: "Earlier weeks", arcWeek: "Week {n} · {r}", arcSub: "Saved summary of the week {r} · written {d}",
+      sumNote: "A description of what happened, not a forecast or advice.", copyText: "Copy text", copied: "Copied", copyFail: "Could not copy", arcLink: "Archive", copyHead: "Week summary · {r}",
       rotTitle: "Relative strength map", rotSub: "Crypto against BTC · 30 days and 7 days",
       rotX: "Last 30 days vs BTC", rotY: "Last 7 days vs BTC", qLead: "Leading", qWeak: "Weakening", qLag: "Lagging", qImp: "Improving",
       rotPick: "Coin to follow", rotPath: "{c} week by week: {q}",
@@ -86,7 +86,7 @@
       fedHold: "Piyasa, Fed'in {d} toplantısında faizi {r} aralığında sabit tutmasını{sure} ({p}).",
       fedMove: "Piyasa, Fed'in {d} toplantısında faizi {bp} {verb} {r} aralığına çekmesini{sure} ({p}).",
       raising: "artırarak", cutting: "indirerek", sure90: " neredeyse kesin görüyor", sure65: " güçlü bir olasılık olarak görüyor", sureLow: " en olası sonuç olarak görüyor ama emin değil",
-      sumNote: "Olanların tarifidir; tahmin ya da tavsiye değildir.", arcNow: "Bu hafta", arcPick: "Önceki haftalar", arcWeek: "{n}. hafta · {r}", arcSub: "{r} haftasının kaydedilmiş özeti · yazıldığı gün {d}",
+      sumNote: "Olanların tarifidir; tahmin ya da tavsiye değildir.", copyText: "Yazıyı kopyala", copied: "Kopyalandı", copyFail: "Kopyalanamadı", arcLink: "Arşiv", copyHead: "Haftanın özeti · {r}",
       rotTitle: "Göreli güç haritası", rotSub: "Kripto varlıklar BTC'ye göre · 30 gün ve 7 gün",
       rotX: "Son 30 günde BTC'ye göre", rotY: "Son 7 günde BTC'ye göre", qLead: "Önde", qWeak: "Zayıflıyor", qLag: "Geride", qImp: "Toparlanıyor",
       rotPick: "İzlenecek coin", rotPath: "{c} hafta hafta: {q}",
@@ -107,7 +107,7 @@
   };
   var CSS = ".mr-box{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}" +
     ".mr-sum p{margin:0 0 10px;line-height:1.65;font-size:15px}.mr-sum p:last-child{margin:0}.mr-sum .mr-fine{color:var(--muted);font-size:12.5px;margin-top:12px}" +
-    ".mr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.mr-tools label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}" +
+    ".mr-tools a.png-btn{text-decoration:none}.mr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.mr-tools label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}" +
     ".mr-tools select{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg);font:600 13px Inter,system-ui,sans-serif}" +
     ".mr-svg{display:block;width:100%;overflow:visible}.mr-svg text{font:11px Inter,system-ui,sans-serif;fill:var(--muted)}.mr-svg .lab{fill:var(--fg);font-weight:600}.mr-svg .q{font-weight:700;font-size:12px;opacity:.7}.mr-svg .dot{cursor:pointer}.mr-svg .wk{font-size:10.5px;font-weight:700}" +
     ".mr-note{margin:10px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}" +
@@ -407,14 +407,21 @@
   // An admin's browser saves the last closed week's summary once (POST /api/week-summary), both languages, when the
   // candles reach that week's Sunday and are at most three days past it: the candle figures are then worked out as
   // of that Sunday and the ETF flows up to it. Everyone can pick a saved week from the list.
-  var arc = { weeks: [], sel: "", data: {}, admin: false, tried: false };
-  function weekLabel(x) { var f = Date.parse(x.from + "T00:00:00Z") / 1000; return fill(w().arcWeek, { n: x.isoWeek || "", r: day(f) + " – " + day(f + 6 * DAY) }); }
-  function arcTools() {
-    if (!arc.weeks.length) return "";
-    return "<label>" + esc(w().arcPick) + ' <select id="mr-arc-pick"><option value="">' + esc(w().arcNow) + "</option>" +
-      arc.weeks.map(function (x) { return '<option value="' + esc(x.from) + '"' + (x.from === arc.sel ? " selected" : "") + ">" + esc(weekLabel(x)) + "</option>"; }).join("") + "</select></label>";
+  var arc = { weeks: [], admin: false, tried: false };
+  // The summary as plain text (the "Copy text" button; the admin social desk uses it too).
+  function summaryText() {
+    var t = w(), c = extra.closed, r = "";
+    if (c && c.periods && c.periods.week) { var f = Date.parse(c.periods.week.from + "T00:00:00Z") / 1000; r = day(f) + " – " + day(f + 6 * DAY); }
+    return fill(t.copyHead, { r: r }) + "\n\n" + sentences().join("\n\n") + "\n\n" + t.sumNote + "\nmarketlevelmap.com/market-map";
   }
-  function loadWeeks() { return getJson("/api/week-summary").then(function (d) { arc.weeks = d && Array.isArray(d.weeks) ? d.weeks : []; render("ozet"); }); }
+  function copy(btn) {
+    var t = w(), text = summaryText(), done = function (ok) { btn.textContent = ok ? t.copied : t.copyFail; setTimeout(function () { btn.textContent = w().copyText; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+    else done(fallback(text));
+  }
+  function fallback(text) { var a = document.createElement("textarea"); a.value = text; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok; }
+  function sumTools() { var t = w(); return '<button type="button" class="png-btn mr-copy">' + esc(t.copyText) + '</button><a class="png-btn" href="archive?view=summaries">' + esc(t.arcLink) + "</a>"; }
+  function loadWeeks() { return getJson("/api/week-summary").then(function (d) { arc.weeks = d && Array.isArray(d.weeks) ? d.weeks : []; }); }
   function trySave() {
     if (arc.tried || !arc.admin || S.state !== "ok" || !extra.closed || !extra.closed.periods || !extra.btc || !extra.eth || !extra.fed) return;
     var p = extra.closed.periods.week, end = Date.parse(p.to + "T00:00:00Z") / 1000 - DAY;
@@ -427,14 +434,14 @@
     fetch("/api/week-summary", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.ok ? loadWeeks() : null; }).catch(function () {});
   }
   function drawSummary(b) {
-    var t = w(), saved = arc.sel && arc.data[arc.sel], s = saved ? saved[lang()] || saved.en || [] : sentences();
+    var t = w(), s = sentences();
     b.className = "mr-box mr-sum";
     b.innerHTML = s.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + '<p class="mr-fine">' + esc(t.sumNote) + "</p>";
   }
 
   // ─── Sections ───────────────────────────────────────────────────────────
   var SECS = [
-    { id: "ozet", title: "sumTitle", sub: "sumSub", tools: arcTools, draw: drawSummary },
+    { id: "ozet", title: "sumTitle", sub: "sumSub", tools: sumTools, draw: drawSummary },
     { id: "rotasyon", title: "rotTitle", sub: "rotSub", note: "rotNote", tools: rotTools, draw: drawRotation },
     { id: "oynaklik", title: "voTitle", sub: "voSub", note: "voNote", draw: drawVol }
   ];
@@ -443,8 +450,7 @@
     SECS.forEach(function (c) {
       if (only && only !== c.id) return;
       var sec = document.getElementById(c.id); if (!sec) return;
-      var sub = fill(t[c.sub], { d: S.last ? day(S.last, { year: "numeric" }) : "…" }), sv = c.id === "ozet" && arc.sel && arc.data[arc.sel];
-      if (sv) { var f0 = Date.parse(sv.from + "T00:00:00Z") / 1000; sub = fill(t.arcSub, { r: day(f0) + " – " + day(f0 + 6 * DAY), d: day(Date.parse(sv.savedAt) / 1000, { year: "numeric" }) }); }
+      var sub = fill(t[c.sub], { d: S.last ? day(S.last, { year: "numeric" }) : "…" });
       if (c.id !== "ozet" && S.last) sub += " · " + fill(t.last, { d: day(S.last, { year: "numeric" }) });
       sec.innerHTML = '<div class="page-head"><div><h2 class="mm-h2">' + esc(t[c.title]) + '</h2><p class="meta">' + esc(sub) + '</p></div><div class="mr-tools">' + (c.tools && (S.state === "ok" || c.id === "ozet") ? c.tools() : "") + "</div></div>" +
         '<div class="mr-box"></div>' + (c.note ? '<p class="mr-note">' + esc(t[c.note]) + "</p>" : "");
@@ -456,14 +462,12 @@
   }
   function start() {
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-    document.addEventListener("click", function (e) { var d = e.target.closest && e.target.closest("#rotasyon .dot[data-coin]"); if (d) follow(d.getAttribute("data-coin")); });
+    document.addEventListener("click", function (e) {
+      var d = e.target.closest && e.target.closest("#rotasyon .dot[data-coin]"); if (d) follow(d.getAttribute("data-coin"));
+      var c = e.target.closest && e.target.closest("#ozet .mr-copy"); if (c) copy(c);
+    });
     document.addEventListener("change", function (e) {
       if (e.target && e.target.id === "mr-rot-pick") follow(e.target.value);
-      if (e.target && e.target.id === "mr-arc-pick") {
-        var v = e.target.value; arc.sel = v;
-        if (!v || arc.data[v]) { render("ozet"); return; }
-        getJson("/api/week-summary?week=" + encodeURIComponent(v)).then(function (d) { if (d && d.from) arc.data[v] = d; else arc.sel = ""; render("ozet"); });
-      }
     });
     render();
     load().then(function () { render(); trySave(); });
