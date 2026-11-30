@@ -495,6 +495,16 @@ export async function viewerAccess(request, env) {
 
 // The timeframe open to guests; every other timeframe needs an approved membership.
 export const OPEN_TIMEFRAME = "1d";
+// Which chart an entry is (engine change 30 Nov 2026, local program PR #74): the `mark` field, "CRITICAL_ZONES" or
+// "PA"; older entries have none, then the graphicKey prefix decides (CZ, CZ_SHORT, CZ_MIN → Critical Zones; PA →
+// Price Action). The method name in the graphicKey is only a trace. → "cz" | "pa" | null
+export function markOf(entry) {
+  const m = String(entry && entry.mark || "").toUpperCase();
+  if (m === "CRITICAL_ZONES") return "cz";
+  if (m === "PA") return "pa";
+  const prefix = String(entry && entry.graphicKey || "").split(":")[0].toUpperCase();
+  return ["CZ", "CZ_SHORT", "CZ_MIN"].includes(prefix) ? "cz" : prefix === "PA" ? "pa" : null;
+}
 export function timeframeOfKey(graphicKey) { return String(graphicKey || "").split(":")[2]?.toLowerCase() || ""; }
 // Tokenized stocks (pairs <TICKER>CUSDC, README "Tokenized stocks") are members-only on every timeframe.
 export const isTokenizedPair = (symbol) => /^[A-Z]{1,6}CUSDC$/.test(String(symbol || ""));
@@ -716,9 +726,9 @@ async function activeByAsset(env) {
   try { const o = bucket && (await bucket.get("site-publication/active.json")); active = o ? await o.json() : null; } catch (_) { active = null; }
   const out = {};
   for (const e of (active && Array.isArray(active.entries) ? active.entries : [])) {
-    const [source, symbol, tf] = String(e && e.graphicKey || "").split(":");
-    const method = String(source || "").toLowerCase();
-    if (!/^[A-Z0-9]{2,20}$/.test(symbol || "") || SOCIAL_LEFT_OUT.has(symbol) || isTokenizedPair(symbol) || !["cz", "pa"].includes(method) || !e.report || !e.report.objectKey) continue;
+    const [, symbol, tf] = String(e && e.graphicKey || "").split(":");
+    const method = markOf(e);
+    if (!/^[A-Z0-9]{2,20}$/.test(symbol || "") || SOCIAL_LEFT_OUT.has(symbol) || isTokenizedPair(symbol) || !method || !e.report || !e.report.objectKey) continue;
     ((out[symbol] ||= { cz: {}, pa: {} })[method])[String(tf).toLowerCase()] = e;
   }
   return out;

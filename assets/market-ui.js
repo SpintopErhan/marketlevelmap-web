@@ -29,7 +29,11 @@ var MarketUI=(function(){
   function nameOf(symbol){var st=stockOf(symbol);if(st)return STOCKS[st]||st;var b=baseOf(symbol);return NAMES[b]||b}
   function dateTime(iso,withYear){var d=new Date(iso);if(isNaN(d))return"";return d.toLocaleString(locale(),{day:"numeric",month:"short",year:withYear===false?undefined:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"UTC"})+" UTC"}
   function date(iso){var d=new Date(iso);if(isNaN(d))return"";return d.toLocaleDateString(locale(),{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}
+  // The chart type (README "Publication marks"): `mark` ("CRITICAL_ZONES" | "PA") decides; older entries without it go
+  // by the graphicKey prefix (CZ, CZ_SHORT, CZ_MIN → Critical Zones; PA → Price Action), else the old guess.
   function methodOf(entry){
+    var mark=String(entry&&entry.mark||"").toUpperCase();if(mark==="CRITICAL_ZONES")return"cz";if(mark==="PA")return"pa";
+    var prefix=String(entry&&entry.graphicKey||"").split(":")[0].toUpperCase();if(prefix==="CZ"||prefix==="CZ_SHORT"||prefix==="CZ_MIN")return"cz";if(prefix==="PA")return"pa";
     var key=(entry.graphicKey||"").toLowerCase(),extra=[entry.packageId,entry.sourceReleaseId].join(" ").toLowerCase();
     function match(text){if(/cz|critical/.test(text))return"cz";if(/(^|[^a-z])pa([^a-z]|$)|price[ _-]?action/.test(text))return"pa";return""}
     return match(key)||match(extra)||key.split(":")[0]||"other";

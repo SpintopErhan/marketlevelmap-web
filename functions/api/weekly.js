@@ -16,6 +16,7 @@
 // Snapshot: kept in D1 (USERS_DB, table `snapshots`) and at the edge. A visitor always gets the stored snapshot at
 // once; when it is older than an hour (two minutes while some asset still lacks last week's candle) it is rebuilt in
 // the background for the next visitor. Only the very first request of a week waits for the build.
+import { markOf } from "./auth/[[path]].js";
 const ACTIVE_POINTER_KEY = "site-publication/active.json";
 const CANDLES = "https://data.marketlevelmap.com/candles/";
 const LEFT_OUT = new Set(["PAXGUSDT"]);
@@ -168,9 +169,9 @@ export async function buildWeekly(env, nowMs, previous = null) {
   });
   const bySymbol = {};
   for (const e of entries) {
-    const [source, symbol, tf] = parts(e);
+    const [, symbol, tf] = parts(e);
     const s = (bySymbol[symbol] ||= { cz1d: null, pa: {} });
-    const method = String(source).toUpperCase();
+    const method = markOf(e) === "cz" ? "CZ" : markOf(e) === "pa" ? "PA" : "";
     if (method === "CZ" && String(tf).toLowerCase() === "1d") s.cz1d = e;
     // Tokenized stocks are members-only: their Price Action structure does not reach the public outlook.
     if (method === "PA" && ALIGN_TFS.includes(String(tf).toLowerCase()) && !isStock(symbol)) s.pa[String(tf).toLowerCase()] = e;
