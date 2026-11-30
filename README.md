@@ -743,7 +743,7 @@ Descriptive wording: the price is the token's on-chain price, not the exchange p
 share's official daily close (SoSoValue v3 daily candles, 9 requests from the shared minute budget) against the close
 of the token's hourly candle ending at 16:00 New York time (the site's hourly candle files, this month's and last
 month's). Over the last 20 trading days it gives the mean and largest difference, the last one, and `flagged` when a
-day was more than 1% off. Stored in D1 (`share-check:v1`), refreshed every 12 hours. Anthropic and SpaceX have no listed
+day was more than 1% off. Stored in D1 (`share-check:v2`), refreshed every 12 hours. Anthropic and SpaceX have no listed
 share. The first comparison (probe parts 8 and 9, Aug–Nov 2026): eight tokens were 0.06–0.10% off their shares on
 average and never above 0.6%; AMD (listed on Base on 2 Oct) stuck for days in its first two weeks (up to 11% off) and
 was 3.3% off on 5 Nov. A flagged token gets ⚠ in the market map's volatility table (tokenized stocks are back in it)
