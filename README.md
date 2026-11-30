@@ -401,6 +401,15 @@ in-page links at the top:
    comparison (`/api/etf-flows?asset=BTC` and `ETH`, 349 days of history); what the market prices for the next Fed
    meeting, worded by probability (≥90% almost certain, ≥65% likely, else most likely but far from certain).
    Descriptions only.
+   **Archive** (1 Dec 2026): an admin's browser saves the last closed week's summary once, in Turkish and English, when
+   the daily candles reach that week's Sunday and are at most three days past it (the candle figures are then worked
+   out as of that Sunday, the ETF flows up to it); `POST /api/week-summary` (admin only, `functions/api/week-summary.js`,
+   D1 `snapshots` key `week-summary:<Monday>`, an existing week is kept). The saved weeks are read on the Archive page,
+   tab "Week summaries" (`archive?view=summaries`, `&week=YYYY-MM-DD` opens one; `GET /api/week-summary`, `?week=` for
+   one), each opening in place with the day it was written and "Copy text". The section on the market map has
+   "Copy text" (title, the sentences, the note and the address as plain text) and an "Archive" link instead of
+   "Download image"; the admin social desk's "Weekly outlook" post copies that text. A week in which no admin opens
+   the page is not saved (the December Worker can take this over).
 2. **Relative strength map** (`#rotasyon`): each crypto asset, x = 30-day change against BTC, y = 7-day change
    against BTC ((1 + asset) / (1 + BTC) − 1); quadrants leading / weakening / lagging / improving. One coin is
    followed: its position 3, 2 and 1 weeks ago and today joined by arrows, and the same four steps told in words
@@ -412,7 +421,8 @@ in-page links at the top:
    deviation of daily changes), the roughest single day of the last 30 days with its date, and how far apart the
    lowest and highest daily close of those 30 days are; grouped crypto / gold / tokenized stocks (weekdays only), and
    where today's usual day stands in the asset's own last year (calm below the 25th percentile, rough above the 75th;
-   needs 120 days). The roughest day shows the close before and after; the close range shows the lowest and highest
+   needs 120 days). Tokenized stocks are left out (1 Dec 2026): their on-chain token prices may not follow the real
+   shares; to be compared with real share prices (SoSoValue) first. The roughest day shows the close before and after; the close range shows the lowest and highest
    close with their days (short headers: "Daily (30 days)", "L–H close"; Turkish ED/EY; cells centred). About ten rows show at once, the rest scroll (sticky header and asset column); the image
    download opens the whole table (`data-png-expand=".mr-vscroll"`). Kept on trial: to be removed if it still says
    too little.
@@ -424,7 +434,7 @@ Breadth over time and the correlation table were tried on 30 Nov 2026 and remove
 little; performance already shows how assets move against BTC).
 Sections 1, 2 and 4 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
 and last year's, about 70 small files), so nothing waits on a server build; the date of the last daily candle is
-shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post now saves the week summary's image (`#ozet .png-btn`).
+shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post copies the week summary's text (`#ozet .mr-copy`).
 
 Earlier sections, kept as they were:
 - **Monthly returns** (`#getiriler`): `returns.html?embed=1` in a frame that takes its content's height and follows

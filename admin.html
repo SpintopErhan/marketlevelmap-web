@@ -229,7 +229,7 @@ load();
     en:{area:{members:"Members",social:"Social media"},auto:"Automatic",manual:"Choose myself",modeHelp:{auto:"The plan is made for you: assets rotate every week.",manual:"You choose the assets; until you save, the plan is only a suggestion."},
       prev:"← Previous week",next:"Next week →",thisWeek:"This week",week:"Week {n}",flow:"Publishing flow",suggested:"Suggested plan. Change it if you like, then save it.",savePlan:"Save plan",planSaved:"Plan saved",
       days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],kinds:{weekly:"Weekly outlook",chart:"Chart",review:"Week review",library:"Library"},today:"Today",
-      status:{planned:"Planned",prepared:"Prepared",posted:"Posted"},copy:"Copy",copied:"Copied",copyTitle:"Copy title",png:"Save PNG",pngTables:"PNG with tables",pngWait:"The chart is still loading.",
+      status:{planned:"Planned",prepared:"Prepared",posted:"Posted"},copy:"Copy",copied:"Copied",copyTitle:"Copy title",copySummary:"Copy summary text",png:"Save PNG",pngTables:"PNG with tables",pngWait:"The chart is still loading.",
       asset:"Asset",method:"Method",tf:"Timeframe",cz:"Critical Zones",pa:"Price Action",noAnalysis:"No published analysis for this choice.",
       text:"Your post",textPh:"Write the post here…",statusLabel:"Status",xUrl:"Link to the X post",save:"Save",saved:"Saved",errUrl:"Use the link of the post on x.com.",errPlan:"Save the plan first.",
       reviewHelp:"This week's chart posts. Open one to see the chart as it is now:",noPosts:"No chart posts this week.",thread:"Tweet thread",threadHelp:"Built from the library page; edit before copying. Each box is one tweet.",
@@ -237,7 +237,7 @@ load();
     tr:{area:{members:"Üyeler",social:"Sosyal medya"},auto:"Otomatik",manual:"Tercihli",modeHelp:{auto:"Plan senin için yapılır: varlıklar her hafta sırayla döner.",manual:"Varlıkları sen seçersin; kaydedene kadar plan yalnızca bir öneridir."},
       prev:"← Önceki hafta",next:"Sonraki hafta →",thisWeek:"Bu hafta",week:"{n}. hafta",flow:"Yayın akışı",suggested:"Önerilen plan. İstediğin gibi değiştir, sonra kaydet.",savePlan:"Planı kaydet",planSaved:"Plan kaydedildi",
       days:["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"],kinds:{weekly:"Haftanın görünümü",chart:"Grafik",review:"Hafta değerlendirmesi",library:"Kütüphane"},today:"Bugün",
-      status:{planned:"Planlandı",prepared:"Hazırlandı",posted:"Paylaşıldı"},copy:"Kopyala",copied:"Kopyalandı",copyTitle:"Başlığı kopyala",png:"PNG kaydet",pngTables:"PNG + tablolar",pngWait:"Grafik henüz yükleniyor.",
+      status:{planned:"Planlandı",prepared:"Hazırlandı",posted:"Paylaşıldı"},copy:"Kopyala",copied:"Kopyalandı",copyTitle:"Başlığı kopyala",copySummary:"Özet yazısını kopyala",png:"PNG kaydet",pngTables:"PNG + tablolar",pngWait:"Grafik henüz yükleniyor.",
       asset:"Varlık",method:"Yöntem",tf:"Zaman dilimi",cz:"Kritik Bölgeler",pa:"Price Action",noAnalysis:"Bu seçim için yayında analiz yok.",
       text:"Gönderin",textPh:"Gönderini buraya yaz…",statusLabel:"Durum",xUrl:"X gönderisinin bağlantısı",save:"Kaydet",saved:"Kaydedildi",errUrl:"x.com'daki gönderinin bağlantısını kullan.",errPlan:"Önce planı kaydet.",
       reviewHelp:"Bu haftanın grafik gönderileri. Birini açıp grafiğin bugünkü haline bak:",noPosts:"Bu hafta grafik gönderisi yok.",thread:"Tweet dizisi",threadHelp:"Kütüphane sayfasından kuruldu; kopyalamadan önce düzenleyebilirsin. Her kutu bir tweet.",
@@ -276,7 +276,7 @@ load();
     f.addEventListener("load",function(){fit();var n=0,iv=setInterval(function(){fit();if(++n>40||!f.isConnected)clearInterval(iv)},500)});
     return f;
   }
-  function pngButton(f,selector,msg){var t=w(),b=el("button","btn",t.png);b.type="button";
+  function pngButton(f,selector,msg,label){var t=w(),b=el("button","btn",t[label||"png"]);b.type="button";
     b.addEventListener("click",function(){var btn=null;try{btn=f.contentDocument.querySelector(selector)}catch(e){}
       if(!btn||btn.disabled){msg.textContent=t.pngWait;msg.className="msg err";return}msg.textContent="";btn.click()});return b}
 
@@ -372,7 +372,7 @@ load();
       tools.appendChild(sel(t.tf,[["1h","1H"],["4h","4H"],["1d","1D"],["1w","1W"]],p.timeframe,function(v){change("timeframe",v)}));
       if(p.symbol&&has(p.symbol,p.method,p.timeframe)){var f=frame(chartSrc(p));tools.appendChild(exportButton(f,false,msg));tools.appendChild(exportButton(f,true,msg));tools.appendChild(msg);ws.appendChild(tools);ws.appendChild(f)}
       else{ws.appendChild(tools);ws.appendChild(el("p","notice",t.noAnalysis))}
-    }else if(p.kind==="weekly"){var fw=frame("market-map.html?embed=1");tools.appendChild(pngButton(fw,"#ozet .png-btn",msg));tools.appendChild(msg);ws.appendChild(tools);ws.appendChild(fw)}
+    }else if(p.kind==="weekly"){var fw=frame("market-map.html?embed=1");tools.appendChild(pngButton(fw,"#ozet .mr-copy",msg,"copySummary"));tools.appendChild(msg);ws.appendChild(tools);ws.appendChild(fw)}
     else if(p.kind==="review"){
       var list=d.posts.filter(function(x){return x.kind==="chart"&&x.symbol});ws.appendChild(el("p","small muted",list.length?t.reviewHelp:t.noPosts));
       var holder=el("div"),rt=el("div","desk-tools");list.forEach(function(x){var b=el("button","btn ghost",t.days[x.day].slice(0,3)+": "+title(x));b.type="button";
