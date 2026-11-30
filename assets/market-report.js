@@ -53,10 +53,10 @@
       nLag: "behind BTC both over the month and this week", nImp: "behind BTC over the month but ahead this week",
       rowVals: "month {x} · week {y}",
       rotNote: "Each dot is a coin. Right of the centre line: did better than BTC over the last 30 days; above it: did better over the last 7 days. The arrows show where the chosen coin stood 3, 2 and 1 weeks ago and where it is today; click a dot or pick a coin to follow it. It describes the past, not what comes next.",
-      voTitle: "Volatility", voSub: "How much prices swing",
-      voAsset: "Asset", vo30: "30 days, a year", voDay: "Typical daily move", vo90: "90 days, a year", voRank: "Against its own last year",
+      voTitle: "Volatility", voSub: "How far prices move in a day",
+      voLo: "L", voHi: "H", voAsset: "Asset", voDay: "Daily (30 days)", vo90: "Daily (3 months)", voMax: "Roughest day (30 days)", voRange: "L–H close (30 days)", voRank: "Vs its last year",
       voLow: "calm", voMid: "usual", voHigh: "rough",
-      voNote: "Volatility is how far prices swing, written for a year (×√365; tokenized stocks: weekdays, ×√252). The typical daily move is the same figure per day: ±6% means a usual day moves about 6% up or down. The bar compares each asset with itself: where today's 30-day figure stands among its own daily 30-day figures of the past year (left = its calmest, right = its roughest). So a coin that always swings hard can read usual, and BTC at a lower figure can read rough.",
+      voNote: "Daily: how far the price typically moves up or down in one day (the standard deviation of daily changes). ZEC at ±6% means an ordinary ZEC day moves about 6% up or down; BTC at ±2.4% about 2.4%. 3 months: the same over 90 days, to see whether the swings grew or calmed. Roughest day: the largest single daily change of the last 30 days, with the close before and after. L–H close: how far apart the lowest (L) and highest (H) daily close of the last 30 days are, with their days. The bar compares each asset with itself: where today's usual day stands among its own past year (left = its calmest, right = its roughest), so a coin that always swings hard can read usual. Tokenized stocks: weekdays only.",
       loading: "Loading candles…", none: "Not enough candle data.", gold: "Gold", stocks: "Tokenized stocks", crypto: "Crypto",
       last: "Last close {d}"
     },
@@ -97,10 +97,10 @@
       nLag: "hem son ayda hem bu hafta BTC'nin gerisinde", nImp: "son ayda BTC'nin gerisinde ama bu hafta BTC'den iyi",
       rowVals: "ay {x} · hafta {y}",
       rotNote: "Her nokta bir coin. Orta çizginin sağı: son 30 günde BTC'den iyi gitmiş; üstü: son 7 günde BTC'den iyi gitmiş. Oklar, seçilen coinin 3, 2 ve 1 hafta önce nerede olduğunu ve bugün nerede olduğunu gösterir; bir noktaya tıklayarak ya da listeden seçerek başka bir coini izleyebilirsiniz. Geçmişi tarif eder; sonrası için bir şey söylemez.",
-      voTitle: "Oynaklık", voSub: "Fiyatların ne kadar dalgalandığı",
-      voAsset: "Varlık", vo30: "30 gün, yıllık", voDay: "Günlük tipik hareket", vo90: "90 gün, yıllık", voRank: "Kendi son bir yılına göre",
+      voTitle: "Oynaklık", voSub: "Fiyatların bir günde ne kadar hareket ettiği",
+      voLo: "ED", voHi: "EY", voAsset: "Varlık", voDay: "Günlük (30 gün)", vo90: "Günlük (3 ay)", voMax: "En sert gün (30 gün)", voRange: "ED–EY kapanış (30 gün)", voRank: "Son bir yıla göre",
       voLow: "sakin", voMid: "olağan", voHigh: "sert",
-      voNote: "Oynaklık, fiyatların ne kadar dalgalandığıdır; yıllık olarak yazılır (×√365; tokenize hisseler: hafta içi, ×√252). Günlük tipik hareket aynı rakamın güne çevrilmiş hâlidir: ±%6, sıradan bir günde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü 30 günlük değerin, o varlığın son bir yıldaki günlük 30 günlük değerleri arasındaki yeri (sol = en sakin dönemi, sağ = en sert dönemi). Bu yüzden hep sert dalgalanan bir coin «olağan», daha düşük rakamlı BTC ise «sert» görünebilir.",
+      voNote: "Günlük: fiyatın bir günde tipik olarak ne kadar yukarı ya da aşağı gittiği (günlük değişimlerin standart sapması). ZEC için ±%6, sıradan bir ZEC gününde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir; BTC için ±%2,4 yaklaşık %2,4. 3 ay: aynı ölçü 90 gün için; dalgalanmanın arttığını mı azaldığını mı görmek için. En sert gün: son 30 gündeki en büyük tek günlük değişim, önceki ve sonraki kapanışla. ED–EY kapanış: son 30 gündeki en düşük (ED) ve en yüksek (EY) günlük kapanışın birbirinden ne kadar uzak olduğu, tarihleriyle. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü sıradan günün, o varlığın son bir yılı içindeki yeri (sol = en sakin dönemi, sağ = en sert dönemi); bu yüzden hep sert dalgalanan bir coin «olağan» görünebilir. Tokenize hisselerde yalnız hafta içi günler.",
       loading: "Mumlar yükleniyor…", none: "Yeterli mum verisi yok.", gold: "Altın", stocks: "Tokenize hisseler", crypto: "Kripto",
       last: "Son kapanış {d}"
     }
@@ -114,10 +114,11 @@
     ".mr-path{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}.mr-path h3{margin:0 0 8px;font-size:14px}.mr-path ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}" +
     ".mr-path li{display:grid;grid-template-columns:170px 112px minmax(0,1fr);gap:10px;align-items:baseline;font-size:13.5px;line-height:1.45}.mr-path li b{font-weight:600}.mr-path li small{color:var(--muted);font-size:12px;white-space:nowrap}" +
     ".mr-chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;text-align:center}" +
-    ".mr-scroll{overflow-x:auto}" +
-    ".mr-vol{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.mr-vol th{color:var(--muted);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.mr-vol th:first-child,.mr-vol td:first-child{text-align:left}.mr-vol td{padding:6px 8px;text-align:right;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}" +
-    ".mr-vol tr.gh td{padding:14px 8px 6px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--line)}.mr-vol .dm{font-weight:600}" +
-    ".mr-pc{display:flex;align-items:center;gap:8px;justify-content:flex-end}.mr-pc span{position:relative;width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 45%,transparent),color-mix(in srgb,var(--muted) 30%,transparent),color-mix(in srgb,var(--down) 55%,transparent))}.mr-pc span i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--fg)}.mr-pc em{font-style:normal;min-width:52px;text-align:left;color:var(--muted);font-size:12px}" +
+    ".mr-scroll{overflow-x:auto}.mr-vscroll{max-height:520px;overflow:auto;overscroll-behavior:contain}" +
+    ".mr-vscroll thead th{position:sticky;top:0;z-index:2;background:var(--panel)}.mr-vscroll td:first-child,.mr-vscroll th:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}.mr-vscroll thead th:first-child{z-index:3}" +
+    ".mr-vol{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.mr-vol th{color:var(--muted);font-weight:600;text-align:center;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.mr-vol th:first-child,.mr-vol td:first-child{text-align:left}.mr-vol td{padding:6px 8px;text-align:center;white-space:nowrap;line-height:1.35;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}" +
+    ".mr-vol .up{color:var(--up)}.mr-vol .down{color:var(--down)}.mr-vol small{color:var(--muted);font-size:11.5px}.mr-vol tr.gh td{padding:14px 8px 6px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--line)}.mr-vol .dm{font-weight:600}" +
+    ".mr-pc{display:flex;align-items:center;gap:8px;justify-content:center}.mr-pc span{position:relative;width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 45%,transparent),color-mix(in srgb,var(--muted) 30%,transparent),color-mix(in srgb,var(--down) 55%,transparent))}.mr-pc span i{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--fg)}.mr-pc em{font-style:normal;min-width:52px;text-align:left;color:var(--muted);font-size:12px}" +
     "@media(max-width:640px){.mr-box{padding:14px}.mr-pc span{width:64px}.mr-vol .h90{display:none}.mr-path li{grid-template-columns:1fr auto;}.mr-path li span:last-child{grid-column:1/-1}}";
 
   function lang() { return document.documentElement.lang === "tr" ? "tr" : "en"; }
@@ -291,10 +292,21 @@
     var below = hist.filter(function (v) { return v < now; }).length;
     return { now: now, pc: below / hist.length };
   }
+  // The largest single daily change of the last 30 days (with its day) and the distance from the lowest to the highest
+  // daily close in that time.
+  function extremes(s) {
+    var x = S.series[s], st = MarketUI.isTokenized(s), big = null, lo = null, hi = null;
+    for (var d = S.last - 29 * DAY; d <= S.last; d += DAY) {
+      var a = x.m.get(d), b = x.m.get(d - DAY);
+      if (a) { if (!lo || a.c < lo.c) lo = { c: a.c, t: d }; if (!hi || a.c > hi.c) hi = { c: a.c, t: d }; }
+      if (a && b && !(st && isWeekend(d))) { var r = a.c / b.c - 1; if (!big || Math.abs(r) > Math.abs(big.r)) big = { r: r, t: d, from: b.c, to: a.c }; }
+    }
+    return { big: big, lo: lo, hi: hi, range: lo && hi ? hi.c / lo.c - 1 : null };
+  }
   var volCache = null;
   function volRows() {
     if (volCache && volCache.last === S.last) return volCache.rows;
-    var rows = S.crypto.concat(S.gold ? [S.gold] : [], S.stocks).map(function (s) { var r = volRank(s); return r ? { s: s, v30: r.now, v90: vol(s, S.last, 90), pc: r.pc } : null; }).filter(Boolean);
+    var rows = S.crypto.concat(S.gold ? [S.gold] : [], S.stocks).map(function (s) { var r = volRank(s); return r ? Object.assign({ s: s, v30: r.now, v90: vol(s, S.last, 90), pc: r.pc }, extremes(s)) : null; }).filter(Boolean);
     var grp = function (s) { return s === S.gold ? 1 : MarketUI.isTokenized(s) ? 2 : 0; };
     rows.sort(function (a, b) { return grp(a.s) - grp(b.s) || b.v30 - a.v30; });
     volCache = { last: S.last, rows: rows };
@@ -303,11 +315,13 @@
   function level(pc) { var t = w(); return pc == null ? "" : pc < 0.25 ? t.voLow : pc > 0.75 ? t.voHigh : t.voMid; }
   function drawVol(box) {
     var t = w(), rows = volRows(); if (!rows.length) { box.textContent = t.none; return; }
-    box.innerHTML = '<div class="mr-scroll"><table class="mr-vol"><thead><tr><th>' + esc(t.voAsset) + "</th><th>" + esc(t.voDay) + "</th><th>" + esc(t.vo30) + '</th><th class="h90">' + esc(t.vo90) + "</th><th>" + esc(t.voRank) + "</th></tr></thead><tbody>" +
+    box.innerHTML = '<div class="mr-scroll mr-vscroll"><table class="mr-vol"><thead><tr><th>' + esc(t.voAsset) + "</th><th>" + esc(t.voDay) + '</th><th class="h90">' + esc(t.vo90) + "</th><th>" + esc(t.voMax) + '</th><th class="h90">' + esc(t.voRange) + "</th><th>" + esc(t.voRank) + "</th></tr></thead><tbody>" +
       rows.map(function (r, i) {
         var cat = r.s === S.gold ? t.gold : MarketUI.isTokenized(r.s) ? t.stocks : t.crypto, prev = i ? rows[i - 1].s : null;
         var prevCat = prev == null ? null : prev === S.gold ? t.gold : MarketUI.isTokenized(prev) ? t.stocks : t.crypto;
-        return (cat !== prevCat ? '<tr class="gh"><td colspan="5">' + esc(cat) + "</td></tr>" : "") + "<tr><td><b>" + esc(base(r.s)) + '</b></td><td class="dm">±' + esc(pct(perDay(r.s, r.v30), 1)) + "</td><td>" + esc(pct(r.v30, 0)) + '</td><td class="h90">' + esc(pct(r.v90, 0)) + "</td><td>" +
+        return (cat !== prevCat ? '<tr class="gh"><td colspan="6">' + esc(cat) + "</td></tr>" : "") + "<tr><td><b>" + esc(base(r.s)) + '</b></td><td class="dm">±' + esc(pct(perDay(r.s, r.v30), 1)) + '</td><td class="h90">' + (r.v90 == null ? "–" : "±" + esc(pct(perDay(r.s, r.v90), 1))) + "</td><td>" +
+          (r.big ? '<span class="' + (r.big.r >= 0 ? "up" : "down") + '">' + esc(pct(r.big.r, 1, true)) + "</span> <small>" + esc(day(r.big.t)) + "</small><br><small>" + esc(MarketUI.price(r.big.from) + " → " + MarketUI.price(r.big.to)) + "</small>" : "–") + '</td><td class="h90">' +
+          (r.range == null ? "–" : esc(pct(r.range, 0)) + "<br><small>" + esc(t.voLo + " " + MarketUI.price(r.lo.c) + " (" + day(r.lo.t) + ") · " + t.voHi + " " + MarketUI.price(r.hi.c) + " (" + day(r.hi.t) + ")") + "</small>") + "</td><td>" +
           (r.pc == null ? "–" : '<div class="mr-pc"><span><i style="left:' + (r.pc * 100).toFixed(1) + '%"></i></span><em>' + esc(level(r.pc)) + "</em></div>") + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
