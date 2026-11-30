@@ -415,7 +415,7 @@ in-page links at the top:
    (`#getiriler`), as before (below).
 Sections 1–3, 5 and 6 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
 and last year's, about 70 small files), so nothing waits on a server build; the date of the last daily candle is
-shown. Every section has "Download image" (`data-png`).
+shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post now saves the week summary's image (`#ozet .png-btn`).
 
 Earlier sections, kept as they were:
 - **Monthly returns** (`#getiriler`): `returns.html?embed=1` in a frame that takes its content's height and follows

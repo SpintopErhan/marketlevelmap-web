@@ -372,7 +372,7 @@ load();
       tools.appendChild(sel(t.tf,[["1h","1H"],["4h","4H"],["1d","1D"],["1w","1W"]],p.timeframe,function(v){change("timeframe",v)}));
       if(p.symbol&&has(p.symbol,p.method,p.timeframe)){var f=frame(chartSrc(p));tools.appendChild(exportButton(f,false,msg));tools.appendChild(exportButton(f,true,msg));tools.appendChild(msg);ws.appendChild(tools);ws.appendChild(f)}
       else{ws.appendChild(tools);ws.appendChild(el("p","notice",t.noAnalysis))}
-    }else if(p.kind==="weekly"){var fw=frame("market-map.html?embed=1");tools.appendChild(pngButton(fw,"#wk-download",msg));tools.appendChild(msg);ws.appendChild(tools);ws.appendChild(fw)}
+    }else if(p.kind==="weekly"){var fw=frame("market-map.html?embed=1");tools.appendChild(pngButton(fw,"#ozet .png-btn",msg));tools.appendChild(msg);ws.appendChild(tools);ws.appendChild(fw)}
     else if(p.kind==="review"){
       var list=d.posts.filter(function(x){return x.kind==="chart"&&x.symbol});ws.appendChild(el("p","small muted",list.length?t.reviewHelp:t.noPosts));
       var holder=el("div"),rt=el("div","desk-tools");list.forEach(function(x){var b=el("button","btn ghost",t.days[x.day].slice(0,3)+": "+title(x));b.type="button";
