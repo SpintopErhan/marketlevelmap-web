@@ -798,6 +798,11 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
   Dow Jones Industrial or DXY; no gold or silver spot or futures. Gold only as tokens (PAXG, Tether Gold XAUT) or the
   GLD fund; silver only as the SLV fund. So the macro tiles' DXY, US 10Y, gold and silver stay with Yahoo / Swissquote;
   Nasdaq-100 (NDX.INDX) and SPY (for the S&P 500) could come from SoSoValue later (Worker plan).
+- Part 8 (1 Dec 2026) asks for the stablecoin charts (total market cap and per coin, net inflows of fiat-backed coins,
+  net mint of asset-backed coins, USD flowing into crypto; samples) and Apple's real share candles, daily (200) and
+  hourly with the extended session (2000), answered in full as compact rows `[time, open, high, low, close, volume,
+  trade_date, provisional]`, plus the quote and `/v3/resolve?q=AAPL`: to compare the real share with the site's
+  AAPLCUSDC token (on-chain, Base, trades every day) before tokenized stocks come back to the market map.
 - **Decision (29 Nov 2026):** nothing more is taken from SoSoValue for now. What the site uses stays as it is: the ETF
   flows (`/api/etf-flows`), the FOMC probabilities and the CPI / core PCE history (`/api/fed`). The admin probe stays
   for later checks.

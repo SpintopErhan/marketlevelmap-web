@@ -1,5 +1,5 @@
 // Admin-only check of which SoSoValue API data the site's key can read (README "ETF flows"). GET
-// /api/soso-probe?part=1|2|3|4|5|6|7: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
+// /api/soso-probe?part=1…8: each part sends at most 12 requests, taken from the ETF flows minute budget, and answers
 // per endpoint only the HTTP status, SoSoValue's code and message, the row count, the date range and the field names —
 // never the data itself (parts 4 to 7 also a short sample: README "Fed meetings"). Run the parts a minute apart.
 import { adminUser } from "./auth/[[path]].js";
@@ -106,8 +106,28 @@ export const PARTS = {
     ["resolve: DXY", V3 + "/resolve?q=DXY"],
     ["resolve: SPX", V3 + "/resolve?q=SPX"],
   ],
+  // Stablecoins and a real share against its token (1 Dec 2026): SoSoValue's stablecoin charts (total market cap and
+  // per coin, net inflows of fiat-backed coins, net mint of asset-backed coins, USD flowing into crypto) and Apple's
+  // real share candles, daily and hourly (extended session), answered in full (compact rows) so they can be compared
+  // with the site's AAPLCUSDC token candles.
+  8: [
+    ["Stablecoin market cap", V1 + "/analyses/stablecoin_total_market_cap?limit=400"],
+    ["Fiat-backed stablecoin net inflows", V1 + "/analyses/fiat_backed_stablecoins_usd_pegged_mcap_net_inflows?limit=400"],
+    ["Asset-backed stablecoin net mint", V1 + "/analyses/asset_backed_stablecoins_usd_pegged_mcap_net_mint_amount?limit=400"],
+    ["USD inflows into crypto", V1 + "/analyses/usd_inflows_into_cryptocurrency_markets?limit=100"],
+    ["AAPL daily candles", V3 + "/instruments/AAPL.US/candles?interval=1d&limit=200"],
+    ["AAPL hourly candles", V3 + "/instruments/AAPL.US/candles?interval=60m&limit=2000"],
+    ["AAPL quote", V3 + "/instruments/AAPL.US/quote"],
+    ["resolve: AAPL", V3 + "/resolve?q=AAPL"],
+  ],
 };
-const SAMPLE_PARTS = new Set([4, 5, 6, 7]);
+const SAMPLE_PARTS = new Set([4, 5, 6, 7, 8]);
+// Answered in full as compact rows [time, open, high, low, close, volume, provisional?] (part 8's share candles).
+const FULL = new Set(["AAPL daily candles", "AAPL hourly candles"]);
+export function compactCandles(body) {
+  const rows = rowsOf(body) || [];
+  return rows.map((r) => r && [r.trade_date && !r.bar_start_at ? r.trade_date : r.bar_start_at || r.trade_date, r.open, r.high, r.low, r.close, r.volume, r.trade_date, r.provisional ? 1 : 0]);
+}
 // A short look at the data itself: the chart list's names in full, else the first rows (or the object), cut short.
 export function sample(body, name) {
   const rows = rowsOf(body);
@@ -178,7 +198,8 @@ export async function onRequestGet({ request, env }) {
       let body = null;
       try { body = await r.json(); } catch (_) { /* not JSON */ }
       const row = { name, path: url.replace(/^https:\/\/openapi\.sosovalue\.com\/openapi/, ""), ...describe(r.status, body) };
-      if (SAMPLE_PARTS.has(part)) row.sample = sample(body, name);
+      if (FULL.has(name)) { row.data = compactCandles(body); row.meta = body && body.meta; }
+      else if (SAMPLE_PARTS.has(part)) row.sample = sample(body, name);
       results.push(row);
     } catch (e) {
       results.push({ name, path: url.replace(/^https:\/\/openapi\.sosovalue\.com\/openapi/, ""), status: 0, ok: false, message: String(e && e.message || e).slice(0, 120) });
