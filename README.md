@@ -392,28 +392,30 @@ the query kept; the admin social desk embeds `market-map.html?embed=1`). Since 3
 market as a whole (the heat map and breadth card stay on the home page only; "Levels and structure" was removed, as it
 repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`. Sections, with
 in-page links at the top:
-1. **Week summary** (`#ozet`): plain sentences built from the figures: last week's BTC and ETH change and how many
-   crypto assets closed the week higher (`/api/closed-changes`), the share above the 200-day average now and 30 days
-   ago, the three strongest and weakest against BTC over 30 days, BTC's 30-day volatility and its percentile, BTC's
-   30-day correlation with gold and the tokenized stocks, the BTC/ETH ETF flows of the last five days
-   (`/api/etf-flows?asset=ALL`) and the most likely outcome of the next Fed meeting (`/api/fed`). A sentence is left
-   out when its figures are missing. Descriptions only.
-2. **Breadth over time** (`#genislik`): each day, the share of crypto assets (PAXG and tokenized stocks left out)
-   closing above their EMA20 / EMA50 / EMA200 (the EMAs of the daily candle files), 180 or 365 days; a day counts when
-   at least 60% of the assets have the EMA. Hover row as on the Fed chart.
-3. **Relative strength map** (`#rotasyon`): each crypto asset, x = 30-day change against BTC, y = 7-day change
-   against BTC ((1 + asset) / (1 + BTC) − 1); quadrants leading / weakening / lagging / improving; "Tails" adds where
-   each stood 7 and 14 days before. Labels are placed where they overlap nothing, else left to the dot's tooltip.
-4. **Performance** (`#performans`): as before (below).
-5. **Moving together** (`#korelasyon`): Pearson correlation of daily log returns over 30 or 90 days, the 12 most
-   popular crypto assets, PAXG and 6 tokenized stocks; pairs with a stock use weekdays only; fewer than 60% of the
-   days → "–".
-6. **Volatility** (`#oynaklik`): annualised standard deviation of daily log returns over 30 and 90 days (×√365;
-   tokenized stocks weekdays, ×√252), grouped crypto / gold / tokenized stocks, and where today's 30-day figure stands
-   among the last year's daily 30-day figures (low below the 25th percentile, high above the 75th; needs 120 days).
-7. **ETF flows** (`#etf`), 8. **Fed and inflation** (`#fed`), 9. **Market context** (`#genel`), 10. **Monthly returns**
+1. **Week summary** (`#ozet`): plain sentences with context, each left out when its figures are missing: last week's
+   BTC and ETH change, how much of the market rose or fell and BTC since the start of the month
+   (`/api/closed-changes`, candles); how many crypto assets close above their 200-day average now and a month ago;
+   how many coins did worse than BTC over 30 days and the three best and worst; BTC's typical daily move and whether
+   that is calm, usual or rough for its last year; the BTC ETF flows with the run of same-direction days, the five-day
+   sum, its share of the funds' assets and either "largest of the past three months" or a typical five days for
+   comparison (`/api/etf-flows?asset=BTC` and `ETH`, 349 days of history); what the market prices for the next Fed
+   meeting, worded by probability (≥90% almost certain, ≥65% likely, else most likely but far from certain).
+   Descriptions only.
+2. **Relative strength map** (`#rotasyon`): each crypto asset, x = 30-day change against BTC, y = 7-day change
+   against BTC ((1 + asset) / (1 + BTC) − 1); quadrants leading / weakening / lagging / improving. One coin is
+   followed: its position 3, 2 and 1 weeks ago and today joined by arrows, and the same four steps told in words
+   under the map. The followed coin is picked from a list or by clicking a dot (kept in `mlm-rot-coin`); until then
+   the coin whose path moved most. Round tick values; labels placed where they overlap nothing.
+3. **Performance** (`#performans`): as before (below).
+4. **Volatility** (`#oynaklik`): the typical daily move (±, the 30-day figure per day), annualised volatility over
+   30 and 90 days (×√365; tokenized stocks weekdays, ×√252), grouped crypto / gold / tokenized stocks, and where
+   today's 30-day figure stands in the asset's own last year (calm below the 25th percentile, rough above the 75th;
+   needs 120 days).
+5. **ETF flows** (`#etf`), 6. **Fed and inflation** (`#fed`), 7. **Market context** (`#genel`), 8. **Monthly returns**
    (`#getiriler`), as before (below).
-Sections 1–3, 5 and 6 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
+Breadth over time and the correlation table were tried on 30 Nov 2026 and removed the same day (breadth told too
+little; performance already shows how assets move against BTC).
+Sections 1, 2 and 4 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
 and last year's, about 70 small files), so nothing waits on a server build; the date of the last daily candle is
 shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post now saves the week summary's image (`#ozet .png-btn`).
 

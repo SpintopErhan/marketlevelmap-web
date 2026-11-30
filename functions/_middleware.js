@@ -6,7 +6,7 @@ const DEFAULT_DESCRIPTION = "A data-driven analysis map for financial markets: s
 
 const PAGES = {
   "/": { title: "MarketLevelMap — Market table", description: DEFAULT_DESCRIPTION },
-  "/market-map": { title: "Market map · MarketLevelMap", description: "The market as a whole: a week summary, breadth over time, relative strength, performance, correlation, volatility, ETF flows, the Fed and inflation, and monthly returns." },
+  "/market-map": { title: "Market map · MarketLevelMap", description: "The market as a whole: a week summary, relative strength, performance, volatility, ETF flows, the Fed and inflation, and monthly returns." },
   "/weekly-events": { title: "Weekly events · MarketLevelMap", description: "Market-moving events of the week: macro data releases and central-bank decisions." },
   "/flow": { title: "Live flow · MarketLevelMap", description: "Members-only live order flow for crypto spot: combined order book, CVD, depth and Time & Sales from Binance, OKX and Coinbase." },
   "/messages": { title: "Messages · MarketLevelMap", description: "Messages from MarketLevelMap about your account." },
