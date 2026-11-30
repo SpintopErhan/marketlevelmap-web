@@ -387,28 +387,52 @@ by it.
 
 `market-map.html` (`/market-map`), Turkish name "Piyasa haritası", in the site header right after "Market" on every
 page (the library generator and the static about, guide and privacy pages included) (28 Nov 2026). It replaced the
-weekly outlook page: `/weekly` and `/weekly.html` answer 301 to `/market-map#haftalik` (`functions/_middleware.js`,
-the query kept; the admin social desk embeds `market-map.html?embed=1`). Sections, with in-page links at the top:
-1. **Map and breadth** (`#harita`): the market heat map, taller (`hm-big`), with the market breadth under it.
-2. **Levels and structure** (`#seviyeler`): the weekly outlook's table (each asset's last weekly close against its
-   monthly open, yearly open and ATH, and the 1W·1D·4H structure direction) with "Download image" (the PNG and the
-   admin social desk unchanged). The weekly change tiles left the page on 28 Nov 2026: the heat map above shows the
-   same ("Last week" tab).
-3. **Monthly returns** (`#getiriler`): `returns.html?embed=1` in a frame that takes its content's height and follows
+weekly outlook page: `/weekly` and `/weekly.html` answer 301 to `/market-map#ozet` (`functions/_middleware.js`,
+the query kept; the admin social desk embeds `market-map.html?embed=1`). Since 30 Nov 2026 the page is a report of the
+market as a whole (the heat map and breadth card stay on the home page only; "Levels and structure" was removed, as it
+repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`. Sections, with
+in-page links at the top:
+1. **Week summary** (`#ozet`): plain sentences built from the figures: last week's BTC and ETH change and how many
+   crypto assets closed the week higher (`/api/closed-changes`), the share above the 200-day average now and 30 days
+   ago, the three strongest and weakest against BTC over 30 days, BTC's 30-day volatility and its percentile, BTC's
+   30-day correlation with gold and the tokenized stocks, the BTC/ETH ETF flows of the last five days
+   (`/api/etf-flows?asset=ALL`) and the most likely outcome of the next Fed meeting (`/api/fed`). A sentence is left
+   out when its figures are missing. Descriptions only.
+2. **Breadth over time** (`#genislik`): each day, the share of crypto assets (PAXG and tokenized stocks left out)
+   closing above their EMA20 / EMA50 / EMA200 (the EMAs of the daily candle files), 180 or 365 days; a day counts when
+   at least 60% of the assets have the EMA. Hover row as on the Fed chart.
+3. **Relative strength map** (`#rotasyon`): each crypto asset, x = 30-day change against BTC, y = 7-day change
+   against BTC ((1 + asset) / (1 + BTC) − 1); quadrants leading / weakening / lagging / improving; "Tails" adds where
+   each stood 7 and 14 days before. Labels are placed where they overlap nothing, else left to the dot's tooltip.
+4. **Performance** (`#performans`): as before (below).
+5. **Moving together** (`#korelasyon`): Pearson correlation of daily log returns over 30 or 90 days, the 12 most
+   popular crypto assets, PAXG and 6 tokenized stocks; pairs with a stock use weekdays only; fewer than 60% of the
+   days → "–".
+6. **Volatility** (`#oynaklik`): annualised standard deviation of daily log returns over 30 and 90 days (×√365;
+   tokenized stocks weekdays, ×√252), grouped crypto / gold / tokenized stocks, and where today's 30-day figure stands
+   among the last year's daily 30-day figures (low below the 25th percentile, high above the 75th; needs 120 days).
+7. **ETF flows** (`#etf`), 8. **Fed and inflation** (`#fed`), 9. **Market context** (`#genel`), 10. **Monthly returns**
+   (`#getiriler`), as before (below).
+Sections 1–3, 5 and 6 are `assets/market-report.js`: in the browser, from the site's daily candle files (this year's
+and last year's, about 70 small files), so nothing waits on a server build; the date of the last daily candle is
+shown. Every section has "Download image" (`data-png`). The admin social desk's "Weekly outlook" post now saves the week summary's image (`#ozet .png-btn`).
+
+Earlier sections, kept as they were:
+- **Monthly returns** (`#getiriler`): `returns.html?embed=1` in a frame that takes its content's height and follows
    the page's language and theme (embed mode: no header, footer, side padding, background or risk notice dialog;
    `disclaimer.js` skips the dialog in embed mode). `/returns` stays a page of its own.
-4. **Fed and inflation** (`#fed`): the card moved here from the weekly events page, which keeps the one-line summary;
+- **Fed and inflation** (`#fed`): the card moved here from the weekly events page, which keeps the one-line summary;
    the summary lines link `market-map#fed`.
-5. **ETF flows** (`#etf`): BTC, ETH and the other coins together: the latest US trading day's net flow, the five
+- **ETF flows** (`#etf`): BTC, ETH and the other coins together: the latest US trading day's net flow, the five
    days' sum and five bars (each box on its own scale), from `/api/etf-flows?asset=ALL`, linking to `/etf`.
-6. **Performance** (`#performans`): every crypto asset (PAXG and tokenized stocks left out) over 1 week, 1 month,
+- **Performance** (`#performans`): every crypto asset (PAXG and tokenized stocks left out) over 1 week, 1 month,
    3 months and 1 year: from the close N days ago (`back.d7/d30/d90/d365` of `/api/closed-changes`, which now also
    reads last year's daily file) to the live price (MLMQuotes, else the last close); "vs BTC" (default) or in dollars
    (kept in `mlm-perf-mode`); BTC first, in dollars, as the reference; sortable by a column (1 month, descending, by
    default); colour full at 10 / 20 / 40 / 80 %.
-7. **Market context** (`#genel`): the card moved here from the home page (`data-mctx="card"`, two columns).
+- **Market context** (`#genel`): the card moved here from the home page (`data-mctx="card"`, two columns).
 
-`/weekly` now lands on `#seviyeler`. The closed-period requests carry `&v=3` (a new URL each time their content grows,
+ The closed-period requests carry `&v=3` (a new URL each time their content grows,
 so a browser copy cached until midnight from before is not used: on 28 Nov the EMA rows of the breadth stayed hidden
 for a visitor whose browser held the morning's answer).
 
