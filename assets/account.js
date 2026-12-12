@@ -134,3 +134,53 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { mount(); load(); });
   else { mount(); load(); }
 })();
+
+/* Header language control (every page): the native EN/TR select stays as the source of truth (pages read and set
+   its value, and listen for its change event), but it is shown as a small button with a menu styled like the
+   header's Tools menu, instead of the browser's own dropdown. */
+(function () {
+  function init() {
+    var sel = document.getElementById("lang");
+    if (!sel || sel.dataset.menu) return;
+    sel.dataset.menu = "1";
+    var box = sel.parentNode;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "lang-btn"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
+    var menu = document.createElement("div");
+    menu.className = "lang-menu"; menu.hidden = true;
+    [].forEach.call(sel.options, function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.value = o.value; b.textContent = o.textContent;
+      b.addEventListener("click", function () {
+        close();
+        if (sel.value === o.value) return;
+        sel.value = o.value;
+        sel.dispatchEvent(new Event("input", { bubbles: true }));
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      menu.appendChild(b);
+    });
+    function sync() {
+      var o = sel.options[sel.selectedIndex];
+      btn.textContent = o ? o.textContent : sel.value.toUpperCase();
+      var label = box.querySelector("label");
+      btn.setAttribute("aria-label", (label ? label.textContent + ": " : "") + btn.textContent);
+      [].forEach.call(menu.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.value === sel.value)); });
+    }
+    function open() { menu.hidden = false; btn.setAttribute("aria-expanded", "true"); box.classList.add("is-open"); }
+    function close() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); box.classList.remove("is-open"); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); if (menu.hidden) open(); else close(); });
+    document.addEventListener("click", function (e) { if (!box.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { close(); btn.focus(); } });
+    // Pages set the select's value from code (saved language); keep the button in step with that too.
+    ["value", "selectedIndex"].forEach(function (key) {
+      var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, key);
+      if (d && d.set) Object.defineProperty(sel, key, { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { d.set.call(this, v); sync(); } });
+    });
+    sel.addEventListener("change", sync);
+    box.classList.add("has-menu");
+    box.appendChild(btn); box.appendChild(menu);
+    sync();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
