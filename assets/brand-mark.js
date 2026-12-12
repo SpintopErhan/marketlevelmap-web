@@ -31,7 +31,7 @@
       var ar = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 6.6;
       g.drawImage(img, o.x, o.y - o.h / 2, o.h * ar, o.h);
     } else {
-      g.fillStyle = theme === "light" ? "#10161d" : "#edf2f4"; g.textAlign = "left";
+      g.fillStyle = theme === "light" ? "#29251f" : "#ece6da"; g.textAlign = "left";
       g.font = "700 " + Math.round(o.h * 0.62) + "px " + font; g.fillText("MarketLevelMap", o.x, o.y);
     }
     g.fillStyle = o.color; g.textAlign = "right"; g.font = "500 " + o.size + "px " + font;

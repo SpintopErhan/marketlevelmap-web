@@ -25,7 +25,7 @@
   var MACRO=[["dxy","wkDxy"],["us10y","wkUs10y"],["spx","wkSpx"],["ndx","wkNdx"],["gold","wkGold"],["silver","wkSilver"]];
   function txt(v){if(v==null||!isFinite(v))return"–";var n=Math.abs(v).toLocaleString(MarketUI.locale(),{minimumFractionDigits:1,maximumFractionDigits:1}),s=v>0?"+":v<0?"−":"";return MarketUI.lang()==="tr"?s+"%"+n:s+n+"%"}
   function bpTxt(v){return v==null?"–":(v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString(MarketUI.locale(),{maximumFractionDigits:1})+" bp"}
-  function fill(v,full){if(v==null||!isFinite(v))return"var(--raise)";var a=(0.22+0.6*Math.min(Math.abs(v)/full,1)).toFixed(2);return v>=0?"rgba(60,207,145,"+a+")":"rgba(239,107,115,"+a+")"}
+  function fill(v,full){if(v==null||!isFinite(v))return"var(--raise)";var a=(0.22+0.6*Math.min(Math.abs(v)/full,1)).toFixed(2);return v>=0?"color-mix(in srgb,var(--up) "+Math.round(a*100)+"%,transparent)":"color-mix(in srgb,var(--down) "+Math.round(a*100)+"%,transparent)"}
   // Until the table's feeds answer (a second or two after the page opens), the map is drawn from the figures it
   // showed last in this browser (mlm-heatmap-last, at most an hour old, same UTC day), then follows the live ones.
   var LAST="mlm-heatmap-last",saved=null,savedAt=0;
@@ -62,7 +62,7 @@
     if(box.children.length!==items.length||box.dataset.keys!==items.map(function(it){return it.key}).join()){
       box.innerHTML=items.map(function(it){return it.href?'<a href="'+it.href+'"><b></b><span></span></a>':"<div><b></b><span></span></div>"}).join("");box.dataset.keys=items.map(function(it){return it.key}).join()}
     items.forEach(function(it,i){var el=box.children[i],r=rects[i];
-      el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px";el.style.background=it.bg;el.title=it.title;
+      el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px";el.style.background=it.bg;var mix=/ (\d+)%/.exec(it.bg||"");el.style.color=mix&&+mix[1]>=58?"var(--on-accent)":"";el.title=it.title;
       var fs=Math.max(9,Math.min(22,Math.sqrt(r.w*r.h)/5.5)),lw=function(f){return f*0.62*it.label.length+6};
       while(fs>9&&lw(fs)>r.w)fs-=1;
       // A two-word label (Nasdaq 100) may take two lines when one is too wide.
@@ -115,7 +115,7 @@
     box.hidden=!rows.length;if(!rows.length)return;
     document.getElementById("br-n").textContent=w.brOf.replace("{n}",list.length);
     document.getElementById("br-grid").innerHTML=rows.map(function(r){var f=r[1].n/r[1].of;
-      return'<div class="br-item"><span>'+MarketUI.escape(r[0])+"</span><b>"+r[1].n+"/"+r[1].of+'</b><div class="br-bar"><i style="width:'+(f*100).toFixed(1)+"%;background:"+fill((f-0.5)*16,5).replace(/[\d.]+\)$/,"0.85)")+'"></i></div></div>'}).join("");
+      return'<div class="br-item"><span>'+MarketUI.escape(r[0])+"</span><b>"+r[1].n+"/"+r[1].of+'</b><div class="br-bar"><i style="width:'+(f*100).toFixed(1)+"%;background:"+fill((f-0.5)*16,5).replace(/ \d+%/," 85%")+'"></i></div></div>'}).join("");
   }
   document.getElementById("hm-vs").addEventListener("click",function(){vsBtc=!vsBtc;try{localStorage.setItem("mlm-heatmap-vsbtc",vsBtc?"1":"0")}catch(e){}render()});
   function soon(){if(!timer)timer=setTimeout(function(){timer=null;render()},1000)}

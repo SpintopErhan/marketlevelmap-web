@@ -24,7 +24,30 @@ var LiveChart = (function () {
   var BINANCE_REST = "https://data-api.binance.vision/api/v3/klines";
   var BINANCE_WS = "wss://data-stream.binance.vision/ws/";
   var EMA_PERIODS = [20, 50, 200];
-  var LEVEL_COLOR = "#d6dbe3"; // key levels the visitor chose to show: soft white, apart from the orange CZ zone outlines
+  // The chart follows the page theme (paper light / paper dark, assets/site.css): every colour comes from pal().
+  // Canvas layers read it on each draw; the series and the chart frame are repainted when the theme changes.
+  var THEMES = {
+    light: { bg: "#fbf9f4", text: "#6b6357", strong: "#29251f", grid: "#efe9dd", border: "#ddd4c3", sep: "#ddd4c3", sepHover: "#cfc5b2",
+      up: "#3c7a57", down: "#b3473a", upRgb: "60,122,87", downRgb: "179,71,58", inkRgb: "47,93,124", rustRgb: "176,96,42", mutedRgb: "107,99,87", goldRgb: "168,132,44", pinkRgb: "168,72,122", purpleRgb: "106,85,168", cyanRgb: "47,124,134",
+      level: "#2f5d7c", pill: "rgba(251,249,244,0.94)", pillText: "#29251f", tipBorder: "#ddd4c3", tipBg: "rgba(251,249,244,.97)", tipMuted: "#6b6357",
+      shadow: "0 6px 18px rgba(60,40,10,.18)", watermark: "rgba(41,37,31,0.06)", watermark2: "rgba(41,37,31,0.08)", halo: "#fbf9f4",
+      ema: ["#c0563f", "#2f5d7c", "#a8842c"], avwap: "#29251f", live: "#b0602a", sweep: "#6b6357", cmp: "#5f7f22",
+      gold: "#a8842c", pink: "#a8487a", purple: "#6a55a8", orange: "#b0602a", blue: "#2f5d7c", cyan: "#2f7c86", rose: "#a8566e", sand: "#a8842c",
+      session: "rgba(47,93,124,0.07)", sessionNote: "rgba(47,93,124,0.10)", sessionText: "#2f5d7c", guide: "rgba(107,99,87,0.55)" },
+    dark: { bg: "#23201b", text: "#a39a8b", strong: "#ece6da", grid: "#2c2822", border: "#37322a", sep: "#37322a", sepHover: "#4a443a",
+      up: "#6fb08a", down: "#e0786a", upRgb: "111,176,138", downRgb: "224,120,106", inkRgb: "143,179,207", rustRgb: "217,138,78", mutedRgb: "163,154,139", goldRgb: "217,184,92", pinkRgb: "224,122,168", purpleRgb: "169,156,240", cyanRgb: "127,196,200",
+      level: "#8fb3cf", pill: "rgba(26,24,20,0.92)", pillText: "#ece6da", tipBorder: "#37322a", tipBg: "rgba(26,24,20,.95)", tipMuted: "#a39a8b",
+      shadow: "0 6px 18px rgba(0,0,0,.35)", watermark: "rgba(236,230,218,0.06)", watermark2: "rgba(236,230,218,0.08)", halo: "#23201b",
+      ema: ["#e0786a", "#8fb3cf", "#d9b85c"], avwap: "#ece6da", live: "#d98a4e", sweep: "#a39a8b", cmp: "#b5d36b",
+      gold: "#d9b85c", pink: "#e07aa8", purple: "#a99cf0", orange: "#d98a4e", blue: "#8fb3cf", cyan: "#7fc4c8", rose: "#d98aa0", sand: "#d9c98c",
+      session: "rgba(143,179,207,0.08)", sessionNote: "rgba(143,179,207,0.14)", sessionText: "#8fb3cf", guide: "rgba(163,154,139,0.55)" }
+  };
+  function lightTheme() {
+    var t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "light" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+  }
+  function pal() { return THEMES[lightTheme() ? "light" : "dark"]; }
+  function rgba(rgb, a) { return "rgba(" + rgb + "," + a + ")"; }
   var WATERMARK_FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
   var TAIL_REQUESTS = 2, KLINE_LIMIT = 1000, WS_GIVE_UP = 3;
   var libPromise = null, indexPromise = null;
@@ -107,26 +130,29 @@ var LiveChart = (function () {
 
   // ---- Zones -------------------------------------------------------------------------------
   // Same palette as the local program's band renderer.
-  function palette(zone) {
+  function palette(zone, inside) {
     var layer = String(zone.layer || "").toUpperCase(), type = zone.type;
     // Price Action FVG (README "Price Action view"): neutral grey, dashed, fading as the gap fills.
     if (layer === "PA_FVG") {
       var left = Math.max(0, Math.min(1, 1 - Number(zone.filledPercent || 0) / 100));
-      return { fill: "rgba(170,176,188," + (0.05 + 0.11 * left).toFixed(3) + ")", stroke: "rgba(196,202,214," + (0.45 + 0.45 * left).toFixed(3) + ")", dash: [4, 3], width: 1.5 };
+      return { fill: rgba(pal().mutedRgb, (0.05 + 0.11 * left).toFixed(3)), stroke: rgba(pal().mutedRgb, (0.45 + 0.45 * left).toFixed(3)), dash: [4, 3], width: 1.5 };
     }
     // Price Action "no confirmed range" (README "Price Action view"): the last valid range, faded grey and dashed.
     // Price Action Fibonacci (opt-in): the 0.618-0.786 deep pullback band of the current leg, soft gold.
-    if (layer === "PA_FIB") return { fill: "rgba(240,185,11,0.10)", stroke: "rgba(240,185,11,0.55)", dash: [4, 3], width: 1 };
-    if (layer === "PA_LAST_VALID") return { fill: "rgba(170,176,188,0.06)", stroke: "rgba(170,176,188,0.6)", dash: [6, 4], width: 1.5 };
-    if (layer === "HISTORICAL_BROKEN_CONTEXT") return { fill: "rgba(224,133,77,0.14)", stroke: "rgba(238,158,108,0.96)", dash: [7, 4], width: 1.5 };
-    if (layer === "CANONICAL_EXTENDED") return { fill: "rgba(61,207,224,0.08)", stroke: "rgba(61,207,224,0.95)", dash: [10, 5], width: 1.5 };
-    if (layer === "SINGLETON_SWING_CONTEXT") return { fill: "rgba(165,140,255,0.12)", stroke: "rgba(185,157,255,0.98)", dash: [2, 5], width: 1.5 };
+    if (layer === "PA_FIB") return { fill: rgba(pal().goldRgb, 0.10), stroke: rgba(pal().goldRgb, 0.6), dash: [4, 3], width: 1 };
+    if (layer === "PA_LAST_VALID") return { fill: rgba(pal().mutedRgb, 0.06), stroke: rgba(pal().mutedRgb, 0.6), dash: [6, 4], width: 1.5 };
+    if (layer === "HISTORICAL_BROKEN_CONTEXT") return { fill: rgba(pal().rustRgb, 0.14), stroke: rgba(pal().rustRgb, 0.96), dash: [7, 4], width: 1.5 };
+    if (layer === "CANONICAL_EXTENDED") return { fill: rgba(pal().cyanRgb, 0.08), stroke: rgba(pal().cyanRgb, 0.95), dash: [10, 5], width: 1.5 };
+    if (layer === "SINGLETON_SWING_CONTEXT") return { fill: rgba(pal().purpleRgb, 0.12), stroke: rgba(pal().purpleRgb, 0.98), dash: [2, 5], width: 1.5 };
     if (layer === "RECENT") return type === "support"
-      ? { fill: "rgba(241,194,83,0.12)", stroke: "rgba(241,194,83,0.98)", dash: [4, 3], width: 1.5 }
-      : { fill: "rgba(247,122,181,0.12)", stroke: "rgba(247,122,181,0.98)", dash: [4, 3], width: 1.5 };
-    if (type === "support") return { fill: "rgba(32,132,86,0.18)", stroke: "rgba(42,166,106,0.78)", dash: [], width: 1 };
-    if (type === "equilibrium") return { fill: "rgba(54,101,170,0.18)", stroke: "rgba(83,139,215,0.78)", dash: [], width: 1 };
-    return { fill: "rgba(150,55,62,0.18)", stroke: "rgba(197,71,78,0.78)", dash: [], width: 1 };
+      ? { fill: rgba(pal().goldRgb, 0.12), stroke: rgba(pal().goldRgb, 0.98), dash: [4, 3], width: 1.5 }
+      : { fill: rgba(pal().pinkRgb, 0.12), stroke: rgba(pal().pinkRgb, 0.98), dash: [4, 3], width: 1.5 };
+    // Critical Zones: support in the theme's muted green, resistance in its muted red (the paper palette's up / down),
+    // so the two sides read apart at a glance. A zone without a side keeps the CZ rust. The zone the price is inside
+    // is drawn stronger.
+    var P = pal(), rgb = type === "support" ? P.upRgb : type === "resistance" ? P.downRgb : P.rustRgb;
+    if (inside) return { fill: rgba(rgb, 0.24), stroke: rgba(rgb, 0.95), dash: [], width: 1.5 };
+    return { fill: rgba(rgb, 0.13), stroke: rgba(rgb, 0.7), dash: [], width: 1 };
   }
 
   // Where a zone starts on the loaded candles. "unknown": no formedAt (decision B: drawn from the
@@ -136,8 +162,12 @@ var LiveChart = (function () {
   // its first evidence opens START_PADDING_BARS candles earlier so that candle sits inside it.
   // The local program draws with the same rule.
   var START_PADDING_BARS = 3;
+  // Critical Zones are drawn across the whole chart, like the local program: a zone is a price area, and its age is in
+  // the zone table ("Formed"). Price Action layers keep their own starts.
+  function czZone(zone) { return !zone.layer && !zone.line && !zone.fibLine; }
   function zoneStart(zone, times) {
     var first = times[0];
+    if (czZone(zone)) return { time: first, edge: "clipped" };
     var evidence = Date.parse(zone.startAt || "");
     var formed = isFinite(evidence) ? evidence : Date.parse(zone.formedAt || "");
     if (!isFinite(formed)) return { time: first, edge: "unknown" };
@@ -159,14 +189,14 @@ var LiveChart = (function () {
     if (end === null) return;
     var x0 = timeScale.timeToCoordinate(start.time), x1 = timeScale.timeToCoordinate(end), y = series.priceToCoordinate(Number(zone.low));
     if (x0 === null || x1 === null || y === null || x1 <= x0) return;
-    var choch = zone.kind === "CHOCH", color = choch ? "#e27bd0" : "#a99cf0";
+    var choch = zone.kind === "CHOCH", color = choch ? pal().pink : pal().blue;
     y = Math.round(y) + 0.5;
     ctx.save();
     ctx.strokeStyle = color; ctx.lineWidth = choch ? 2 : 1.25; ctx.setLineDash(choch ? [] : [5, 3]);
     ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
     ctx.font = (choch ? "700 " : "600 ") + "11px " + WATERMARK_FONT; ctx.textBaseline = "middle";
     var w = ctx.measureText(zone.label).width + 10, h = 16, left = (x0 + x1) / 2 - w / 2;
-    ctx.fillStyle = "rgba(14,16,22,0.92)"; ctx.strokeStyle = color; ctx.lineWidth = 1;
+    ctx.fillStyle = pal().pill; ctx.strokeStyle = color; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.rect(left, y - h / 2, w, h); ctx.fill(); ctx.stroke();
     ctx.fillStyle = color; ctx.fillText(zone.label, left + 5, y + 0.5);
     ctx.restore();
@@ -178,15 +208,15 @@ var LiveChart = (function () {
     var x0 = timeScale.timeToCoordinate(start.time), y = series.priceToCoordinate(Number(zone.low));
     if (x0 === null || y === null || x0 >= right) return;
     y = Math.round(y) + 0.5; x0 = Math.max(x0, -2);
-    ctx.strokeStyle = "rgba(240,185,11,0.75)"; ctx.lineWidth = 1; ctx.setLineDash(zone.dashed ? [4, 4] : []);
+    ctx.strokeStyle = rgba(pal().goldRgb, 0.75); ctx.lineWidth = 1; ctx.setLineDash(zone.dashed ? [4, 4] : []);
     ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
     ctx.font = "600 11px " + WATERMARK_FONT; ctx.textBaseline = "bottom"; ctx.textAlign = "right";
-    ctx.fillStyle = "rgba(240,185,11,0.95)"; ctx.fillText(zone.label, right - 4, y - 2); ctx.textAlign = "left";
+    ctx.fillStyle = rgba(pal().goldRgb, 0.95); ctx.fillText(zone.label, right - 4, y - 2); ctx.textAlign = "left";
   }
 
   // Price Action structure points (README "Price Action view"): bold main HH / HL / LH / LL labels, faint internal
   // ones (switchable) and a thin dotted next-BOS line, all from the report's structure.points.
-  var POINT_COLORS = { main: { HH: "#55d99c", HL: "#55d99c", LH: "#ef6e76", LL: "#ef6e76" }, internal: { HH: "#3f8a69", HL: "#3f8a69", LH: "#9a5258", LL: "#9a5258" } };
+  function POINT_COLOR(layer, label) { var P = pal(), up = label === "HH" || label === "HL"; return rgba(up ? P.upRgb : P.downRgb, layer === "internal" ? 0.6 : 1); }
   function snapTime(iso, times) {
     var seconds = Math.floor(Date.parse(iso || "") / 1000);
     for (var i = 0; i < times.length; i++) if (times[i] >= seconds) return times[i] === seconds ? times[i] : null;
@@ -219,7 +249,7 @@ var LiveChart = (function () {
                 var x = timeScale.timeToCoordinate(time), y = self.series.priceToCoordinate(Number(p.price));
                 if (x === null || y === null) return;
                 ctx.font = (item.layer === "main" ? "bold 11px " : "8px ") + "sans-serif";
-                ctx.fillStyle = POINT_COLORS[item.layer][p.label] || "#8a93a8";
+                ctx.fillStyle = POINT_COLOR(item.layer, p.label);
                 ctx.textBaseline = p.kind === "high" ? "bottom" : "top";
                 ctx.fillText(p.label, x, y + (p.kind === "high" ? -6 : 6));
               });
@@ -230,9 +260,9 @@ var LiveChart = (function () {
               var x0 = start === null ? null : timeScale.timeToCoordinate(start), y = self.series.priceToCoordinate(Number(next.price));
               if (y === null) return;
               var end = timeScale.logicalToCoordinate(times.length - 1 + ZONE_TAIL_BARS), right = end === null ? width : Math.min(width, end);
-              ctx.strokeStyle = "#a99cf0"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+              ctx.strokeStyle = pal().blue; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
               ctx.beginPath(); ctx.moveTo(Math.max(0, x0 === null ? 0 : x0), y); ctx.lineTo(right, y); ctx.stroke(); ctx.setLineDash([]);
-              ctx.font = "10px sans-serif"; ctx.fillStyle = "#a99cf0"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+              ctx.font = "10px sans-serif"; ctx.fillStyle = pal().blue; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
               ctx.fillText(self.nextLabel || "Next BOS", right - 4, y - 2);
             });
           }
@@ -276,7 +306,7 @@ var LiveChart = (function () {
               var p = self.points[i], x = ts.timeToCoordinate(p.time), y = self.series.priceToCoordinate(p.value);
               if (x === null || y === null) { flush(); prev = null; continue; }
               if (prev && prev.dir === p.dir) {
-                var col = p.color || (p.dir === 1 ? "#3ccf91" : "#ef6b73");
+                var col = p.color || (p.dir === 1 ? pal().up : pal().down);
                 if (open !== col) { flush(); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); open = col; }
                 ctx.lineTo(x, y);
               } else flush();
@@ -345,7 +375,7 @@ var LiveChart = (function () {
             for (var i = Math.max(from, 52, lf - 27); i < Math.min(n - 1, lt - 25); i++) {
               var a0 = Y(d.spanA[i]), a1 = Y(d.spanA[i + 1]), b0 = Y(d.spanB[i]), b1 = Y(d.spanB[i + 1]), x0 = X(i + 26), x1 = X(i + 27);
               if (a0 === null || a1 === null || b0 === null || b1 === null || x0 === null || x1 === null) continue;
-              ctx.fillStyle = d.spanA[i] >= d.spanB[i] ? "rgba(60,207,145,0.13)" : "rgba(239,107,115,0.13)";
+              ctx.fillStyle = d.spanA[i] >= d.spanB[i] ? rgba(pal().upRgb, 0.13) : rgba(pal().downRgb, 0.13);
               ctx.beginPath(); ctx.moveTo(x0, a0); ctx.lineTo(x1, a1); ctx.lineTo(x1, b1); ctx.lineTo(x0, b0); ctx.closePath(); ctx.fill();
             }
             function line(values, shift, color, width, dash) {
@@ -359,11 +389,11 @@ var LiveChart = (function () {
               }
               ctx.stroke(); ctx.setLineDash([]);
             }
-            line(d.spanA, 26, "rgba(60,207,145,0.55)", 1);
-            line(d.spanB, 26, "rgba(239,107,115,0.55)", 1);
-            line(d.close, -26, "rgba(185,163,255,0.6)", 1, [3, 3]);
-            line(d.kijun, 0, "#c96a8a", 1.5);
-            line(d.tenkan, 0, "#3fb6d6", 1.5);
+            line(d.spanA, 26, rgba(pal().upRgb, 0.55), 1);
+            line(d.spanB, 26, rgba(pal().downRgb, 0.55), 1);
+            line(d.close, -26, pal().purple, 1, [3, 3]);
+            line(d.kijun, 0, pal().rose, 1.5);
+            line(d.tenkan, 0, pal().cyan, 1.5);
           });
         } };
       }
@@ -401,7 +431,7 @@ var LiveChart = (function () {
                 ctx.strokeStyle = "rgba(" + c + ",0.22)"; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
                 ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, p.y - 6); ctx.stroke(); ctx.setLineDash([]);
               }
-              ctx.fillStyle = "rgb(" + c + ")"; ctx.strokeStyle = "#101820"; ctx.lineWidth = 1.2;
+              ctx.fillStyle = "rgb(" + c + ")"; ctx.strokeStyle = pal().halo; ctx.lineWidth = 1.2;
               ctx.beginPath(); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x + 5, p.y); ctx.lineTo(p.x, p.y + 5); ctx.lineTo(p.x - 5, p.y); ctx.closePath(); ctx.fill(); ctx.stroke();
             });
           });
@@ -446,7 +476,7 @@ var LiveChart = (function () {
                 var first = i === 0 && rn.start;
                 ctx.fillStyle = "rgb(" + col + ")";
                 ctx.beginPath(); ctx.arc(pt.x, pt.y, first ? r + 1.4 : r, 0, Math.PI * 2); ctx.fill();
-                if (first) { ctx.strokeStyle = "#101820"; ctx.lineWidth = 1; ctx.stroke(); }
+                if (first) { ctx.strokeStyle = pal().halo; ctx.lineWidth = 1; ctx.stroke(); }
               });
             });
           });
@@ -474,6 +504,7 @@ var LiveChart = (function () {
               var paneWidth = scope.mediaSize.width, end = timeScale.logicalToCoordinate(self.times.length - 1 + ZONE_TAIL_BARS);
               var ctx = scope.context, fullRight = end === null ? paneWidth : Math.min(paneWidth, end), reveal = self.reveal;
               if (fullRight <= 0 || reveal <= 0) return;
+              var bars = self.series.data(), price = bars.length ? Number(bars[bars.length - 1].close) : NaN;
               self.zones.forEach(function (zone) {
                 var start = zoneStart(zone, self.times), right = fullRight;
                 if (!start) return;
@@ -483,7 +514,7 @@ var LiveChart = (function () {
                 var yHigh = self.series.priceToCoordinate(Number(zone.high)), yLow = self.series.priceToCoordinate(Number(zone.low));
                 if (x0 === null || yHigh === null || yLow === null || x0 > right) return;
                 var top = Math.min(yHigh, yLow), height = Math.max(1, Math.abs(yLow - yHigh)), left = Math.max(x0, -2);
-                var style = palette(zone);
+                var style = palette(zone, czZone(zone) && price >= Number(zone.low) && price <= Number(zone.high));
                 // While the chart opens (reveal < 1) the zone grows from its left edge and fades in.
                 if (reveal < 1) right = left + (right - left) * reveal;
                 ctx.save();
@@ -504,9 +535,9 @@ var LiveChart = (function () {
                   ctx.font = "600 12px " + WATERMARK_FONT; ctx.textBaseline = "middle";
                   var pillW = ctx.measureText(zone.label).width + 12, pillH = 18, pillX = Math.max(left, 0) + 6;
                   var pillY = height >= pillH + 6 ? top + 4 : top - pillH - 3;
-                  ctx.fillStyle = "rgba(14,16,22,0.9)"; ctx.strokeStyle = style.stroke; ctx.lineWidth = 1;
+                  ctx.fillStyle = pal().pill; ctx.strokeStyle = style.stroke; ctx.lineWidth = 1;
                   ctx.beginPath(); ctx.rect(pillX, pillY, pillW, pillH); ctx.fill(); ctx.stroke();
-                  ctx.fillStyle = "#eef1f7"; ctx.fillText(zone.label, pillX + 6, pillY + pillH / 2 + 0.5);
+                  ctx.fillStyle = pal().pillText; ctx.fillText(zone.label, pillX + 6, pillY + pillH / 2 + 0.5);
                 }
                 ctx.restore();
               });
@@ -681,12 +712,19 @@ var LiveChart = (function () {
       var minMove = pf && pf.minMove != null ? pf.minMove : pf && pf.precision != null ? Math.pow(10, -pf.precision) : pf && pf.type === "volume" ? 1 : 0.01;
       return { type: "custom", minMove: minMove, formatter: function (price) { return numFormat(pageLocale(), decimals == null ? 2 : decimals).format(Number(price)); } };
     }
+    function frameOptions() {
+      var P = pal();
+      return { layout: { background: { color: P.bg }, textColor: P.text, panes: { separatorColor: P.sep, separatorHoverColor: P.sepHover } },
+        grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
+        rightPriceScale: { borderColor: P.border }, timeScale: { borderColor: P.border } };
+    }
+    var frame = frameOptions();
     var chart = LC.createChart(container, {
       autoSize: true,
-      layout: { background: { color: "#101820" }, textColor: "#c7cfde", panes: { separatorColor: "#26303c", separatorHoverColor: "#33404d" } },
-      grid: { vertLines: { color: "#1f2733" }, horzLines: { color: "#1f2733" } },
-      rightPriceScale: { borderColor: "#42495a" },
-      timeScale: { borderColor: "#42495a", timeVisible: state.tf === "1h" || state.tf === "4h", secondsVisible: false, rightOffset: 12 },
+      layout: frame.layout,
+      grid: frame.grid,
+      rightPriceScale: frame.rightPriceScale,
+      timeScale: { borderColor: frame.timeScale.borderColor, timeVisible: state.tf === "1h" || state.tf === "4h", secondsVisible: false, rightOffset: 12 },
       crosshair: { mode: LC.CrosshairMode.Normal },
       localization: localization()
     });
@@ -699,9 +737,9 @@ var LiveChart = (function () {
     // US market session hours (NYSE/Nasdaq, same hours; XNYS calendar) for the tokenized stocks: faint full-height bands over the candles that overlap the session
     // (the short part of the day; nights, weekends and holidays stay plain), with a small "Shaded: US market open" label
     // in the price pane. Off with setSessions(false) (the page's Indicators menu). Nothing for crypto.
-    var sessionShade = new SessionPrimitive(), sessionList = null, showSessions = true, SESSION_FILL = "rgba(96,165,250,0.10)";
+    var sessionShade = new SessionPrimitive(), sessionList = null, showSessions = true;
     var sessionNote = document.createElement("div");
-    sessionNote.style.cssText = "position:absolute;top:6px;z-index:3;padding:1px 6px;border-radius:4px;background:rgba(96,165,250,0.14);color:#9fb8d6;font:500 11px Inter,system-ui,sans-serif;pointer-events:none;white-space:nowrap";
+    sessionNote.style.cssText = "position:absolute;top:6px;z-index:3;padding:1px 6px;border-radius:4px;background:" + pal().sessionNote + ";color:" + pal().sessionText + ";font:500 11px Inter,system-ui,sans-serif;pointer-events:none;white-space:nowrap";
     sessionNote.hidden = true; container.appendChild(sessionNote);
     function placeSessionNote() {
       sessionNote.textContent = pageLocale() === "tr-TR" ? "Gölgeli alan: ABD borsası açık" : "Shaded: US market open";
@@ -720,12 +758,12 @@ var LiveChart = (function () {
         var t = allRows().map(function (r) { return r[0]; });
         if (forming) t.push(forming[0]);
         var off = {}; if (list.length) offSession(t, STEP[tf], list).forEach(function (x) { off[x] = 1; });
-        sessionShade.set(list.length ? { off: t.map(function (x) { return !off[x]; }), color: SESSION_FILL } : null);
+        sessionShade.set(list.length ? { off: t.map(function (x) { return !off[x]; }), color: pal().session } : null);
         sessionNote.hidden = !list.length; if (list.length) placeSessionNote();
       });
     }
     var candles = chart.addSeries(LC.CandlestickSeries, {
-      upColor: "#55d99c", downColor: "#ef6e76", borderVisible: false, wickUpColor: "#55d99c", wickDownColor: "#ef6e76",
+      upColor: pal().up, downColor: pal().down, borderVisible: false, wickUpColor: pal().up, wickDownColor: pal().down,
       priceLineVisible: false
     });
     // Volume lives in its own pane below the price pane, so zone bands (drawn on the price pane)
@@ -746,8 +784,8 @@ var LiveChart = (function () {
       if (!watermark) return;
       var big = Math.round(Math.max(22, Math.min(56, (container.clientWidth || 800) / 13)));
       watermark.applyOptions({ lines: [
-        { text: "MarketLevelMap", color: "rgba(199, 207, 222, 0.08)", fontSize: big, fontFamily: WATERMARK_FONT, fontStyle: "bold" },
-        { text: "marketlevelmap.com", color: "rgba(199, 207, 222, 0.10)", fontSize: Math.round(big * 0.4), fontFamily: WATERMARK_FONT, fontStyle: "" }
+        { text: "MarketLevelMap", color: pal().watermark, fontSize: big, fontFamily: WATERMARK_FONT, fontStyle: "bold" },
+        { text: "marketlevelmap.com", color: pal().watermark2, fontSize: Math.round(big * 0.4), fontFamily: WATERMARK_FONT, fontStyle: "" }
       ] });
     }
     var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, ichi: false, vwap: false }, indSeries = {};
@@ -796,11 +834,11 @@ var LiveChart = (function () {
     document.addEventListener("fullscreenchange", scheduleFit);
     var paneObserver = window.ResizeObserver ? new ResizeObserver(sizePanes) : null;
     if (paneObserver) paneObserver.observe(container);
-    var emaColors = ["#ff6975", "#6fb5ff", "#e7d98c"], emas = emaColors.map(function (color) {
+    var emas = pal().ema.map(function (color) {
       return chart.addSeries(LC.LineSeries, { color: color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     });
     // Price Action AVWAP (README "Price Action view"): near-white long-dashed curve from the report's points.
-    var avwap = chart.addSeries(LC.LineSeries, { color: "#f2f4f8", lineWidth: 2, lineStyle: LC.LineStyle.LargeDashed, priceLineVisible: false,
+    var avwap = chart.addSeries(LC.LineSeries, { color: pal().avwap, lineWidth: 2, lineStyle: LC.LineStyle.LargeDashed, priceLineVisible: false,
       lastValueVisible: true, title: "AVWAP", crosshairMarkerVisible: false, visible: false }), avwapPoints = [];
     var zones = new ZonesPrimitive(), zoneList = [], baseZones = [], fvgZones = [], structureZones = [], lastValidZones = [], fibZones = [];
     candles.attachPrimitive(sessionShade);
@@ -823,8 +861,13 @@ var LiveChart = (function () {
     // Zone tooltip: hovering (or tapping) a band shows its name and price range. The narrowest band under the
     // pointer wins, so a band inside another is still reachable. Lines (structure, Fibonacci levels) are skipped.
     var zoneTip = document.createElement("div");
-    zoneTip.style.cssText = "position:absolute;z-index:6;display:none;pointer-events:none;padding:5px 9px;border:1px solid #3a4654;border-radius:7px;" +
-      "background:rgba(14,16,22,.94);color:#eef1f7;font:600 12px " + WATERMARK_FONT + ";white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    function tipStyle() {
+      var P = pal();
+      zoneTip.style.cssText = "position:absolute;z-index:6;display:" + (zoneTip.style.display || "none") + ";pointer-events:none;padding:5px 9px;border:1px solid " + P.tipBorder + ";border-radius:7px;" +
+        "background:" + P.tipBg + ";color:" + P.pillText + ";font:600 12px " + WATERMARK_FONT + ";white-space:nowrap;box-shadow:" + P.shadow +
+        (zoneTip.style.left ? ";left:" + zoneTip.style.left + ";top:" + zoneTip.style.top : "");
+    }
+    tipStyle();
     container.appendChild(zoneTip);
     var ZONE_NAMES = {
       en: { rh: "RH", eq: "EQ", rl: "RL", fvg: "FVG", lastValid: "Last valid range" },
@@ -848,7 +891,7 @@ var LiveChart = (function () {
       zoneTip.innerHTML = near.map(function (p) {
         var e = p.e, d = new Date(e.time * 1000), when = cachedFormat("date", pageLocale(), Object.assign({ timeZone: "UTC", day: "numeric", month: "short" }, e.dateOnly ? {} : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })).format(d);
         var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-        return '<div style="font-weight:600">' + esc(e.title) + '</div><div style="font-weight:400;color:#9aa6b6">' + esc(when) + (e.dateOnly ? "" : " UTC") + (e.country ? " · " + esc(e.country) : "") + "</div>";
+        return '<div style="font-weight:600">' + esc(e.title) + '</div><div style="font-weight:400;color:' + pal().tipMuted + '">' + esc(when) + (e.dateOnly ? "" : " UTC") + (e.country ? " · " + esc(e.country) : "") + "</div>";
       }).join('<div style="height:6px"></div>');
       zoneTip.style.display = "block"; zoneTip.style.whiteSpace = "normal"; zoneTip.style.maxWidth = "260px";
       var w = zoneTip.offsetWidth, th = zoneTip.offsetHeight, x = Math.max(4, Math.min(param.point.x - w / 2, container.clientWidth - w - 4));
@@ -894,13 +937,13 @@ var LiveChart = (function () {
     var legend = document.createElement("div");
     legend.className = "lc-legend";
     legend.style.cssText = "position:absolute;left:8px;top:6px;z-index:5;pointer-events:none;display:flex;flex-wrap:wrap;gap:2px 10px;max-width:calc(100% - 90px);" +
-      "font:500 11.5px " + WATERMARK_FONT + ";color:#8f9aab;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #101820,0 0 3px #101820";
+      "font:500 11.5px " + WATERMARK_FONT + ";color:" + pal().text + ";font-variant-numeric:tabular-nums;text-shadow:0 0 3px " + pal().halo + ",0 0 3px " + pal().halo;
     container.appendChild(legend);
     // Quick comparison labels (README "Quick comparison"): under the legend on the price pane, and on the ratio pane.
     var cmpLabel = document.createElement("div"), ratioLabel = document.createElement("div");
     [cmpLabel, ratioLabel].forEach(function (el) {
       el.style.cssText = "position:absolute;left:8px;z-index:5;pointer-events:none;display:none;max-width:calc(100% - 90px);font:500 11.5px " + WATERMARK_FONT +
-        ";color:#8f9aab;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #101820,0 0 3px #101820";
+        ";color:" + pal().text + ";font-variant-numeric:tabular-nums;text-shadow:0 0 3px " + pal().halo + ",0 0 3px " + pal().halo;
       container.appendChild(el);
     });
     var LEGEND_WORDS = { en: { o: "O", h: "H", l: "L", c: "C", v: "Vol" }, tr: { o: "A", h: "Y", l: "D", c: "K", v: "Hacim" } };
@@ -922,18 +965,18 @@ var LiveChart = (function () {
         idx = all.length - 1; bar = all[idx]; var vs = volume.data(); vol = vs.length ? vs[vs.length - 1].value : null;
       }
       var prev = idx != null && idx > 0 && candles.dataByIndex ? candles.dataByIndex(Math.round(idx) - 1) : null;
-      var w = LEGEND_WORDS[document.documentElement.lang === "tr" ? "tr" : "en"], up = bar.close >= bar.open, col = up ? "#55d99c" : "#ef6e76";
+      var w = LEGEND_WORDS[document.documentElement.lang === "tr" ? "tr" : "en"], up = bar.close >= bar.open, col = up ? pal().up : pal().down;
       var base = prev && prev.close != null ? prev.close : bar.open, chg = base ? (bar.close / base - 1) * 100 : null;
       function item(k, v) { return '<span>' + k + ' <b style="color:' + col + ';font-weight:600">' + v + "</b></span>"; }
-      var html = '<span style="color:#c7cfde">' + legendDate(bar.time) + "</span>" + item(w.o, fmtPrice(bar.open)) + item(w.h, fmtPrice(bar.high)) +
+      var html = '<span style="color:' + pal().strong + '">' + legendDate(bar.time) + "</span>" + item(w.o, fmtPrice(bar.open)) + item(w.h, fmtPrice(bar.high)) +
         item(w.l, fmtPrice(bar.low)) + item(w.c, fmtPrice(bar.close));
       if (chg != null) {
         var p = numFormat(pageLocale(), 2).format(Math.abs(chg)), sg = chg > 0 ? "+" : chg < 0 ? "−" : "";
-        html += '<b style="color:' + (chg >= 0 ? "#55d99c" : "#ef6e76") + ';font-weight:600">' + sg + (pageLocale() === "tr-TR" ? "%" + p : p + "%") + "</b>";
+        html += '<b style="color:' + (chg >= 0 ? pal().up : pal().down) + ';font-weight:600">' + sg + (pageLocale() === "tr-TR" ? "%" + p : p + "%") + "</b>";
       }
       if (vol != null) {
         var vtxt = cachedFormat("num", pageLocale(), { notation: "compact", maximumFractionDigits: 2 }).format(Number(vol));
-        html += "<span>" + w.v + ' <b style="color:#c7cfde;font-weight:600">' + (pageLocale() === "tr-TR" ? vtxt + " $" : "$" + vtxt) + "</b></span>";
+        html += "<span>" + w.v + ' <b style="color:' + pal().strong + ';font-weight:600">' + (pageLocale() === "tr-TR" ? vtxt + " $" : "$" + vtxt) + "</b></span>";
       }
       legend.innerHTML = html;
     }
@@ -1005,7 +1048,7 @@ var LiveChart = (function () {
         var hist = [];
         for (var i = warm; i < rows.length; i++) {
           var h = v.hist[i], prev = v.hist[i - 1];
-          hist.push({ time: rows[i][0], value: h, color: h >= 0 ? (h >= prev ? "rgba(59,207,145,0.75)" : "rgba(59,207,145,0.35)") : (h <= prev ? "rgba(239,107,115,0.75)" : "rgba(239,107,115,0.35)") });
+          hist.push({ time: rows[i][0], value: h, color: h >= 0 ? rgba(pal().upRgb, h >= prev ? 0.75 : 0.35) : rgba(pal().downRgb, h <= prev ? 0.75 : 0.35) });
         }
         indSeries.hist.setData(hist);
       }
@@ -1019,7 +1062,7 @@ var LiveChart = (function () {
       sarDots.set(ps);
       ichi.set(indPrefs.ichi && x ? { from: Math.min(26, rows.length), tenkan: x.tenkan, kijun: x.kijun, spanA: x.spanA, spanB: x.spanB, close: rows.map(function (r) { return r[4]; }) } : null);
       var vw = [];
-      if (indPrefs.vwap && x) for (var s3 = 0; s3 < rows.length; s3++) vw.push({ time: rows[s3][0], value: x.vwap[s3], dir: x.vwapKey[s3], color: "#ffb03a" });
+      if (indPrefs.vwap && x) for (var s3 = 0; s3 < rows.length; s3++) vw.push({ time: rows[s3][0], value: x.vwap[s3], dir: x.vwapKey[s3], color: pal().orange });
       vwapLine.set(vw);
       if (indSeries.srsiK) { indSeries.srsiK.setData(points(x.srsiK, warm)); indSeries.srsiD.setData(points(x.srsiD, warm)); }
       if (indSeries.obv) indSeries.obv.setData(points(x.obv, 1));
@@ -1034,34 +1077,34 @@ var LiveChart = (function () {
       if (indPrefs.bb) {
         // Upper gold, middle pink, lower purple (2 px), so the three bands read apart from the EMAs.
         var bb = function (color) { return line(color, Object.assign({ lineWidth: 2 }, priceFormat ? { priceFormat: priceFormat } : {})); };
-        indSeries.bbUpper = chart.addSeries(LC.LineSeries, bb("#f0b90b"), 0);
-        indSeries.bbMid = chart.addSeries(LC.LineSeries, bb("#e8549a"), 0);
-        indSeries.bbLower = chart.addSeries(LC.LineSeries, bb("#9575e0"), 0);
+        indSeries.bbUpper = chart.addSeries(LC.LineSeries, bb(pal().gold), 0);
+        indSeries.bbMid = chart.addSeries(LC.LineSeries, bb(pal().pink), 0);
+        indSeries.bbLower = chart.addSeries(LC.LineSeries, bb(pal().purple), 0);
       }
       var pane = 2;
       if (indPrefs.rsi) {
-        indSeries.rsi = chart.addSeries(LC.LineSeries, line("#b892ff", { lineWidth: 1.5, lastValueVisible: true, title: "RSI 14", priceFormat: { type: "price", precision: 1, minMove: 0.1 },
+        indSeries.rsi = chart.addSeries(LC.LineSeries, line(pal().purple, { lineWidth: 1.5, lastValueVisible: true, title: "RSI 14", priceFormat: { type: "price", precision: 1, minMove: 0.1 },
           autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 100 } }; } }), pane++);
-        [70, 30].forEach(function (level) { indSeries.rsi.createPriceLine({ price: level, color: "rgba(154,170,181,0.55)", lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" }); });
+        [70, 30].forEach(function (level) { indSeries.rsi.createPriceLine({ price: level, color: pal().guide, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" }); });
       }
       if (indPrefs.srsi) {
         var pct = { type: "price", precision: 1, minMove: 0.1 }, range = function () { return { priceRange: { minValue: 0, maxValue: 100 } }; };
-        indSeries.srsiK = chart.addSeries(LC.LineSeries, line("#6fb5ff", { lineWidth: 1.5, lastValueVisible: true, title: "Stoch RSI", priceFormat: pct, autoscaleInfoProvider: range }), pane);
-        indSeries.srsiD = chart.addSeries(LC.LineSeries, line("#ff9f43", { priceFormat: pct, autoscaleInfoProvider: range }), pane);
-        [80, 20].forEach(function (level) { indSeries.srsiK.createPriceLine({ price: level, color: "rgba(154,170,181,0.55)", lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" }); });
+        indSeries.srsiK = chart.addSeries(LC.LineSeries, line(pal().blue, { lineWidth: 1.5, lastValueVisible: true, title: "Stoch RSI", priceFormat: pct, autoscaleInfoProvider: range }), pane);
+        indSeries.srsiD = chart.addSeries(LC.LineSeries, line(pal().orange, { priceFormat: pct, autoscaleInfoProvider: range }), pane);
+        [80, 20].forEach(function (level) { indSeries.srsiK.createPriceLine({ price: level, color: pal().guide, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" }); });
         pane++;
       }
       if (indPrefs.macd) {
         var macdFormat = { type: "price", precision: Math.max(2, decimals == null ? 2 : decimals), minMove: Math.pow(10, -Math.max(2, decimals == null ? 2 : decimals)) };
         indSeries.hist = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: macdFormat }, pane);
-        indSeries.macd = chart.addSeries(LC.LineSeries, line("#6fb5ff", { lineWidth: 1.5, lastValueVisible: true, title: "MACD 12/26/9", priceFormat: macdFormat }), pane);
-        indSeries.signal = chart.addSeries(LC.LineSeries, line("#ff9f43", { priceFormat: macdFormat }), pane);
+        indSeries.macd = chart.addSeries(LC.LineSeries, line(pal().blue, { lineWidth: 1.5, lastValueVisible: true, title: "MACD 12/26/9", priceFormat: macdFormat }), pane);
+        indSeries.signal = chart.addSeries(LC.LineSeries, line(pal().orange, { priceFormat: macdFormat }), pane);
         pane++;
       }
-      if (indPrefs.obv) indSeries.obv = chart.addSeries(LC.LineSeries, line("#e7d98c", { lineWidth: 1.5, lastValueVisible: true, title: "OBV", priceFormat: { type: "volume" } }), pane++);
+      if (indPrefs.obv) indSeries.obv = chart.addSeries(LC.LineSeries, line(pal().sand, { lineWidth: 1.5, lastValueVisible: true, title: "OBV", priceFormat: { type: "volume" } }), pane++);
       if (cmp) {
-        indSeries.cmpLine = chart.addSeries(LC.LineSeries, line(CMP_COLOR, Object.assign({ lineWidth: 1.5, autoscaleInfoProvider: function () { return null; } }, priceFormat ? { priceFormat: priceFormat } : {})), 0);
-        indSeries.ratio = chart.addSeries(LC.LineSeries, line(CMP_COLOR, { lineWidth: 1.5, lastValueVisible: true }), pane++);
+        indSeries.cmpLine = chart.addSeries(LC.LineSeries, line(pal().cmp, Object.assign({ lineWidth: 1.5, autoscaleInfoProvider: function () { return null; } }, priceFormat ? { priceFormat: priceFormat } : {})), 0);
+        indSeries.ratio = chart.addSeries(LC.LineSeries, line(pal().cmp, { lineWidth: 1.5, lastValueVisible: true }), pane++);
       }
       // The chart grows by one pane height for each indicator pane, so the candles keep their room.
       indPaneCount = pane - 2;
@@ -1079,7 +1122,7 @@ var LiveChart = (function () {
     // pane of its own, and the correlation of their candle-to-candle returns over the last 30 and 90 candles.
     // Only candles both have are used. The line does not take part in the price axis's autoscale, so the candles keep
     // their scale. The page passes the other asset's live price (setCompareLive) for the forming candle.
-    var CMP_COLOR = "#c6f36b", QUOTES = ["BTC", "ETH"], cmp = null, cmpGen = 0;
+    var QUOTES = ["BTC", "ETH"], cmp = null, cmpGen = 0;
     function cmpWords() {
       return document.documentElement.lang === "tr"
         ? { vs: "Karşılaştırma", range: "görünür aralıkta", corr: "Korelasyon", candles: "mum", wait: "yükleniyor…" }
@@ -1174,8 +1217,8 @@ var LiveChart = (function () {
       var A = cmpAligned.a, B = cmpAligned.b, w = cmpWords();
       cmpLabel.innerHTML = "";
       var head = document.createElement("span"); head.textContent = w.vs + ": "; cmpLabel.appendChild(head);
-      var nm = document.createElement("b"); nm.style.color = CMP_COLOR; nm.style.fontWeight = "600"; nm.textContent = baseOf(cmp.pair); cmpLabel.appendChild(nm);
-      var add = function (sep, label, ratio) { var s = document.createElement("span"); s.textContent = sep + label + " "; var v = document.createElement("b"); v.style.fontWeight = "600"; v.style.color = ratio >= 0 ? "#55d99c" : "#ef6e76"; v.textContent = pctText(ratio); s.appendChild(v); cmpLabel.appendChild(s); };
+      var nm = document.createElement("b"); nm.style.color = pal().cmp; nm.style.fontWeight = "600"; nm.textContent = baseOf(cmp.pair); cmpLabel.appendChild(nm);
+      var add = function (sep, label, ratio) { var s = document.createElement("span"); s.textContent = sep + label + " "; var v = document.createElement("b"); v.style.fontWeight = "600"; v.style.color = ratio >= 0 ? pal().up : pal().down; v.textContent = pctText(ratio); s.appendChild(v); cmpLabel.appendChild(s); };
       var tail = document.createElement("span"); tail.textContent = " · " + w.range + ":"; cmpLabel.appendChild(tail);
       add(" ", baseOf(state.pair), A[i1] / A[i0] - 1); add(" · ", baseOf(cmp.pair), B[i1] / B[i0] - 1);
       cmpLabel.style.display = "block";
@@ -1201,7 +1244,7 @@ var LiveChart = (function () {
       divSeries.forEach(function (sr) { try { chart.removeSeries(sr); } catch (e) {} }); divSeries = [];
       if (!divShown || destroyed) return;
       divList.forEach(function (d) {
-        var color = d.type === "bull" ? "#3bcf91" : "#ef6b73";
+        var color = d.type === "bull" ? pal().up : pal().down;
         function seg(points, pane) {
           var sr = chart.addSeries(LC.LineSeries, { color: color, lineWidth: 2, lineStyle: LC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, pane);
           sr.setData(points); divSeries.push(sr);
@@ -1215,7 +1258,7 @@ var LiveChart = (function () {
     function setData() {
       var rows = allRows();
       candles.setData(rows.map(function (r) { return { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }; }));
-      volume.setData(rows.map(function (r) { return { time: r[0], value: usdVolume(r), color: r[4] >= r[1] ? "rgba(59,158,112,0.55)" : "rgba(169,83,91,0.55)" }; }));
+      volume.setData(rows.map(function (r) { return { time: r[0], value: usdVolume(r), color: rgba(r[4] >= r[1] ? pal().upRgb : pal().downRgb, 0.5) }; }));
       refreshLegend();
       emas.forEach(function (series, i) {
         series.setData(rows.filter(function (r) { return r[6 + i] != null; }).map(function (r) { return { time: r[0], value: r[6 + i] }; }));
@@ -1230,9 +1273,9 @@ var LiveChart = (function () {
     // The forming candle: faded colours, no EMA, replaced on every update until it closes.
     function drawForming() {
       if (!forming) return;
-      var up = forming[4] >= forming[1], tone = up ? "rgba(85,217,156,0.38)" : "rgba(239,110,118,0.38)";
+      var up = forming[4] >= forming[1], tone = rgba(up ? pal().upRgb : pal().downRgb, 0.38);
       candles.update({ time: forming[0], open: forming[1], high: forming[2], low: forming[3], close: forming[4], color: tone, wickColor: tone, borderColor: tone });
-      volume.update({ time: forming[0], value: usdVolume(forming), color: up ? "rgba(59,158,112,0.25)" : "rgba(169,83,91,0.25)" });
+      volume.update({ time: forming[0], value: usdVolume(forming), color: rgba(up ? pal().upRgb : pal().downRgb, 0.25) });
       if (sessionList && sessionList.length && sessionShade.data && sessionShade.data.off.length === allRows().length) paintSessions();
       refreshLegend();
       drawIndicatorsSoon();
@@ -1253,7 +1296,7 @@ var LiveChart = (function () {
       var full = withEma(last, row);
       state.tail.push(full);
       candles.update({ time: full[0], open: full[1], high: full[2], low: full[3], close: full[4] });
-      volume.update({ time: full[0], value: usdVolume(full), color: full[4] >= full[1] ? "rgba(59,158,112,0.55)" : "rgba(169,83,91,0.55)" });
+      volume.update({ time: full[0], value: usdVolume(full), color: rgba(full[4] >= full[1] ? pal().upRgb : pal().downRgb, 0.5) });
       refreshLegend();
       emas.forEach(function (series, i) { if (full[6 + i] != null) series.update({ time: full[0], value: full[6 + i] }); });
       zones.set(zoneList, times());
@@ -1337,6 +1380,26 @@ var LiveChart = (function () {
     }
 
     function onVisibility() { if (document.hidden) closeStream(); else resume(); }
+
+    // Theme switch (header toggle or the system setting): repaint the frame, the series and the overlays in the new palette.
+    function repaint() {
+      if (destroyed) return;
+      var P = pal(), f = frameOptions();
+      chart.applyOptions({ layout: f.layout, grid: f.grid, rightPriceScale: f.rightPriceScale, timeScale: f.timeScale });
+      candles.applyOptions({ upColor: P.up, downColor: P.down, wickUpColor: P.up, wickDownColor: P.down });
+      emas.forEach(function (series, i) { series.applyOptions({ color: P.ema[i] }); });
+      avwap.applyOptions({ color: P.avwap });
+      if (liveLine) liveLine.applyOptions({ color: P.live });
+      Object.keys(levelLines).forEach(function (code) { candles.removePriceLine(levelLines[code]); delete levelLines[code]; });
+      setLevels(levelList);
+      sessionNote.style.background = P.sessionNote; sessionNote.style.color = P.sessionText;
+      [legend, cmpLabel, ratioLabel].forEach(function (el) { el.style.color = P.text; el.style.textShadow = "0 0 3px " + P.halo + ",0 0 3px " + P.halo; });
+      tipStyle(); sizeWatermark(); setData(); layoutIndicators();
+    }
+    var themeObserver = window.MutationObserver ? new MutationObserver(repaint) : null;
+    if (themeObserver) themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    var themeQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    if (themeQuery && themeQuery.addEventListener) themeQuery.addEventListener("change", repaint);
     document.addEventListener("visibilitychange", onVisibility);
 
     function loadOlder(range) {
@@ -1421,9 +1484,12 @@ var LiveChart = (function () {
 
     // Key levels the page asks for (analysis page "Key levels" eye toggles): one dashed price line
     // each, labelled with its code on the price axis. Price lines do not change the price scale.
-    var levelLines = {};
+    var levelLines = {}, levelList = [];
+    // A level's colour "ink" means the theme's ink blue (volume profile levels); other values are used as given.
+    function levelColor(level) { return level.color === "ink" ? pal().level : level.color || pal().level; }
     function setLevels(list) {
       if (destroyed) return;
+      levelList = list || [];
       var keep = {};
       (list || []).forEach(function (level) {
         var code = String(level.code), price = Number(level.price);
@@ -1431,7 +1497,7 @@ var LiveChart = (function () {
         keep[code] = true;
         // Volume profile levels bring their own colour (teal) and a solid POC; key levels stay dashed soft white.
         var style = level.color ? (level.solid ? LC.LineStyle.Solid : LC.LineStyle.Dashed) : LC.LineStyle.LargeDashed;
-        if (!levelLines[code]) levelLines[code] = candles.createPriceLine({ price: price, color: level.color || LEVEL_COLOR, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title: code });
+        if (!levelLines[code]) levelLines[code] = candles.createPriceLine({ price: price, color: levelColor(level), lineWidth: 1, lineStyle: style, axisLabelVisible: true, title: code });
         else if (levelLines[code].options().price !== price) levelLines[code].applyOptions({ price: price });
       });
       Object.keys(levelLines).forEach(function (code) { if (!keep[code]) { candles.removePriceLine(levelLines[code]); delete levelLines[code]; } });
@@ -1529,7 +1595,7 @@ var LiveChart = (function () {
         sweepMarkers.setMarkers(sweeps.map(function (s) {
           var seconds = Math.floor(Date.parse(s.time || "") / 1000), time = null;
           for (var i = 0; i < candleTimes.length; i++) if (candleTimes[i] >= seconds) { time = candleTimes[i]; break; }
-          return time === null ? null : { time: time, position: s.band === "RH" ? "aboveBar" : "belowBar", color: "#dfe3ea", shape: "circle", text: "Sweep" };
+          return time === null ? null : { time: time, position: s.band === "RH" ? "aboveBar" : "belowBar", color: pal().sweep, shape: "circle", text: "Sweep" };
         }).filter(Boolean).sort(function (a, b) { return a.time - b.time; }));
       },
       // Structure points: internal labels on / off, and the next-BOS line's caption in the page language.
@@ -1588,7 +1654,7 @@ var LiveChart = (function () {
             drawForming();
           }
         }
-        if (!liveLine) liveLine = candles.createPriceLine({ price: p, color: "#f0c040", lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" });
+        if (!liveLine) liveLine = candles.createPriceLine({ price: p, color: pal().live, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" });
         else liveLine.applyOptions({ price: p });
       },
       setLocale: function () { if (!destroyed) { chart.applyOptions({ localization: localization() }); refreshLegend(); if (cmp) drawIndicators(); if (!sessionNote.hidden) placeSessionNote(); } },
@@ -1654,6 +1720,8 @@ var LiveChart = (function () {
       },
       destroy: function () {
         destroyed = true; clearInterval(pulseTimer); closeStream(); document.removeEventListener("visibilitychange", onVisibility);
+        if (themeObserver) themeObserver.disconnect();
+        if (themeQuery && themeQuery.removeEventListener) themeQuery.removeEventListener("change", repaint);
         if (paneObserver) paneObserver.disconnect();
         window.removeEventListener("resize", onWindowResize);
         window.removeEventListener("orientationchange", scheduleFit);

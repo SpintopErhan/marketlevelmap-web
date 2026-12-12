@@ -1,8 +1,8 @@
 /* Shared by every page: theme tokens, page width, header and footer.
    Page-specific styles stay in each page's <style>, which loads after this file. */
-:root{--raise:#1a2530;--chip:#1f2b36;color-scheme:dark;--bg:#10161d;--fg:#edf2f4;--muted:#9aaab5;--line:#28343d;--accent:#4fd6c3;--panel:#151e27;--panel-2:#18222c;--shadow:0 14px 34px rgba(0,0,0,.16);--toggle-active:#edf2f4;--sun-icon:var(--accent);--moon-icon:#10161d;--cz:#e8a765;--pa:#4fd6c3;--toggle-x:20px;--up:#3ccf91;--down:#ef6b73}
-:root[data-theme="light"]{color-scheme:light;--raise:#eef3f0;--chip:#e6eeea;--bg:#f4f6f4;--fg:#182d36;--muted:#405a66;--line:#cad7d3;--accent:#087a6c;--panel:#fff;--panel-2:#eaf0ed;--shadow:0 14px 34px rgba(24,45,54,.07);--toggle-active:#182d36;--sun-icon:#fff;--moon-icon:var(--accent);--cz:#93520f;--pa:#087a6c;--toggle-x:0;--up:#0e7049;--down:#ad2f36}
-@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--raise:#eef3f0;--chip:#e6eeea;--bg:#f4f6f4;--fg:#182d36;--muted:#405a66;--line:#cad7d3;--accent:#087a6c;--panel:#fff;--panel-2:#eaf0ed;--shadow:0 14px 34px rgba(24,45,54,.07);--toggle-active:#182d36;--sun-icon:#fff;--moon-icon:var(--accent);--cz:#93520f;--pa:#087a6c;--toggle-x:0;--up:#0e7049;--down:#ad2f36}}
+:root{--raise:#2c2822;--chip:#2c2822;color-scheme:dark;--bg:#1a1814;--fg:#ece6da;--muted:#a39a8b;--line:#37322a;--accent:#d98a4e;--on-accent:#1a1814;--panel:#23201b;--panel-2:#272420;--shadow:0 14px 34px rgba(0,0,0,.22);--toggle-active:#ece6da;--sun-icon:var(--accent);--moon-icon:#1a1814;--cz:#d98a4e;--pa:#8fb3cf;--toggle-x:20px;--up:#6fb08a;--down:#e0786a;--head:Georgia,"Times New Roman",serif}
+:root[data-theme="light"]{color-scheme:light;--raise:#ece6d9;--chip:#e8e0d0;--bg:#f2eee5;--fg:#29251f;--muted:#6b6357;--line:#ddd4c3;--accent:#b0602a;--on-accent:#ffffff;--panel:#fbf9f4;--panel-2:#f0ebe0;--shadow:0 14px 34px rgba(60,40,10,.07);--toggle-active:#29251f;--sun-icon:#fbf9f4;--moon-icon:var(--accent);--cz:#b0602a;--pa:#2f5d7c;--toggle-x:0;--up:#3c7a57;--down:#b3473a}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--raise:#ece6d9;--chip:#e8e0d0;--bg:#f2eee5;--fg:#29251f;--muted:#6b6357;--line:#ddd4c3;--accent:#b0602a;--on-accent:#ffffff;--panel:#fbf9f4;--panel-2:#f0ebe0;--shadow:0 14px 34px rgba(60,40,10,.07);--toggle-active:#29251f;--sun-icon:#fbf9f4;--moon-icon:var(--accent);--cz:#b0602a;--pa:#2f5d7c;--toggle-x:0;--up:#3c7a57;--down:#b3473a}}
 
 html{scrollbar-gutter:stable}
 .shell{width:min(1240px,100%);margin:auto;padding:0 40px}
@@ -66,3 +66,33 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 @media(max-width:420px){header{column-gap:12px}.logo-header{height:24px;width:160px}}
 /* Small phones (360 px): logo, language and theme controls and the sign-in button fit on one row (they were 25 px too wide). */
 @media(max-width:380px){header{column-gap:8px}.logo-header{height:18px;width:120px}.controls{gap:4px;margin-left:0}.lang select{padding:0 18px 0 8px}}
+
+
+/* Paper theme: page titles in a serif face (section and card headings stay sans) */
+:root body h1{font-family:var(--head);font-weight:400;letter-spacing:-.2px}
+
+/* Header "Tools" menu: a dropdown on wider screens (hover or keyboard focus); on phones its links join the scrolling row. */
+.nav-tools{position:relative;display:flex;align-items:center}
+.nav-tools-btn{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;line-height:1.2}
+.nav-tools-btn:after{content:"";width:6px;height:6px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.nav-tools-btn:hover,.nav-tools:focus-within .nav-tools-btn{color:var(--fg)}.nav-tools-btn.is-current{color:var(--fg);font-weight:600}
+.nav-menu{position:absolute;top:calc(100% + 8px);left:-12px;z-index:50;display:none;flex-direction:column;min-width:190px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.nav-menu:before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.nav-tools:hover .nav-menu,.nav-tools:focus-within .nav-menu{display:flex}
+.nav .nav-links .nav-menu a{padding:8px 10px;border:0;border-radius:8px;font-size:13.5px;white-space:nowrap}
+.nav .nav-links .nav-menu a:hover{background:var(--panel-2);color:var(--fg)}
+.nav .nav-links .nav-menu a[aria-current="page"]{background:var(--panel-2);border:0}
+@media(min-width:521px) and (max-width:1320px){.nav-links{overflow:visible}.nav-tools-btn{font-size:13px;padding:2px 0 10px;border-bottom:2px solid transparent}.nav-tools-btn.is-current{border-bottom-color:var(--accent)}.nav-menu{top:calc(100% - 2px)}}
+@media(max-width:520px){.nav-tools{display:contents}.nav-tools-btn{display:none}.nav-menu,.nav-tools:hover .nav-menu{position:static;display:contents}.nav .nav-links .nav-menu a{padding:2px 0 10px;border-radius:0;font-size:12px;border-bottom:2px solid transparent}.nav .nav-links .nav-menu a[aria-current="page"]{background:none;border-bottom:2px solid var(--accent)}}
+
+/* Header language menu (built by account.js over the native select): same look as the Tools menu. */
+.lang.has-menu select{display:none}.lang.has-menu:after{display:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;min-height:32px;height:32px;padding:0 10px;font:inherit;font-size:12px;font-weight:600;line-height:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);cursor:pointer;transition:border-color .15s ease}
+.lang-btn:after{content:"";width:4px;height:4px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s ease}
+.lang-btn:hover,.lang.is-open .lang-btn{border-color:var(--accent)}.lang.is-open .lang-btn:after{margin-top:2px;transform:rotate(225deg)}
+.lang-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:120px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.lang-menu button:hover{background:var(--panel-2);color:var(--fg)}
+.lang-menu button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);font-weight:600}
+.lang-menu button[aria-pressed="true"]:after{content:"";width:8px;height:4px;margin-top:-2px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg)}
