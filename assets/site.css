@@ -70,3 +70,17 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 
 /* Paper theme: page titles in a serif face (section and card headings stay sans) */
 :root body h1{font-family:var(--head);font-weight:400;letter-spacing:-.2px}
+
+/* Header "Tools" menu: a dropdown on wider screens (hover or keyboard focus); on phones its links join the scrolling row. */
+.nav-tools{position:relative;display:flex;align-items:center}
+.nav-tools-btn{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;line-height:1.2}
+.nav-tools-btn:after{content:"";width:6px;height:6px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.nav-tools-btn:hover,.nav-tools:focus-within .nav-tools-btn{color:var(--fg)}.nav-tools-btn.is-current{color:var(--fg);font-weight:600}
+.nav-menu{position:absolute;top:calc(100% + 8px);left:-12px;z-index:50;display:none;flex-direction:column;min-width:190px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.nav-menu:before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.nav-tools:hover .nav-menu,.nav-tools:focus-within .nav-menu{display:flex}
+.nav .nav-links .nav-menu a{padding:8px 10px;border:0;border-radius:8px;font-size:13.5px;white-space:nowrap}
+.nav .nav-links .nav-menu a:hover{background:var(--panel-2);color:var(--fg)}
+.nav .nav-links .nav-menu a[aria-current="page"]{background:var(--panel-2);border:0}
+@media(min-width:521px) and (max-width:1320px){.nav-links{overflow:visible}.nav-tools-btn{font-size:13px;padding:2px 0 10px;border-bottom:2px solid transparent}.nav-tools-btn.is-current{border-bottom-color:var(--accent)}.nav-menu{top:calc(100% - 2px)}}
+@media(max-width:520px){.nav-tools{display:contents}.nav-tools-btn{display:none}.nav-menu,.nav-tools:hover .nav-menu{position:static;display:contents}.nav .nav-links .nav-menu a{padding:2px 0 10px;border-radius:0;font-size:12px;border-bottom:2px solid transparent}.nav .nav-links .nav-menu a[aria-current="page"]{background:none;border-bottom:2px solid var(--accent)}}
