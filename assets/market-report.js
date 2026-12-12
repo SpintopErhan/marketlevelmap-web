@@ -27,7 +27,7 @@
       brWeak: "The weakness is broad, not limited to a few coins: only {n} of {m} crypto assets close above their long-term (200-day) average{names}. A month ago it was {n0}.",
       brNone: "The weakness is broad, not limited to a few coins: none of the {m} crypto assets closes above its long-term (200-day) average. A month ago {n0} did.", brStrong: "Most of the market is in an uptrend: {n} of {m} crypto assets close above their 200-day average (a month ago: {n0}).",
       brMixed: "The market is mixed: {n} of {m} crypto assets close above their 200-day average (a month ago: {n0}).",
-      rot: "Over the past month {k} of {m} coins did worse than BTC. Best against BTC: {up}. Furthest behind: {down}.",
+      rot: "Over the past month {k} of {m} coins did worse than BTC.", rotUp: "Best against BTC: {up}.", rotDown: "Furthest behind: {down}.",
       rotBetter: "{v} better", rotWorse: "{v} worse",
       volHigh: "Prices are swinging harder than usual: BTC moved about ±{d} a day over the last 30 days, one of its most volatile stretches of the past year.",
       volMid: "BTC's swings are at a usual level: about ±{d} a day over the last 30 days.",
@@ -80,7 +80,7 @@
       brWeak: "Zayıflık tek tük coinlerde değil, piyasanın genelinde: {m} kripto varlıktan yalnız {n} tanesi uzun vadeli (200 günlük) ortalamasının üstünde kapanıyor{names}. Bir ay önce bu sayı {n0} idi.",
       brNone: "Zayıflık tek tük coinlerde değil, piyasanın genelinde: {m} kripto varlıktan hiçbiri uzun vadeli (200 günlük) ortalamasının üstünde kapanmıyor. Bir ay önce {n0} tanesi üstündeydi.", brStrong: "Piyasanın büyük kısmı yükseliş eğiliminde: {m} kripto varlıktan {n} tanesi 200 günlük ortalamasının üstünde kapanıyor (bir ay önce {n0}).",
       brMixed: "Piyasa karışık: {m} kripto varlıktan {n} tanesi 200 günlük ortalamasının üstünde kapanıyor (bir ay önce {n0}).",
-      rot: "Son bir ayda {m} coinden {k} tanesi BTC'den daha kötü gitti. BTC'ye göre en iyi gidenler: {up}. En geride kalanlar: {down}.",
+      rot: "Son bir ayda {m} coinden {k} tanesi BTC'den daha kötü gitti.", rotUp: "BTC'ye göre en iyi gidenler: {up}.", rotDown: "En geride kalanlar: {down}.",
       rotBetter: "BTC'den {v} daha iyi", rotWorse: "BTC'den {v} daha kötü",
       volHigh: "Fiyatlar alışılandan sert dalgalanıyor: BTC son 30 günde günde ortalama ±{d} hareket etti; bu, son bir yılın en oynak dönemlerinden biri.",
       volMid: "BTC'nin dalgalanması olağan düzeyde: son 30 günde günde ortalama ±{d} hareket etti.",
@@ -415,7 +415,10 @@
       var rot = S.crypto.filter(function (s) { return s !== "BTCUSDT"; }).map(function (s) { return { s: s, v: vsBtc(s, S.last, 30) }; }).filter(function (a) { return a.v != null; }).sort(function (a, b) { return b.v - a.v; });
       if (rot.length >= 6) {
         var f = function (a) { return base(a.s) + " (" + fill(a.v >= 0 ? t.rotBetter : t.rotWorse, { v: pct(Math.abs(a.v), 1) }) + ")"; };
-        out.push(fill(t.rot, { k: rot.filter(function (a) { return a.v < 0; }).length, m: rot.length, up: rot.slice(0, 3).map(f).join(", "), down: rot.slice(-3).reverse().map(f).join(", ") }));
+        // Only coins that did better than BTC are "best", only those that did worse are "furthest behind" (with fewer than
+        // three on a side, that list is shorter or left out).
+        var better = rot.filter(function (a) { return a.v > 0; }).slice(0, 3), worse = rot.filter(function (a) { return a.v < 0; }).slice(-3).reverse();
+        out.push([fill(t.rot, { k: rot.filter(function (a) { return a.v < 0; }).length, m: rot.length }), better.length ? fill(t.rotUp, { up: better.map(f).join(", ") }) : "", worse.length ? fill(t.rotDown, { down: worse.map(f).join(", ") }) : ""].filter(Boolean).join(" "));
       }
       var vr = volRows().filter(function (r) { return r.s === "BTCUSDT"; })[0];
       if (vr && vr.pc != null) out.push(fill(vr.pc > 0.75 ? t.volHigh : vr.pc < 0.25 ? t.volLow : t.volMid, { d: pct(perDay("BTCUSDT", vr.v30), 1) }));
