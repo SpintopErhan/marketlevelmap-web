@@ -130,7 +130,7 @@ var LiveChart = (function () {
 
   // ---- Zones -------------------------------------------------------------------------------
   // Same palette as the local program's band renderer.
-  function palette(zone) {
+  function palette(zone, inside) {
     var layer = String(zone.layer || "").toUpperCase(), type = zone.type;
     // Price Action FVG (README "Price Action view"): neutral grey, dashed, fading as the gap fills.
     if (layer === "PA_FVG") {
@@ -147,10 +147,12 @@ var LiveChart = (function () {
     if (layer === "RECENT") return type === "support"
       ? { fill: rgba(pal().goldRgb, 0.12), stroke: rgba(pal().goldRgb, 0.98), dash: [4, 3], width: 1.5 }
       : { fill: rgba(pal().pinkRgb, 0.12), stroke: rgba(pal().pinkRgb, 0.98), dash: [4, 3], width: 1.5 };
+    // Critical Zones: one colour, the site's CZ rust, whatever the side. Support / resistance is read from where the
+    // zone sits against the price (and the zone table); a zone that changes role keeps its colour. The zone the price
+    // is inside is drawn stronger.
     var P = pal();
-    if (type === "support") return { fill: rgba(P.upRgb, 0.18), stroke: rgba(P.upRgb, 0.8), dash: [], width: 1 };
-    if (type === "equilibrium") return { fill: rgba(P.inkRgb, 0.18), stroke: rgba(P.inkRgb, 0.8), dash: [], width: 1 };
-    return { fill: rgba(P.downRgb, 0.18), stroke: rgba(P.downRgb, 0.8), dash: [], width: 1 };
+    if (inside) return { fill: rgba(P.rustRgb, 0.26), stroke: rgba(P.rustRgb, 0.95), dash: [], width: 1.5 };
+    return { fill: rgba(P.rustRgb, 0.14), stroke: rgba(P.rustRgb, 0.7), dash: [], width: 1 };
   }
 
   // Where a zone starts on the loaded candles. "unknown": no formedAt (decision B: drawn from the
@@ -160,8 +162,12 @@ var LiveChart = (function () {
   // its first evidence opens START_PADDING_BARS candles earlier so that candle sits inside it.
   // The local program draws with the same rule.
   var START_PADDING_BARS = 3;
+  // Critical Zones are drawn across the whole chart, like the local program: a zone is a price area, and its age is in
+  // the zone table ("Formed"). Price Action layers keep their own starts.
+  function czZone(zone) { return !zone.layer && !zone.line && !zone.fibLine; }
   function zoneStart(zone, times) {
     var first = times[0];
+    if (czZone(zone)) return { time: first, edge: "clipped" };
     var evidence = Date.parse(zone.startAt || "");
     var formed = isFinite(evidence) ? evidence : Date.parse(zone.formedAt || "");
     if (!isFinite(formed)) return { time: first, edge: "unknown" };
@@ -498,6 +504,7 @@ var LiveChart = (function () {
               var paneWidth = scope.mediaSize.width, end = timeScale.logicalToCoordinate(self.times.length - 1 + ZONE_TAIL_BARS);
               var ctx = scope.context, fullRight = end === null ? paneWidth : Math.min(paneWidth, end), reveal = self.reveal;
               if (fullRight <= 0 || reveal <= 0) return;
+              var bars = self.series.data(), price = bars.length ? Number(bars[bars.length - 1].close) : NaN;
               self.zones.forEach(function (zone) {
                 var start = zoneStart(zone, self.times), right = fullRight;
                 if (!start) return;
@@ -507,7 +514,7 @@ var LiveChart = (function () {
                 var yHigh = self.series.priceToCoordinate(Number(zone.high)), yLow = self.series.priceToCoordinate(Number(zone.low));
                 if (x0 === null || yHigh === null || yLow === null || x0 > right) return;
                 var top = Math.min(yHigh, yLow), height = Math.max(1, Math.abs(yLow - yHigh)), left = Math.max(x0, -2);
-                var style = palette(zone);
+                var style = palette(zone, czZone(zone) && price >= Number(zone.low) && price <= Number(zone.high));
                 // While the chart opens (reveal < 1) the zone grows from its left edge and fades in.
                 if (reveal < 1) right = left + (right - left) * reveal;
                 ctx.save();
