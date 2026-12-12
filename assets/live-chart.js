@@ -27,9 +27,9 @@ var LiveChart = (function () {
   // The chart follows the page theme (paper light / paper dark, assets/site.css): every colour comes from pal().
   // Canvas layers read it on each draw; the series and the chart frame are repainted when the theme changes.
   var THEMES = {
-    light: { bg: "#fbf9f4", text: "#6b6357", strong: "#29251f", grid: "#efe9dd", border: "#ddd4c3", sep: "#ddd4c3", sepHover: "#cfc5b2",
+    light: { bg: "#fbf9f4", text: "#6b6357", strong: "#29251f", grid: "#efe9dd", border: "#d7cdb9", sep: "#d7cdb9", sepHover: "#cfc5b2",
       up: "#3c7a57", down: "#b3473a", upRgb: "60,122,87", downRgb: "179,71,58", inkRgb: "47,93,124", rustRgb: "176,96,42", mutedRgb: "107,99,87", goldRgb: "168,132,44", pinkRgb: "168,72,122", purpleRgb: "106,85,168", cyanRgb: "47,124,134",
-      level: "#2f5d7c", pill: "rgba(251,249,244,0.94)", pillText: "#29251f", tipBorder: "#ddd4c3", tipBg: "rgba(251,249,244,.97)", tipMuted: "#6b6357",
+      level: "#2f5d7c", pill: "rgba(251,249,244,0.94)", pillText: "#29251f", tipBorder: "#d7cdb9", tipBg: "rgba(251,249,244,.97)", tipMuted: "#6b6357",
       shadow: "0 6px 18px rgba(60,40,10,.18)", watermark: "rgba(41,37,31,0.06)", watermark2: "rgba(41,37,31,0.08)", halo: "#fbf9f4",
       ema: ["#c0563f", "#2f5d7c", "#a8842c"], avwap: "#29251f", live: "#b0602a", sweep: "#6b6357", cmp: "#5f7f22",
       gold: "#a8842c", pink: "#a8487a", purple: "#6a55a8", orange: "#b0602a", blue: "#2f5d7c", cyan: "#2f7c86", rose: "#a8566e", sand: "#a8842c",
