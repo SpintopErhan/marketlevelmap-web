@@ -77,6 +77,8 @@ main:not([data-state="live"]) #analysis,main:not([data-state="live"]) .head-meta
 .method-switch button[aria-pressed="true"][data-method="cz"]{background:color-mix(in srgb,var(--cz) 16%,transparent);color:var(--cz)}
 .method-switch button[aria-pressed="true"][data-method="pa"]{background:color-mix(in srgb,var(--pa) 16%,transparent);color:var(--pa)}
 .method-switch button:disabled{opacity:.45;cursor:default}
+/* The asset name at the top of the analysis page: bold, so it stands out (the site's headings are regular). */
+#title{font-weight:700}
 .share-warn{color:var(--cz)}
 /* No analysis (README "Assets without analysis"): a timeframe tab without a published analysis is dimmed and says so; the
    Critical Zones button says so when the asset has none on any timeframe. */
