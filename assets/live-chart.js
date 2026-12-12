@@ -147,12 +147,12 @@ var LiveChart = (function () {
     if (layer === "RECENT") return type === "support"
       ? { fill: rgba(pal().goldRgb, 0.12), stroke: rgba(pal().goldRgb, 0.98), dash: [4, 3], width: 1.5 }
       : { fill: rgba(pal().pinkRgb, 0.12), stroke: rgba(pal().pinkRgb, 0.98), dash: [4, 3], width: 1.5 };
-    // Critical Zones: one colour, the site's CZ rust, whatever the side. Support / resistance is read from where the
-    // zone sits against the price (and the zone table); a zone that changes role keeps its colour. The zone the price
-    // is inside is drawn stronger.
-    var P = pal();
-    if (inside) return { fill: rgba(P.rustRgb, 0.26), stroke: rgba(P.rustRgb, 0.95), dash: [], width: 1.5 };
-    return { fill: rgba(P.rustRgb, 0.14), stroke: rgba(P.rustRgb, 0.7), dash: [], width: 1 };
+    // Critical Zones: support in the theme's muted green, resistance in its muted red (the paper palette's up / down),
+    // so the two sides read apart at a glance. A zone without a side keeps the CZ rust. The zone the price is inside
+    // is drawn stronger.
+    var P = pal(), rgb = type === "support" ? P.upRgb : type === "resistance" ? P.downRgb : P.rustRgb;
+    if (inside) return { fill: rgba(rgb, 0.24), stroke: rgba(rgb, 0.95), dash: [], width: 1.5 };
+    return { fill: rgba(rgb, 0.13), stroke: rgba(rgb, 0.7), dash: [], width: 1 };
   }
 
   // Where a zone starts on the loaded candles. "unknown": no formedAt (decision B: drawn from the
