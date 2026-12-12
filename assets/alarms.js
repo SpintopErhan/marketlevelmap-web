@@ -115,7 +115,7 @@
     ".mla-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16px}" +
     ".mla-btn{min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--accent);color:var(--bg);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}" +
     ".mla-btn.ghost{border:1px solid var(--line);background:none;color:var(--fg);font-weight:600}.mla-btn:disabled{opacity:.5;cursor:default}" +
-    ".mla-toast{position:fixed;left:50%;bottom:24px;z-index:2147483646;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#18222c;color:#eef1f7;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.35)}" +
+    ".mla-toast{position:fixed;left:50%;bottom:24px;z-index:2147483646;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13.5px;box-shadow:var(--shadow)}" +
     ".mla-list{list-style:none;margin:10px 0 0;padding:0}.mla-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}" +
     ".mla-what{flex:1 1 240px;font-size:14px;font-variant-numeric:tabular-nums}.mla-state{font-size:12px;color:var(--muted)}.mla-state.on{color:var(--up)}" +
     ".mla-list .mla-btn{min-height:30px;padding:0 10px;font-size:12.5px}.mla-list a{font-size:12.5px;color:var(--accent);text-decoration:none}" +

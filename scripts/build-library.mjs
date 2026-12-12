@@ -363,7 +363,7 @@ function page({ lang, path, alternates, title, description, body, jsonLd, crumbs
   const head = [
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark light">`,
     // Installable app (PWA): manifest, icons, app title; assets/pwa.js registers the service worker.
-    `<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6f4" media="(prefers-color-scheme: light)">`,
+    `<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f2eee5" media="(prefers-color-scheme: light)">`,
     `<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MLMap">`,
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}">`,
