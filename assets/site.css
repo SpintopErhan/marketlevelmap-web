@@ -84,3 +84,15 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .nav .nav-links .nav-menu a[aria-current="page"]{background:var(--panel-2);border:0}
 @media(min-width:521px) and (max-width:1320px){.nav-links{overflow:visible}.nav-tools-btn{font-size:13px;padding:2px 0 10px;border-bottom:2px solid transparent}.nav-tools-btn.is-current{border-bottom-color:var(--accent)}.nav-menu{top:calc(100% - 2px)}}
 @media(max-width:520px){.nav-tools{display:contents}.nav-tools-btn{display:none}.nav-menu,.nav-tools:hover .nav-menu{position:static;display:contents}.nav .nav-links .nav-menu a{padding:2px 0 10px;border-radius:0;font-size:12px;border-bottom:2px solid transparent}.nav .nav-links .nav-menu a[aria-current="page"]{background:none;border-bottom:2px solid var(--accent)}}
+
+/* Header language menu (built by account.js over the native select): same look as the Tools menu. */
+.lang.has-menu select{display:none}.lang.has-menu:after{display:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;min-height:32px;height:32px;padding:0 10px;font:inherit;font-size:12px;font-weight:600;line-height:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--fg);cursor:pointer;transition:border-color .15s ease}
+.lang-btn:after{content:"";width:4px;height:4px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s ease}
+.lang-btn:hover,.lang.is-open .lang-btn{border-color:var(--accent)}.lang.is-open .lang-btn:after{margin-top:2px;transform:rotate(225deg)}
+.lang-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:120px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.lang-menu button:hover{background:var(--panel-2);color:var(--fg)}
+.lang-menu button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);font-weight:600}
+.lang-menu button[aria-pressed="true"]:after{content:"";width:8px;height:4px;margin-top:-2px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg)}
