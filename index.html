@@ -297,8 +297,8 @@ try{var savedTheme=localStorage.getItem("mlm-theme");if(savedTheme==="light"||sa
 
 <div class="hero-board"><section class="home-chart rise rise-4" aria-labelledby="hc-title">
 <div class="hc-head"><h2 id="hc-title">Bitcoin <small data-i18n="hcSub">Critical Zones · live</small></h2>
-<div class="hc-tools"><div class="hc-tabs" role="group" aria-label="Timeframe"><button type="button" data-tf="1h">1H</button><button type="button" data-tf="4h" aria-pressed="true">4H</button><button type="button" data-tf="1d">1D</button></div>
-<a class="hc-open" id="hc-open" href="bulletin?asset=BTCUSDT&amp;tf=4h" data-i18n="hcOpen">Open the analysis →</a></div></div>
+<div class="hc-tools"><div class="hc-tabs" role="group" aria-label="Timeframe"><button type="button" data-tf="1h" aria-pressed="true">1H</button><button type="button" data-tf="4h">4H</button><button type="button" data-tf="1d">1D</button></div>
+<a class="hc-open" id="hc-open" href="bulletin?asset=BTCUSDT&amp;tf=1h" data-i18n="hcOpen">Open the analysis →</a></div></div>
 <div class="hc-box" id="hc-box"><div class="live-chart" id="hc-chart"></div>
 <div class="hc-lock" id="hc-lock" hidden><div><b data-i18n="hcLockTitle">The zones are for members</b><p data-i18n="hcLockText">Members see the Critical Zones of every asset and timeframe on this chart.</p><a href="/members" data-i18n="hcLockGo">How to become a member</a></div></div></div>
 <p class="hc-note" id="hc-note"></p>
@@ -603,7 +603,7 @@ if(marketRows&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
 (function(){
   var box=document.getElementById("hc-chart"),lock=document.getElementById("hc-lock"),note=document.getElementById("hc-note"),open=document.getElementById("hc-open");
   if(!box||!window.LiveChart)return;
-  var tf="4h",api=null,gen=0,pub=null,state={};
+  var tf="1h",api=null,gen=0,pub=null,state={};
   function t(){return words()}
   function when(iso){try{return new Date(iso).toLocaleString(document.documentElement.lang==="tr"?"tr-TR":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+" UTC"}catch(e){return iso}}
   function writeNote(){note.textContent=state.at?t().hcAt.replace("{d}",when(state.at)):state.none?t().hcNone:""}
