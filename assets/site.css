@@ -1,8 +1,8 @@
 /* Shared by every page: theme tokens, page width, header and footer.
    Page-specific styles stay in each page's <style>, which loads after this file. */
-:root{--raise:#1a2530;--chip:#1f2b36;color-scheme:dark;--bg:#10161d;--fg:#edf2f4;--muted:#9aaab5;--line:#28343d;--accent:#4fd6c3;--panel:#151e27;--panel-2:#18222c;--shadow:0 14px 34px rgba(0,0,0,.16);--toggle-active:#edf2f4;--sun-icon:var(--accent);--moon-icon:#10161d;--cz:#e8a765;--pa:#4fd6c3;--toggle-x:20px;--up:#3ccf91;--down:#ef6b73}
-:root[data-theme="light"]{color-scheme:light;--raise:#eef3f0;--chip:#e6eeea;--bg:#f4f6f4;--fg:#182d36;--muted:#405a66;--line:#cad7d3;--accent:#087a6c;--panel:#fff;--panel-2:#eaf0ed;--shadow:0 14px 34px rgba(24,45,54,.07);--toggle-active:#182d36;--sun-icon:#fff;--moon-icon:var(--accent);--cz:#93520f;--pa:#087a6c;--toggle-x:0;--up:#0e7049;--down:#ad2f36}
-@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--raise:#eef3f0;--chip:#e6eeea;--bg:#f4f6f4;--fg:#182d36;--muted:#405a66;--line:#cad7d3;--accent:#087a6c;--panel:#fff;--panel-2:#eaf0ed;--shadow:0 14px 34px rgba(24,45,54,.07);--toggle-active:#182d36;--sun-icon:#fff;--moon-icon:var(--accent);--cz:#93520f;--pa:#087a6c;--toggle-x:0;--up:#0e7049;--down:#ad2f36}}
+:root{--raise:#2c2822;--chip:#2c2822;color-scheme:dark;--bg:#1a1814;--fg:#ece6da;--muted:#a39a8b;--line:#37322a;--accent:#d98a4e;--on-accent:#1a1814;--panel:#23201b;--panel-2:#272420;--shadow:0 14px 34px rgba(0,0,0,.22);--toggle-active:#ece6da;--sun-icon:var(--accent);--moon-icon:#1a1814;--cz:#d98a4e;--pa:#8fb3cf;--toggle-x:20px;--up:#6fb08a;--down:#e0786a;--head:Georgia,"Times New Roman",serif}
+:root[data-theme="light"]{color-scheme:light;--raise:#ece6d9;--chip:#e8e0d0;--bg:#f2eee5;--fg:#29251f;--muted:#6b6357;--line:#ddd4c3;--accent:#b0602a;--on-accent:#ffffff;--panel:#fbf9f4;--panel-2:#f0ebe0;--shadow:0 14px 34px rgba(60,40,10,.07);--toggle-active:#29251f;--sun-icon:#fbf9f4;--moon-icon:var(--accent);--cz:#b0602a;--pa:#2f5d7c;--toggle-x:0;--up:#3c7a57;--down:#b3473a}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--raise:#ece6d9;--chip:#e8e0d0;--bg:#f2eee5;--fg:#29251f;--muted:#6b6357;--line:#ddd4c3;--accent:#b0602a;--on-accent:#ffffff;--panel:#fbf9f4;--panel-2:#f0ebe0;--shadow:0 14px 34px rgba(60,40,10,.07);--toggle-active:#29251f;--sun-icon:#fbf9f4;--moon-icon:var(--accent);--cz:#b0602a;--pa:#2f5d7c;--toggle-x:0;--up:#3c7a57;--down:#b3473a}}
 
 html{scrollbar-gutter:stable}
 .shell{width:min(1240px,100%);margin:auto;padding:0 40px}
@@ -66,3 +66,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 @media(max-width:420px){header{column-gap:12px}.logo-header{height:24px;width:160px}}
 /* Small phones (360 px): logo, language and theme controls and the sign-in button fit on one row (they were 25 px too wide). */
 @media(max-width:380px){header{column-gap:8px}.logo-header{height:18px;width:120px}.controls{gap:4px;margin-left:0}.lang select{padding:0 18px 0 8px}}
+
+
+/* Paper theme: page titles in a serif face (section and card headings stay sans) */
+:root body h1{font-family:var(--head);font-weight:400;letter-spacing:-.2px}

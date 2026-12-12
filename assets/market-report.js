@@ -223,7 +223,7 @@
   }
   function quadrant(p) { return p.x >= 0 ? (p.y >= 0 ? "lead" : "weak") : (p.y >= 0 ? "imp" : "lag"); }
   var QK = { lead: "qLead", weak: "qWeak", lag: "qLag", imp: "qImp" };
-  function qColors() { return { lead: cssVar("--up", "#3ccf91"), weak: cssVar("--cz", "#f0b45a"), lag: cssVar("--down", "#ef6b73"), imp: "#5b9cf0" }; }
+  function qColors() { return { lead: cssVar("--up", "#3ccf91"), weak: cssVar("--cz", "#f0b45a"), lag: cssVar("--down", "#ef6b73"), imp: cssVar("--pa", "#8fb3cf") }; }
   function travel(a) { var d = 0, ps = a.path.filter(Boolean); for (var i = 1; i < ps.length; i++) d += Math.sqrt(Math.pow(ps[i].x - ps[i - 1].x, 2) + Math.pow(ps[i].y - ps[i - 1].y, 2)); return d; }
   function chosen(list) {
     var c = rotSel && list.filter(function (a) { return a.s === rotSel; })[0];

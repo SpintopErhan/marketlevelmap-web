@@ -6,7 +6,9 @@
    They are drawn by a series primitive on the price pane, so the chart's own screenshot (download, share) carries them. */
 (function () {
   "use strict";
-  var COLORS = ["#f2c94c", "#6fb5ff", "#55d99c", "#ef6e76", "#e8ecf3"];
+  // Mid-tone colours that read on both paper themes (light and dark).
+  var COLORS = ["#d0a03a", "#5b8db5", "#4f9a6e", "#c95a4a", "#8a8170"];
+  function cssVar(name, fallback) { var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fallback; }
   var WORDS = {
     en: { measure: "Measure (price, %, candles, time)", d: "d", h: "h", m: "m", bars: "candles", select: "Select and move",
       vp: "Volume profile of a range", vpTotal: "Volume", vpBuy: "buy", vpLoading: "Volume profile loading…", vpFail: "Volume data could not be loaded", vpApprox: "approx.", trend: "Trend line", hline: "Horizontal line", rect: "Box", arrow: "Arrow", text: "Text",
@@ -134,7 +136,7 @@
   }
   function paintMeasure(ctx, d) {
     var a = toXY(d.a), b = toXY(d.b); if (!a || !b) return;
-    var up = d.b.p >= d.a.p, col = up ? "60,207,145" : "239,107,115";
+    var up = d.b.p >= d.a.p, col = up ? "111,176,138" : "224,120,106";
     var x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), rw = Math.abs(b.x - a.x), rh = Math.abs(b.y - a.y);
     ctx.fillStyle = "rgba(" + col + ",0.16)"; ctx.fillRect(x0, y0, rw, rh);
     ctx.strokeStyle = "rgba(" + col + ",0.9)"; ctx.lineWidth = 1.2;
@@ -181,13 +183,13 @@
     } else if (d.type === "text") {
       ctx.font = "600 14px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
       var tw = ctx.measureText(d.text || "").width;
-      ctx.fillStyle = "rgba(16,24,32,.78)"; ctx.fillRect(a.x - 4, a.y - 11, tw + 8, 22);
+      ctx.globalAlpha = 0.85; ctx.fillStyle = cssVar("--panel", "#23201b"); ctx.fillRect(a.x - 4, a.y - 11, tw + 8, 22); ctx.globalAlpha = 1;
       if (sel) { ctx.strokeStyle = d.color; ctx.lineWidth = 1; ctx.strokeRect(a.x - 4, a.y - 11, tw + 8, 22); }
       ctx.fillStyle = d.color; ctx.fillText(d.text || "", a.x, a.y + 1);
       d._w = tw;
     }
     if (sel && d.type !== "text") handles(d).forEach(function (h) {
-      ctx.fillStyle = "#101820"; ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
+      ctx.fillStyle = cssVar("--panel", "#23201b"); ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(h.x, h.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
   }
@@ -361,7 +363,7 @@
     ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.textAlign = "left";
     if (!prof) {
       var st = box.entry && box.entry.state;
-      if (d !== pending) { ctx.fillStyle = "rgba(214,219,227,.8)"; ctx.fillText(st === "fail" ? t.vpFail : t.vpLoading, x0 + 4, box.yBot + 20 <= host.chart.panes()[0].getHeight() ? box.yBot + 4 : box.yTop - 18); }
+      if (d !== pending) { ctx.fillStyle = cssVar("--muted", "#a39a8b"); ctx.fillText(st === "fail" ? t.vpFail : t.vpLoading, x0 + 4, box.yBot + 20 <= host.chart.panes()[0].getHeight() ? box.yBot + 4 : box.yTop - 18); }
     } else {
       var max = 0, i; for (i = 0; i < prof.n; i++) if (prof.vol[i] > max) max = prof.vol[i];
       for (i = 0; i < prof.n; i++) {
@@ -371,8 +373,8 @@
         var top = Math.min(yA, yB), h = Math.max(1, Math.abs(yB - yA) - 1), len = v / max * box.maxW, inVa = i >= prof.vaLo && i <= prof.vaHi, al = inVa ? 0.62 : 0.28;
         if (prof.buy) {
           var bl = len * Math.min(1, prof.buy[i] / v);
-          ctx.fillStyle = "rgba(46,189,133," + al + ")"; ctx.fillRect(x0, top, bl, h);
-          ctx.fillStyle = "rgba(239,107,115," + al + ")"; ctx.fillRect(x0 + bl, top, len - bl, h);
+          ctx.fillStyle = "rgba(111,176,138," + al + ")"; ctx.fillRect(x0, top, bl, h);
+          ctx.fillStyle = "rgba(224,120,106," + al + ")"; ctx.fillRect(x0 + bl, top, len - bl, h);
         } else { ctx.fillStyle = rgba(d.color, al); ctx.fillRect(x0, top, len, h); }
       }
       // Busiest price (POC), carried to the right edge with its price; value area edges as dotted lines over the range.
@@ -391,11 +393,11 @@
       // Under the profile, or above it when the price pane ends below.
       var lw = ctx.measureText(label).width, ly = box.yBot + 20 <= host.chart.panes()[0].getHeight() ? box.yBot + 3 : box.yTop - 20;
       var lx = Math.max(0, Math.min(x0, width - lw - 10));
-      ctx.fillStyle = "rgba(16,24,32,.78)"; ctx.fillRect(lx, ly, lw + 8, 17);
-      ctx.fillStyle = "#e8ecf3"; ctx.fillText(label, lx + 4, ly + 3);
+      ctx.globalAlpha = 0.85; ctx.fillStyle = cssVar("--panel", "#23201b"); ctx.fillRect(lx, ly, lw + 8, 17); ctx.globalAlpha = 1;
+      ctx.fillStyle = cssVar("--fg", "#ece6da"); ctx.fillText(label, lx + 4, ly + 3);
     }
     if (sel) profileHandles(d).forEach(function (hd) {
-      ctx.fillStyle = "#101820"; ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
+      ctx.fillStyle = cssVar("--panel", "#23201b"); ctx.strokeStyle = d.color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(hd.x, hd.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
   }
@@ -515,7 +517,7 @@
     input.className = "cd-input"; input.type = "text"; input.maxLength = 80; input.placeholder = w().textPh;
     input.value = editing ? editing.text : "";
     input.style.cssText = "position:absolute;z-index:8;left:" + Math.max(0, p.x - 4) + "px;top:" + (p.y - 13) + "px;width:200px;padding:3px 6px;" +
-      "border:1px solid " + (editing ? editing.color : color) + ";border-radius:5px;background:#101820;color:#eef1f7;font:600 14px Inter,system-ui,sans-serif;outline:none";
+      "border:1px solid " + (editing ? editing.color : color) + ";border-radius:5px;background:var(--panel);color:var(--fg);font:600 14px Inter,system-ui,sans-serif;outline:none";
     host.container.appendChild(input);
     input._pt = pt; input._edit = editing;
     input.addEventListener("keydown", function (ev) {
@@ -628,16 +630,16 @@
   function undo() { if (!undoStack.length) return; list = JSON.parse(undoStack.pop()); selected = null; pending = null; changed(); }
 
   // ---- attach / detach ----
-  var CSS = ".cd-bar{position:absolute;left:6px;top:30px;z-index:7;display:flex;flex-direction:column;gap:2px;padding:4px;border:1px solid #2a3442;border-radius:9px;background:rgba(14,19,26,.92)}" +
-    ".cd-btn{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:#aab4c3;cursor:pointer}" +
-    ".cd-btn:focus:not(:focus-visible){outline:none}.cd-btn:hover:not(:disabled){background:#1f2a36;color:#eef1f7}.cd-btn[aria-pressed=true]{background:#24384a;color:#6fd3c0}.cd-btn:disabled{opacity:.35;cursor:default}" +
+  var CSS = ".cd-bar{position:absolute;left:6px;top:30px;z-index:7;display:flex;flex-direction:column;gap:2px;padding:4px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 94%,transparent)}" +
+    ".cd-btn{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}" +
+    ".cd-btn:focus:not(:focus-visible){outline:none}.cd-btn:hover:not(:disabled){background:var(--panel-2);color:var(--fg)}.cd-btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.cd-btn:disabled{opacity:.35;cursor:default}" +
     ".cd-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
-    ".cd-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}.cd-sep{height:1px;margin:3px 2px;background:#2a3442}" +
-    ".cd-pal{position:absolute;left:40px;top:0;display:flex;gap:6px;padding:6px;border:1px solid #2a3442;border-radius:8px;background:#0e131a}.cd-pal[hidden]{display:none}" +
-    ".cd-pal button{width:18px;height:18px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;cursor:pointer}" +
-    ".cd-float{position:absolute;z-index:7;display:flex;align-items:center;gap:5px;padding:4px 5px 4px 7px;border:1px solid #2a3442;border-radius:9px;background:rgba(14,19,26,.94)}.cd-float[hidden]{display:none}" +
-    ".cd-sw{width:15px;height:15px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;cursor:pointer}.cd-sw[aria-pressed=true]{box-shadow:0 0 0 2px #0e131a,0 0 0 3px #eef1f7}" +
-    ".cd-float .cd-btn{width:26px;height:26px;margin-left:2px}.cd-float .cd-btn:hover{color:#ef6e76}";
+    ".cd-dot{width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}.cd-sep{height:1px;margin:3px 2px;background:var(--line)}" +
+    ".cd-pal{position:absolute;left:40px;top:0;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.cd-pal[hidden]{display:none}" +
+    ".cd-pal button{width:18px;height:18px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:50%;cursor:pointer}" +
+    ".cd-float{position:absolute;z-index:7;display:flex;align-items:center;gap:5px;padding:4px 5px 4px 7px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 96%,transparent)}.cd-float[hidden]{display:none}" +
+    ".cd-sw{width:15px;height:15px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:50%;cursor:pointer}.cd-sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--fg)}" +
+    ".cd-float .cd-btn{width:26px;height:26px;margin-left:2px}.cd-float .cd-btn:hover{color:var(--down)}";
   function css() { if (document.getElementById("cd-css")) return; var s = document.createElement("style"); s.id = "cd-css"; s.textContent = CSS; document.head.appendChild(s); }
   var EVENTS = [["mousedown", onDown], ["pointerdown", function (ev) { if (ev.pointerType === "mouse") onDownGuard(ev); }], ["dblclick", onDbl], ["mouseenter", onEnter], ["mouseleave", onLeave]];
   // pointerdown comes before mousedown: stop it too when a drawing takes the press, so the chart does not start a pan.

@@ -44,9 +44,9 @@
     window.MLMLeaving(a);
   });
 })();
-</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f4f6f4" media="(prefers-color-scheme: light)"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MLMap"><script src="/assets/pwa.js?v=b0dd56f5" defer></script><meta name="color-scheme" content="dark light">
+</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f2eee5" media="(prefers-color-scheme: light)"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MLMap"><script src="/assets/pwa.js?v=b0dd56f5" defer></script><meta name="color-scheme" content="dark light">
 <title>MarketLevelMap — Analysis</title><link rel="icon" type="image/png" sizes="48x48" href="/assets/icons/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
-<link rel="stylesheet" href="assets/site.css?v=e0b78053"><style>
+<link rel="stylesheet" href="assets/site.css?v=928370a5"><style>
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.45}
 button,select,input{font:inherit}button{color:inherit}
@@ -105,7 +105,7 @@ main:not([data-state="live"]) #analysis,main:not([data-state="live"]) .head-meta
 .share-menu svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .share-menu svg.brand{fill:currentColor;stroke:none}
 @media(max-width:600px){.chart-actions .ghost-btn{padding:7px 9px}.chart-actions .ghost-btn>span{display:none}}
-.chart{position:relative;min-height:200px;background:#101820}
+.chart{position:relative;min-height:200px;background:var(--panel)}
 .chart img{display:block;width:100%;height:auto}
 .chart .live-chart{height:clamp(340px,62vh,640px)}
 .chart .live-chart[hidden],.chart[data-mode="live"] img{display:none}
@@ -128,9 +128,9 @@ main:not([data-state="live"]) #analysis,main:not([data-state="live"]) .head-meta
   .chart-panel.fs-sel:fullscreen .live-chart{height:100%!important}
 }
 .chart[data-state="loading"] img{visibility:hidden}
-.chart[data-state="loading"]::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;color:#9aaab5;font-size:13px}
+.chart[data-state="loading"]::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
 .chart[data-state="unavailable"] img{display:none}
-.chart[data-state="unavailable"]::after{content:attr(data-unavailable);position:absolute;inset:0;display:grid;place-items:center;padding:0 16px;color:#9aaab5;font-size:13px;text-align:center}
+.chart[data-state="unavailable"]::after{content:attr(data-unavailable);position:absolute;inset:0;display:grid;place-items:center;padding:0 16px;color:var(--muted);font-size:13px;text-align:center}
 .chart-foot{padding:9px 14px;color:var(--muted);font-size:11px}
 .note{margin-top:22px;padding:18px 20px}
 .note-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -177,7 +177,7 @@ th.r,td.r{text-align:right}
 .ladder input.eye:checked{background:var(--cz);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 .ladder input.eye:hover{background:var(--fg)}
 .chart{position:relative}
-.lock-band{position:absolute;left:0;right:64px;top:22%;height:46%;z-index:5;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:rgba(16,24,32,0.35);border-top:1px dashed rgba(199,207,222,0.25);border-bottom:1px dashed rgba(199,207,222,0.25)}
+.lock-band{position:absolute;left:0;right:64px;top:22%;height:46%;z-index:5;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:color-mix(in srgb,var(--panel) 40%,transparent);border-top:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-bottom:1px dashed color-mix(in srgb,var(--muted) 45%,transparent)}
 .lock-card{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:340px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-align:center;box-shadow:var(--shadow)}
 .lock-card svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lock-card b{font-size:15px}.lock-card p,.lock-block p{margin:0;color:var(--muted);font-size:13px}
@@ -204,7 +204,7 @@ th.r,td.r{text-align:right}
 .archive-list{margin:0;padding:0;list-style:none}
 .archive-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--panel);font-size:13px;line-height:1.5}
 .archive-strip[hidden]{display:none}
-.archive-strip .tag{padding:2px 8px;border-radius:999px;background:var(--accent);color:#101820;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.archive-strip .tag{padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .archive-strip a{margin-left:auto;color:var(--accent);font-weight:600;text-decoration:none}
 .archive-list li.current a{color:var(--muted)}
 .archive-list li a,.archive-list li span.row{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);color:var(--fg);font-size:13px;font-weight:600;text-decoration:none}
@@ -248,7 +248,7 @@ body{line-height:1.5}
 .asset-title{display:flex;align-items:center;gap:14px;flex:none}
 /* Narrow phones: the price drops under the name instead of pushing the page wider than the screen. */
 @media(max-width:520px){.asset-title{flex:1 1 100%;min-width:0;flex-wrap:wrap;row-gap:8px}.asset-title .head-price{flex:1 1 100%}}
-.asset-icon{flex:none;min-width:44px;height:44px;padding:0 8px;display:grid;place-items:center;border-radius:22px;color:#0b1a17;font-size:12px;font-weight:700;letter-spacing:-.2px}
+.asset-icon{flex:none;min-width:44px;height:44px;padding:0 8px;display:grid;place-items:center;border-radius:22px;color:var(--on-accent);font-size:12px;font-weight:700;letter-spacing:-.2px}
 .asset-head h1{font-size:clamp(28px,3vw,34px);letter-spacing:-.5px;line-height:1}
 .head-price{display:flex;align-items:baseline;text-align:left;transform:translateY(3px)}
 .head-price .big{font-size:30px;font-weight:650;line-height:1}
@@ -317,9 +317,9 @@ table{font-size:14px}
 .chart .live-chart{position:relative}
 .live-chart.lc-reveal>div:first-child{animation:lcReveal .75s cubic-bezier(.3,.7,.2,1) both}
 @keyframes lcReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.lc-pulse{position:absolute;left:-4px;top:-4px;z-index:3;width:8px;height:8px;border-radius:50%;background:#f0c040;pointer-events:none}
+.lc-pulse{position:absolute;left:-4px;top:-4px;z-index:3;width:8px;height:8px;border-radius:50%;background:var(--accent);pointer-events:none}
 .lc-pulse[hidden]{display:none}
-.lc-pulse:after{content:"";position:absolute;inset:0;border-radius:50%;background:#f0c040;animation:lcPulse 1.8s ease-out infinite}
+.lc-pulse:after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:lcPulse 1.8s ease-out infinite}
 @keyframes lcPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
 /* Live price flash in the head */
 .head-price .big.tick-up{animation:v2TickUp .9s ease-out}.head-price .big.tick-down{animation:v2TickDown .9s ease-out}
@@ -427,9 +427,9 @@ html.mlm-leaving body::before,html.mlm-switching body::before{content:"";positio
 .mlm-going{box-shadow:inset 0 0 0 2px var(--accent);border-radius:8px}
 </style>
 <script>try{var t=localStorage.getItem("mlm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><script>/* embed=1: inside the admin social media desk, without the site header and footer. */if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script><style>html.embed body>.shell>header,html.embed footer{display:none!important}html.embed .flow-link{display:none!important}html.embed .chart .live-chart{height:500px}</style>
-<script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="/assets/account.js?v=c70364fc" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/info-tip.js?v=99a5c153" defer></script><script src="assets/brand-mark.js?v=35b3877c" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/market-ui.js?v=db91a54f"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/live-chart.js?v=034354c9"></script><script src="assets/chart-draw.js?v=593a27e5" defer></script><script src="assets/asset-picker.js?v=3df31969"></script><script src="assets/alarms.js?v=ef38840f" defer></script><script src="assets/side-order.js?v=1fc34a79" defer></script><script src="assets/flow-mini.js?v=119f7b0b" defer></script><script src="assets/market-context.js?v=7ae56172" defer></script><script src="assets/features.js?v=5b5669df"></script></head>
+<script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="/assets/account.js?v=c70364fc" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/info-tip.js?v=99a5c153" defer></script><script src="assets/brand-mark.js?v=c540e20c" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/market-ui.js?v=db91a54f"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/live-chart.js?v=84924559"></script><script src="assets/chart-draw.js?v=dd77fd5e" defer></script><script src="assets/asset-picker.js?v=3825c09a"></script><script src="assets/alarms.js?v=ef426e37" defer></script><script src="assets/side-order.js?v=1fc34a79" defer></script><script src="assets/flow-mini.js?v=119f7b0b" defer></script><script src="assets/market-context.js?v=7ae56172" defer></script><script src="assets/features.js?v=5b5669df"></script></head>
 <body><div class="shell"><header>
-<a href="index.html" aria-label="MarketLevelMap home"><picture class="logo-light"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-color.svg?v=3d9a4574"><img class="logo logo-header" src="assets/MarketLevelMap-full-color.svg?v=083238c5" alt="MarketLevelMap"></picture><picture class="logo-dark"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-reverse.svg?v=b884e3ca"><img class="logo logo-header" src="assets/MarketLevelMap-full-reverse.svg?v=16ce6cf9" alt="MarketLevelMap"></picture></a>
+<a href="index.html" aria-label="MarketLevelMap home"><picture class="logo-light"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-color.svg?v=83050579"><img class="logo logo-header" src="assets/MarketLevelMap-full-color.svg?v=36434ce7" alt="MarketLevelMap"></picture><picture class="logo-dark"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-reverse.svg?v=5e538dfe"><img class="logo logo-header" src="assets/MarketLevelMap-full-reverse.svg?v=296a6958" alt="MarketLevelMap"></picture></a>
 <nav class="nav" aria-label="Primary navigation"><div class="nav-links"><a href="index.html" data-tr="Piyasa" aria-current="page">Market</a><a href="market-map" data-tr="Piyasa haritası">Market map</a><a href="weekly-events.html" data-tr="Haftalık olaylar">Weekly events</a><a href="flow" data-tr="Canlı akış">Live flow</a><a href="multi" data-tr="Çoklu izleme">Multi view</a><a href="etf" data-tr="ETF akışları">ETF flows</a><a href="/en/library/" data-tr="Kütüphane" data-href-tr="/tr/kutuphane/">Library</a><a href="/en/about/" data-tr="Hakkında" data-href-tr="/tr/hakkinda/">About</a></div><div class="controls" aria-label="Site preferences"><div class="lang"><label for="lang">Language</label><select id="lang"><option value="en">EN</option><option value="tr">TR</option></select></div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><span class="toggle-thumb"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.7A8.5 8.5 0 0 1 8.3 3.4 8.5 8.5 0 1 0 20.6 15.7Z"></path></svg></button></div></nav>
 </header></div>
 <script>/* Keep the header in the saved language before the first paint. */
@@ -607,10 +607,10 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
   try{var savedLevels=JSON.parse(localStorage.getItem(LEVELS_KEY)||"[]");if(Array.isArray(savedLevels))chartLevels=savedLevels.map(String)}catch(e){}
   // Volume profile levels (report levels PD… / PW… / PM…): own table and teal lines, POC solid, VAH / VAL dashed.
   // The visitor's choice is kept separately; without one only the POCs are shown.
-  var VP_GROUPS=[["PD","vpDay"],["PW","vpWeek"],["PM","vpMonth"]],VP_PARTS=["VAH","POC","VAL"],VP_KEY="mlm-chart-vp-v1",VP_COLOR="#4fc3c7",vpMap={},vpLevels=["PDPOC","PWPOC","PMPOC"];
+  var VP_GROUPS=[["PD","vpDay"],["PW","vpWeek"],["PM","vpMonth"]],VP_PARTS=["VAH","POC","VAL"],VP_KEY="mlm-chart-vp-v1",vpMap={},vpLevels=["PDPOC","PWPOC","PMPOC"];
   try{var savedVp=JSON.parse(localStorage.getItem(VP_KEY)||"null");if(Array.isArray(savedVp))vpLevels=savedVp.map(String)}catch(e){}
   function applyLevelsToChart(){if(liveChart)liveChart.setLevels(chartLevels.filter(function(code){return levelMap[code]>0}).map(function(code){return{code:code,price:levelMap[code]}}).concat(
-    vpLevels.filter(function(code){return vpMap[code]>0}).map(function(code){return{code:code,price:vpMap[code],color:VP_COLOR,solid:/POC$/.test(code)}})))}
+    vpLevels.filter(function(code){return vpMap[code]>0}).map(function(code){return{code:code,price:vpMap[code],color:"ink",solid:/POC$/.test(code)}})))}
   function setVpLevels(codes){vpLevels=codes;try{localStorage.setItem(VP_KEY,JSON.stringify(vpLevels))}catch(e){}applyLevelsToChart();renderVolumeProfile()}
   function toggleChartLevel(code,on){
     chartLevels=chartLevels.filter(function(c){return c!==code});if(on)chartLevels.push(code);
@@ -1495,18 +1495,21 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
   // the same picture as a computer (README "Chart download").
   var SHOT_W=960,SHOT_H=560,SHOT_MIN=720;
   function shotSize(){var cw=liveBox.clientWidth,ch=liveBox.clientHeight;return cw&&cw<SHOT_MIN?{w:SHOT_W,h:Math.max(ch,SHOT_H)}:null}
+  // Downloaded images use the page's current theme (paper light or paper dark, assets/site.css).
+  function imgPalette(){var cs=getComputedStyle(document.documentElement),v=function(n,f){return cs.getPropertyValue(n).trim()||f},light=document.documentElement.dataset.theme==="light"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: light)").matches);
+    return{light:light,bg:v("--panel","#23201b"),line:v("--line","#37322a"),panel:v("--panel-2","#272420"),fg:v("--fg","#ece6da"),muted:v("--muted","#a39a8b"),up:v("--up","#6fb08a"),down:v("--down","#e0786a"),cz:v("--cz","#d98a4e"),pa:v("--pa","#8fb3cf"),bos:v("--pa","#8fb3cf"),choch:light?"#a8487a":"#e07aa8"}}
   function chartImage(opts){
     var size=shotSize(),css=size?size.w:liveBox.clientWidth,shot=liveChart.screenshot(size),k=shot.width/(css||shot.width),w=words();
     // The brand row (README "Section images", brand row) under the times line, unless the caller draws its own.
     var head=Math.round(54*k),foot=Math.round(34*k),pad=Math.round(14*k),brandH=opts&&opts.noBrand?0:Math.round(46*k);
     var out=document.createElement("canvas");out.width=shot.width;out.height=shot.height+head+foot+brandH;
     var g=out.getContext("2d"),font=" Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
-    g.fillStyle="#101820";g.fillRect(0,0,out.width,out.height);
+    var P=imgPalette();g.fillStyle=P.bg;g.fillRect(0,0,out.width,out.height);
     g.drawImage(shot,0,head);
-    g.fillStyle="#26303c";g.fillRect(0,head-Math.max(1,Math.round(k)),out.width,Math.max(1,Math.round(k)));g.fillRect(0,head+shot.height,out.width,Math.max(1,Math.round(k)));
+    g.fillStyle=P.line;g.fillRect(0,head-Math.max(1,Math.round(k)),out.width,Math.max(1,Math.round(k)));g.fillRect(0,head+shot.height,out.width,Math.max(1,Math.round(k)));
     g.textBaseline="middle";
-    g.fillStyle="#e6ebf2";g.font="700 "+Math.round(17*k)+"px"+font;g.textAlign="left";g.fillText(chartName.textContent,pad,Math.round(20*k));
-    g.fillStyle="#9aa6b8";g.font="500 "+Math.round(11*k)+"px"+font;var sub=(method==="pa"?w.methodPa:w.methodCz)+" · "+MarketUI.nameOf(asset),on=activeIndicatorNames();
+    g.fillStyle=P.fg;g.font="700 "+Math.round(17*k)+"px"+font;g.textAlign="left";g.fillText(chartName.textContent,pad,Math.round(20*k));
+    g.fillStyle=P.muted;g.font="500 "+Math.round(11*k)+"px"+font;var sub=(method==="pa"?w.methodPa:w.methodCz)+" · "+MarketUI.nameOf(asset),on=activeIndicatorNames();
     // The indicators drawn on the chart, so the coloured lines in the image can be told apart.
     if(on.length){var full=sub+" · "+on.join(" · ");sub=g.measureText(full).width<=out.width*0.62?full:sub+" · "+on.length+" "+w.indicators.toLocaleLowerCase(MarketUI.locale())}
     g.fillText(sub,pad,Math.round(39*k));
@@ -1527,9 +1530,9 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
   // Brand row of the downloaded images: a thin line, the logo at the left, "marketlevelmap.com · Sinyal değil, harita" at
   // the right (assets/brand-mark.js; the white-lettered logo on these dark images).
   function brandRow(g,x0,y0,w,h,pad,k,font){
-    g.fillStyle="#26303c";g.fillRect(x0,y0,w,Math.max(1,Math.round(k)));
-    if(window.MLMBrand)MLMBrand.draw(g,{x:x0+pad,y:y0+h/2,w:w-2*pad,h:Math.round(22*k),theme:"dark",color:"#9aa6b8",size:Math.round(11*k),font:font.trim()});
-    else{g.textBaseline="middle";g.textAlign="right";g.fillStyle="#9aa6b8";g.font="500 "+Math.round(11*k)+"px"+font;g.fillText("marketlevelmap.com",x0+w-pad,y0+h/2)}
+    var P=imgPalette();g.fillStyle=P.line;g.fillRect(x0,y0,w,Math.max(1,Math.round(k)));
+    if(window.MLMBrand)MLMBrand.draw(g,{x:x0+pad,y:y0+h/2,w:w-2*pad,h:Math.round(22*k),theme:P.light?"light":"dark",color:P.muted,size:Math.round(11*k),font:font.trim()});
+    else{g.textBaseline="middle";g.textAlign="right";g.fillStyle=P.muted;g.font="500 "+Math.round(11*k)+"px"+font;g.fillText("marketlevelmap.com",x0+w-pad,y0+h/2)}
   }
   function tableData(id){
     var block=document.getElementById(id);if(!block||block.hidden||getComputedStyle(block).display==="none")return null;
@@ -1567,7 +1570,7 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
   }
   function fullImage(){
     var chartCanvas=chartImage({noBrand:true}),k=chartCanvas.width/(chartCanvas.cssWidth||liveBox.clientWidth||chartCanvas.width),font=" Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
-    var C={bg:"#101820",line:"#26303c",panel:"#151e27",fg:"#e6ebf2",muted:"#9aa6b8",up:"#3ccf91",down:"#ef6b73",cz:"#e8a765",pa:"#4fd6c3",bos:"#a99cf0",choch:"#e27bd0"};
+    var C=imgPalette();
     var badge={"b-resistance":C.down,"b-support":C.up,"b-equilibrium":C.muted,"b-fvg":C.pa,"b-bos":C.bos,"b-choch":C.choch,"b-sweep":C.cz,"b-avwap":C.fg};
     var parts=method==="pa"?["range-block","fvg-block","structure-block"].map(tableData).filter(Boolean):[tableData("zones-block")].filter(Boolean);
     var glance=method==="pa"?glanceData():null,sig=sigData();
@@ -1607,7 +1610,7 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
       p.head.forEach(function(t,i){text(t,colX(i),y+rowH/2,Math.min(10.5,fs),600,C.muted,i===0?"left":"right")});
       y+=rowH;g.fillStyle=C.line;g.fillRect(x0,y-1,w,Math.max(1,Math.round(k)));
       p.rows.forEach(function(r){
-        if(r.now){g.fillStyle="rgba(232,167,101,.10)";g.fillRect(x0,y+2,w,rowH-4);text(r.text,x0+Math.round(6*k),y+rowH/2,11.5,600,C.cz);text(r.value,x0+w,y+rowH/2,11.5,700,C.cz,"right")}
+        if(r.now){g.globalAlpha=.12;g.fillStyle=C.cz;g.fillRect(x0,y+2,w,rowH-4);g.globalAlpha=1;text(r.text,x0+Math.round(6*k),y+rowH/2,11.5,600,C.cz);text(r.value,x0+w,y+rowH/2,11.5,700,C.cz,"right")}
         else r.cells.forEach(function(c,i){if(i>=n)return;var col=badge[c.cls]||(c.cls==="up"?C.up:c.cls==="down"?C.down:C.fg);
           text(fitText(c.text,fs,i===0?600:500,widths[i]+2),colX(i),y+rowH/2,fs,i===0?600:500,col,i===0?"left":"right")});
         y+=rowH;g.fillStyle=C.line;g.fillRect(x0,y-1,w,Math.max(1,Math.round(k*0.6)));
