@@ -276,12 +276,12 @@ body{line-height:1.5}
 .method-switch button:not([aria-pressed="true"]):not(:disabled):hover{color:var(--fg)}
 .method-switch button[aria-pressed="true"][data-method="cz"],.method-switch button[aria-pressed="true"][data-method="pa"]{background:var(--raise)}
 .tab{margin:0;min-height:34px;padding:0 14px;border:0;border-radius:8px;font-size:13px;transition:background .2s ease,color .2s ease}
-.tab:hover{color:var(--fg)}
+.tab:not([aria-selected="true"]):hover{color:var(--fg)}
 .tab[aria-selected="true"],#analysis[data-method="pa"] .tab[aria-selected="true"]{background:var(--raise);border:0}
 /* Dark theme only: the chosen timeframe as the home chart's tabs (row on the page colour, the chosen tab on the card
    colour with a thin frame in the method's colour). The light theme keeps its look. */
-:root[data-theme="dark"] .tabs{background:var(--bg)}:root[data-theme="dark"] .tab[aria-selected="true"]{background:var(--panel);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cz) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}:root[data-theme="dark"] #analysis[data-method="pa"] .tab[aria-selected="true"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}:root[data-theme="dark"] .tab[aria-selected="true"]:hover{color:var(--cz)}:root[data-theme="dark"] #analysis[data-method="pa"] .tab[aria-selected="true"]:hover{color:var(--pa)}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) .tabs{background:var(--bg)}:root:not([data-theme]) .tab[aria-selected="true"]{background:var(--panel);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cz) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}:root:not([data-theme]) #analysis[data-method="pa"] .tab[aria-selected="true"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}:root:not([data-theme]) .tab[aria-selected="true"]:hover{color:var(--cz)}:root:not([data-theme]) #analysis[data-method="pa"] .tab[aria-selected="true"]:hover{color:var(--pa)}}
+:root[data-theme="dark"] .tabs{background:var(--bg)}:root[data-theme="dark"] .tab[aria-selected="true"]{background:var(--panel);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cz) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}:root[data-theme="dark"] #analysis[data-method="pa"] .tab[aria-selected="true"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .tabs{background:var(--bg)}:root:not([data-theme]) .tab[aria-selected="true"]{background:var(--panel);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cz) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}:root:not([data-theme]) #analysis[data-method="pa"] .tab[aria-selected="true"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa) 55%,transparent),0 1px 2px rgba(0,0,0,.06)}}
 /* At a glance: a row of small facts about the chart shown. */
 .glance{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .glance[hidden]{display:none}
