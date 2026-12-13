@@ -14,7 +14,7 @@
 // market map page's performance table) and `ema`: [EMA20, EMA50, EMA200] of its last closed daily candle (the market breadth card).
 // Answer: { at, periods: { day: {from, to}, week: {from, to, isoWeek}, month: {from, to} } (ISO dates, `to`
 // exclusive), assets: { PAIR: { day, week, month, source? } }, macro: { dxy: { day, week, month, dayDate } … } }.
-// Kept at the edge until the next UTC midnight once every value is there, else 10 minutes.
+// Kept at the edge until the next UTC midnight once every value is there, else 2 minutes.
 import { MACRO } from "./weekly.js";
 import { yahooDaily, weekOf, monthOf } from "./macro-change.js";
 
@@ -145,10 +145,11 @@ export async function onRequestGet(context) {
       return a && ["day", "week", "month"].every((k) => a[k] != null || first > P[k].from);
     });
   }
-  // Pages keep a complete answer for the rest of the day and ask again every 10 minutes until then.
+  // Pages keep a complete answer for the rest of the day and ask again every 2 minutes until then.
   body.complete = !!complete;
   const untilMidnight = Math.max(60, P.day.to + DAY - Math.floor(now / 1000));
-  const response = json(body, complete ? untilMidnight : 600);
+  // An incomplete answer (candles not uploaded yet) is kept 2 minutes, so a new upload shows soon.
+  const response = json(body, complete ? untilMidnight : 120);
   if (cache && context.waitUntil) context.waitUntil(cache.put(key, response.clone()));
   return response;
 }

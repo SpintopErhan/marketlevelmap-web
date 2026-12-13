@@ -134,10 +134,10 @@
       if(d){got.periods=d.periods||got.periods;if(d.assets)Object.keys(d.assets).forEach(function(k){got.assets[k]=d.assets[k]});if(d.macro)got.macro=d.macro}
     }).catch(function(){}).then(function(){if(++n<4||!got.periods)return;
       // Kept for the day only when the server says every part is complete (a token's candles can arrive later in the
-      // morning): until then asked again every 10 minutes.
+      // morning): until then asked again every 2 minutes.
       got.complete=allDone&&Object.keys(got.assets).length>0&&!!got.macro;closed=got;try{localStorage.setItem(CLOSED,JSON.stringify(closed))}catch(e){}render()})});
   }
-  loadClosed();setInterval(function(){if(!document.hidden)loadClosed()},600000);
+  loadClosed();setInterval(function(){if(!document.hidden)loadClosed()},120000); // returns at once once the day is complete
   if(saved||closed.periods)render(); // at once, from the last figures
 
   }
