@@ -411,7 +411,7 @@ the query kept; the admin social desk embeds `market-map.html?embed=1`). Since 3
 market as a whole (the heat map and breadth card stay on the home page only; "Levels and structure" was removed, as it
 repeated the home table and was half empty early in each week). `/weekly` now lands on `#ozet`.
 Closed-period answers (`/api/closed-changes`) say `complete` (1 Dec 2026, `&v=4`): the heat map keeps its copy for the
-day only when every part is complete, else asks again every 10 minutes. Before, a copy loaded before the morning's
+day only when every part is complete, else asks again every 2 minutes (an incomplete answer is kept at the edge 2 minutes, 13 Dec 2026; was 10). Before, a copy loaded before the morning's
 candle upload (tokenized stocks still empty) was kept all day and the "Yesterday" and "Last week" tabs showed "–" for
 the tokenized stocks.
  Sections, with
