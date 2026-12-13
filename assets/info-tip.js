@@ -76,7 +76,9 @@
       note.addEventListener("mouseleave", function (e) { if (current === t && !t.pinned && !wrap.contains(e.relatedTarget)) close(t); });
     }
   }
-  function scan(root) { [].forEach.call((root || document).querySelectorAll("[data-tip]"), make); }
+  // Notes whose place left the page (a card rebuilt from scratch) are dropped, so rebuilt cards do not pile them up.
+  function prune() { tips = tips.filter(function (t) { return t.wrap.isConnected || current === t; }); }
+  function scan(root) { prune(); [].forEach.call((root || document).querySelectorAll("[data-tip]"), make); }
 
   document.addEventListener("click", function () { if (current) close(current); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && current) { var b = current.btn; close(current); b.focus(); } });
