@@ -32,8 +32,15 @@ async function readJson(bucket, key) {
 async function archiveItems(bucket, symbol) {
   const data = await readJson(bucket, `site-publication/archive/${symbol}.json`);
   if (!data || data.schemaVersion !== "marketlevelmap-site-archive-v1" || !Array.isArray(data.items)) return [];
+  // Old Price Action analyses are not served (2026-12-14: PA is now layers of the Critical Zones report; an old
+  // evaluation would mislead).
   return data.items.filter((item) => item && typeof item.publicationId === "string" && ID.test(item.publicationId)
-    && typeof item.graphicKey === "string" && item.graphicKey.split(":")[1] === symbol);
+    && typeof item.graphicKey === "string" && item.graphicKey.split(":")[1] === symbol && !oldPa(item));
+}
+
+function oldPa(item) {
+  const mark = typeof item.mark === "string" ? item.mark.toUpperCase() : "";
+  return mark ? mark === "PA" : item.graphicKey.split(":")[0].toUpperCase() === "PA";
 }
 
 function resource(item, kind, symbol) {
