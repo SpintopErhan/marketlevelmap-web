@@ -359,6 +359,8 @@ page in its own unminimised window.
 
 ## Flow summary
 
+2026-12-14: no longer on the analysis page (user); the script stays for other pages and the section below describes it.
+
 `assets/flow-mini.js`, on the analysis page of USDT assets for members (not in the admin desk embed): a card at the
 top of the side column with the last 5 min buy/sell share and the session CVD, funding and basis, liquidations of the
 last 15 min, the open-interest 1-hour change, a one-line "last 5 min: price, CVD" and a link to the live flow. One
@@ -882,8 +884,8 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
 published inside each Critical Zones report as `pa` (schema `marketlevelmap-pa-layers-v1`, engine contract
 `docs/part2/CONTRACT_PA.md` "Yayın") and drawn on the same chart, as the local program shows it.
 
-- **Switches.** Under the chart: BOS / CHoCH, Highs and lows (HH / LL), AVWAP, FVG, Range (RH / EQ / RL). All off at
-  first; the choice is kept in this browser (`localStorage` `mlm-pa-layers-v1`). Shown only when the report has `pa`
+- **Switches.** A "PA" menu above the chart beside Indicators (2026-12-14; "PA (2)" counts the layers on): BOS /
+  CHoCH, Highs and lows (HH / LL), AVWAP, FVG, Range (RH / EQ / RL). All off at first; the choice is kept in this browser (`localStorage` `mlm-pa-layers-v1`). Shown only when the report has `pa`
   (members; a guest's report has no `pa`, the server leaves it out).
 - **Chart.** BOS (dashed lavender) / CHoCH (solid pink-violet) from the broken swing to the break candle; HH / HL / LH /
   LL labels at the confirmed swings (`pa.swings`); the AVWAP curve (`pa.structure.avwap.points`); every open FVG, the
@@ -967,7 +969,7 @@ General market figures, public, in three groups:
   it fetches; open tabs pick a new one up through the `storage` event. So the home page, the analysis page and the
   live flow show the same moment from the same source. A change that rounds to zero is shown neutral (no colour).
 - `assets/market-context.js` fills `[data-mctx]`: the home page's "Piyasa geneli / Market context" card beside the
-  week's events (two columns, `data-mctx-cols`) and the analysis page's card in its side column (`card`), and the live flow's "Market
+  week's events (two columns, `data-mctx-cols`) (the analysis page's side card was removed 2026-12-14), and the live flow's "Market
   context" panel (`panel`, 1×1/1×2/2×1; last in both default layouts). The panel uses one-line rows and keeps the notes
   behind a "Sources and notes" toggle, so every row fits a 1×1 panel; at 1×2 (the default) the rows are roomier and the
   notes start open. It refreshes every 3 minutes while shown; the live flow panel
