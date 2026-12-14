@@ -141,6 +141,11 @@ var LiveChart = (function () {
     // Price Action Fibonacci (opt-in): the 0.618-0.786 deep pullback band of the current leg, soft gold.
     if (layer === "PA_FIB") return { fill: rgba(pal().goldRgb, 0.10), stroke: rgba(pal().goldRgb, 0.6), dash: [4, 3], width: 1 };
     if (layer === "PA_LAST_VALID") return { fill: rgba(pal().mutedRgb, 0.06), stroke: rgba(pal().mutedRgb, 0.6), dash: [6, 4], width: 1.5 };
+    // PA main trend range (README "PA layers"): RH red, EQ blue (dashed edges), RL green, clearly filled.
+    if (layer === "PA_RANGE") {
+      var rr = type === "resistance" ? pal().downRgb : type === "support" ? pal().upRgb : pal().inkRgb;
+      return { fill: rgba(rr, type === "equilibrium" ? 0.16 : 0.22), stroke: rgba(rr, 0.85), dash: type === "equilibrium" ? [4, 3] : [], width: 1 };
+    }
     if (layer === "HISTORICAL_BROKEN_CONTEXT") return { fill: rgba(pal().rustRgb, 0.14), stroke: rgba(pal().rustRgb, 0.96), dash: [7, 4], width: 1.5 };
     if (layer === "CANONICAL_EXTENDED") return { fill: rgba(pal().cyanRgb, 0.08), stroke: rgba(pal().cyanRgb, 0.95), dash: [10, 5], width: 1.5 };
     if (layer === "SINGLETON_SWING_CONTEXT") return { fill: rgba(pal().purpleRgb, 0.12), stroke: rgba(pal().purpleRgb, 0.98), dash: [2, 5], width: 1.5 };
@@ -518,7 +523,7 @@ var LiveChart = (function () {
                 // While the chart opens (reveal < 1) the zone grows from its left edge and fades in.
                 if (reveal < 1) right = left + (right - left) * reveal;
                 ctx.save();
-                ctx.globalAlpha = reveal;
+                ctx.globalAlpha = reveal * (self.fade && czZone(zone) ? 0.35 : 1);  // the range layer is on: zones step back
                 ctx.fillStyle = style.fill; ctx.fillRect(left, top, right - left, height);
                 ctx.strokeStyle = style.stroke; ctx.lineWidth = style.width; ctx.setLineDash(style.dash);
                 ctx.beginPath();
@@ -533,7 +538,7 @@ var LiveChart = (function () {
                 if (zone.label && right - Math.max(left, 0) > 48) {
                   ctx.globalAlpha = reveal; ctx.setLineDash([]);
                   ctx.font = "600 12px " + WATERMARK_FONT; ctx.textBaseline = "middle";
-                  var pillW = ctx.measureText(zone.label).width + 12, pillH = 18, pillX = Math.max(left, 0) + 6;
+                  var pillW = ctx.measureText(zone.label).width + 12, pillH = 18, pillX = zone.layer === "PA_RANGE" ? right - pillW - 6 : Math.max(left, 0) + 6;  // range labels on the right, clear of the drawing bar
                   var pillY = height >= pillH + 6 ? top + 4 : top - pillH - 3;
                   ctx.fillStyle = pal().pill; ctx.strokeStyle = style.stroke; ctx.lineWidth = 1;
                   ctx.beginPath(); ctx.rect(pillX, pillY, pillW, pillH); ctx.fill(); ctx.stroke();
@@ -840,7 +845,7 @@ var LiveChart = (function () {
     // Price Action AVWAP (README "Price Action view"): near-white long-dashed curve from the report's points.
     var avwap = chart.addSeries(LC.LineSeries, { color: pal().avwap, lineWidth: 2, lineStyle: LC.LineStyle.LargeDashed, priceLineVisible: false,
       lastValueVisible: true, title: "AVWAP", crosshairMarkerVisible: false, visible: false }), avwapPoints = [];
-    var zones = new ZonesPrimitive(), zoneList = [], baseZones = [], fvgZones = [], structureZones = [], lastValidZones = [], fibZones = [];
+    var zones = new ZonesPrimitive(), zoneList = [], baseZones = [], fvgZones = [], structureZones = [], lastValidZones = [], fibZones = [], rangeZones = [];
     candles.attachPrimitive(sessionShade);
     candles.attachPrimitive(zones);
     var eventMarks = new EventsPrimitive();
@@ -879,6 +884,7 @@ var LiveChart = (function () {
       if (zone.layer === "PA_FVG") return zone.label || n.fvg;
       if (zone.layer === "PA_FIB") return zone.label ? "Fibonacci " + zone.label : "Fibonacci";
       if (zone.layer === "PA_LAST_VALID") return n.lastValid;
+      if (zone.layer === "PA_RANGE") return zone.type === "resistance" ? n.rh : zone.type === "support" ? n.rl : n.eq;
       if (rangeView) return zone.type === "resistance" ? n.rh : zone.type === "support" ? n.rl : n.eq;
       return ""; // Critical Zones: the range alone (the colour already says support or resistance)
     }
@@ -1572,7 +1578,7 @@ var LiveChart = (function () {
         hideZoneTip();
         baseZones = (list || []).filter(function (z) { return z && z.drawn !== false && Number(z.low) > 0 && Number(z.high) > 0; });
         if (priceDecimals != null && priceDecimals !== decimals) { decimals = priceDecimals; applyPrecision(); }
-        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones);
+        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
         zones.set(zoneList, times());
       },
       // Price Action report structure: BOS / CHoCH lines and sweep markers (README "Price Action view").
@@ -1582,7 +1588,7 @@ var LiveChart = (function () {
           return { line: true, layer: "PA_STRUCTURE", kind: e.type, low: Number(e.level), high: Number(e.level), formedAt: e.swingTime, endAt: e.breakTime,
             label: (e.type === "CHOCH" ? "CHoCH" : "BOS") + (e.direction === "bullish" ? " ↑" : " ↓") };
         });
-        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones);
+        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
         zones.set(zoneList, times());
         var curve = structure && structure.state !== "undetermined" && structure.avwap && Array.isArray(structure.avwap.points) ? structure.avwap.points : [];
         avwapPoints = curve.map(function (p) { return { time: Math.floor(Date.parse(p.time || "") / 1000), value: Number(p.value) }; })
@@ -1604,6 +1610,17 @@ var LiveChart = (function () {
         if (nextLabel) structurePoints.nextLabel = nextLabel;
         structurePoints.update();
       },
+      // PA main trend range (README "PA layers"): range = { start, bands: [[type, low, high, label]] } or null. The three
+      // bands start together (at the older edge's candle) and run to the right edge; the Critical Zones fade while it
+      // is on. Nothing here rescales the chart: an edge beyond the view is named in the range card.
+      setPaRange: function (range) {
+        rangeZones = range && Array.isArray(range.bands) ? range.bands.filter(function (b) { return Number(b[1]) > 0 && Number(b[2]) >= Number(b[1]); }).map(function (b) {
+          return { layer: "PA_RANGE", type: b[0], low: Number(b[1]), high: Math.max(Number(b[2]), Number(b[1])), formedAt: range.start, label: b[3] || null };
+        }) : [];
+        zones.fade = rangeZones.length > 0;
+        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
+        zones.set(zoneList, times());
+      },
       // Price Action "no confirmed range": the last valid range (report noRange.lastValid), labelled on its high band.
       setLastValid: function (lastValid, label) {
         lastValidZones = lastValid && Array.isArray(lastValid.zones) ? lastValid.zones.filter(function (z) {
@@ -1612,7 +1629,7 @@ var LiveChart = (function () {
           return { layer: "PA_LAST_VALID", type: z.type, low: Number(z.low), high: Number(z.high), formedAt: lastValid.analyzedAt,
             label: z.type === "resistance" ? label : null };
         }) : [];
-        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones);
+        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
         zones.set(zoneList, times());
       },
       // Price Action report FVG boxes (remaining gap, from the candle that formed it to the right edge).
@@ -1621,7 +1638,7 @@ var LiveChart = (function () {
           return { type: "fvg", layer: "PA_FVG", low: Number(f.low), high: Number(f.high), formedAt: f.createdAt,
             filledPercent: Number(f.filledPercent || 0), label: String(f.direction).toLowerCase() === "bullish" ? "FVG \u2191" : "FVG \u2193" };
         });
-        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones);
+        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
         zones.set(zoneList, times());
       },
       // Price Action Fibonacci of the current leg (opt-in, off unless the page passes one): fib = { start, end,
@@ -1637,7 +1654,7 @@ var LiveChart = (function () {
             { fibLine: true, layer: "PA_FIB", low: a, high: a, formedAt: fib.startTime, label: L[3] || "1" }
           ];
         })() : [];
-        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones);
+        zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
         zones.set(zoneList, times());
       },
       liveStatus: function () { return liveStatus; },
@@ -1700,7 +1717,7 @@ var LiveChart = (function () {
             state.rows = rows;
             state.tail = [];
             state.remaining = remaining;
-            baseZones = []; fvgZones = []; structureZones = []; lastValidZones = []; zoneList = []; avwapPoints = [];
+            baseZones = []; fvgZones = []; structureZones = []; lastValidZones = []; rangeZones = []; zones.fade = false; zoneList = []; avwapPoints = [];
             chart.applyOptions({ timeScale: { timeVisible: nextTf === "1h" || nextTf === "4h", secondsVisible: false, rightOffset: 12 } });
             touched = false;
             setData();

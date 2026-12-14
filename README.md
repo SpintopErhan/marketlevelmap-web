@@ -876,62 +876,31 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
 - No Fed decision history exists in SoSoValue (admin probe parts 4 and 5: "event not found" for every name tried),
   hence FRED. Everything else from SoSoValue waits for the Worker plan (December 2026).
 
-## Price Action view
+## PA layers
 
-Price Action (PA) is a separate discipline from Critical Zones (CZ), so the analysis page shows it as its own
-view, not as more support/resistance zones.
+2026-12-14 (local program 2.0, its PRs #61–#62 and `pa/publish`): Price Action is no longer a separate view. It is
+published inside each Critical Zones report as `pa` (schema `marketlevelmap-pa-layers-v1`, engine contract
+`docs/part2/CONTRACT_PA.md` "Yayın") and drawn on the same chart, as the local program shows it.
 
-- **Switch.** Under the coin's name, before the timeframe tabs: "Critical Zones | Price Action". The choice
-  is in the address (`method=cz` / `method=pa`; CZ when absent) so shared links open the same view. The coin,
-  live price, key levels and earlier analyses stay the same; the timeframe tabs, chart and analysis tables
-  follow the discipline. Market-table rows still open Critical Zones. An asset with no CZ entry opens PA.
-- **Which timeframes.** CZ entries are `CZ:` and `CZ_SHORT:` graphic keys, PA entries `PA:`. A PA timeframe
-  is listed only when its report has a confirmed range (one `resistance` = range high RH, one `equilibrium`
-  = EQ, one `support` = range low RL); a PA chart without a confirmed range is not listed. With no listed PA
-  timeframe the "Price Action" side of the switch is disabled.
-- **Chart.** RH, EQ and RL bands (red, blue, green, as published) and the report's FVG boxes: neutral grey,
-  dashed edge, label `FVG ↑` (bullish) / `FVG ↓` (bearish), from `createdAt` to the right edge, drawing the
-  remaining gap (`low`–`high`) and fading as `filledPercent` grows.
-- **Range table** (instead of "Support and resistance zones"): range high, equilibrium and range low with
-  their bands and distance; range width (`RH.high − RL.low`, also as % of the price); and where the live price
-  sits: `(price − RL.low) / (RH.high − RL.low)` as a percentage, read as **premium** above EQ, **equilibrium**
-  inside EQ, **discount** below EQ, or **above / below the range** outside RL–RH (then without a percentage).
-  No "Formed" column.
-- **FVG table.** One row per FVG: direction, remaining gap, filled %, distance. Hidden when the report has no
-  `fvg`. A note under it says when the fill was computed ("Fill as of `fvgAsOf`"): the analysis time belongs to
-  the range, while the fill follows the closed candles up to the publication.
-- **Structure** (when the report has `structure`). On the chart: BOS / CHoCH as a short horizontal line from the
-  broken swing's candle to the break candle with a label in the middle (`BOS ↑ / ↓`, `CHoCH ↑ / ↓`; BOS soft lavender
-  `#a99cf0` dashed, CHoCH stronger pink-violet `#e27bd0` solid), sweeps as a small `#dfe3ea` circle marker above (RH) or
-  below (RL) their candle with the text "Sweep". The protected level is not drawn. Below the FVG table a **Structure**
-  table: current direction (Up / Down / Undetermined), protected low / high with distance, then the events (newest
-  first) and the sweeps (newest first) with level, date and distance; a short explanation above it and "Structure and
-  events as of `structure.asOf`" under it (the range itself is as analysed). No eye toggles on the site.
-- **AVWAP** (when `structure.avwap` exists). A near-white `#f2f4f8` 2 px long-dashed curve with an "AVWAP" price-axis
-  label, drawn from the report's points on the loaded candles only (the values are the engine's cumulative values
-  from the anchor; scrolling left reaches the anchor; the curve ends at `avwap.asOf`). In the Structure table an
-  AVWAP row right after the protected level: value, anchor date, distance; the explanation gains one AVWAP sentence.
-- **Library links.** A term can be a link to its library page, in the page language (dotted underline):
-  `<a class="lib-link" href="<en url>" data-href-tr="<tr url>" aria-label="…" data-label-tr="…">FVG</a>`
-  (switched by `applyLanguage`). The FVG heading is one; in the Structure explanation BOS, CHoCH, Sweep and
-  AVWAP are links (`structureSub` is rebuilt by `renderStructure`). Pages:
-
-  | Term | EN | TR |
-  |---|---|---|
-  | FVG | `/en/library/fair-value-gap-fvg/` | `/tr/kutuphane/fvg-fair-value-gap/` |
-  | BOS | `/en/library/break-of-structure-bos/` | `/tr/kutuphane/yapi-kirilimi-bos/` |
-  | CHoCH | `/en/library/change-of-character-choch/` | `/tr/kutuphane/karakter-degisimi-choch/` |
-  | Sweep | `/en/library/sweep/` | `/tr/kutuphane/sweep/` |
-  | AVWAP | `/en/library/anchored-vwap-avwap/` | `/tr/kutuphane/avwap-sabitlenmis-vwap/` |
-- **No confirmed range** (2026-10-27; report `rangeStatus: "NO_CONFIRMED_RANGE"`, publication contract
-  "PA raporunda aralık yok"). The tab stays; an older PA report with empty zones and no `rangeStatus` stays hidden. A notice card above the chart says why there is no range, generated
-  from `noRange.failedRules` and `analysisClose` against `noRange.lastValid` (e.g. "At the 27 Oct 06:59 UTC close
-  price was below the range low (RL). **The range of the 24 Oct analysis is no longer valid.** Until a new range
-  forms, a return to the old band or a new sideways zone can be watched."; the sentence with the date is bold). The
-  chart shows the candles and the invalid range faded and dashed, labelled "Invalid range · 24 Oct analysis"; the
-  range, FVG and Structure tables are hidden. Without `lastValid` only the card is shown.
-- **Link previews.** `method=pa` links get "BTCUSDT 1D price action range · MarketLevelMap" and a Price Action
-  description (Turkish with `lang=tr`).
+- **Switches.** Under the chart: BOS / CHoCH, Highs and lows (HH / LL), AVWAP, FVG, Range (RH / EQ / RL). All off at
+  first; the choice is kept in this browser (`localStorage` `mlm-pa-layers-v1`). Shown only when the report has `pa`
+  (members; a guest's report has no `pa`, the server leaves it out).
+- **Chart.** BOS (dashed lavender) / CHoCH (solid pink-violet) from the broken swing to the break candle; HH / HL / LH /
+  LL labels at the confirmed swings (`pa.swings`); the AVWAP curve (`pa.structure.avwap.points`); every open FVG, the
+  unfilled part, fading as it fills; the main trend range as three filled bands, RH red, EQ blue (dashed edges), RL
+  green, all starting at the older edge's candle. While the range is on, the Critical Zones fade to about a third. The
+  range never rescales the chart.
+- **Main trend range card** (always, when `pa.range.status` is `READY`): direction and start, where the price sits
+  ("Price is in the discount zone, 14 %": `(price − RL) / (RH − RL)`, above 55 % premium, below 45 % discount, between
+  balance; `pa.range.balancePct`), RH / EQ / RL with their bands, the edge's candle and "candidate" when the edge is not
+  yet a confirmed swing, and a timeframes line from every published timeframe of the asset ("1W discount 7 % · 1D …
+  — aligned" when the ones outside balance agree, otherwise "mixed"). Information only, not a trade signal.
+- **Structure table** (BOS / CHoCH, Highs and lows or AVWAP on): direction, protected low / high, AVWAP, the last
+  labelled high and low (Highs and lows on), the events newest first (BOS / CHoCH on). **FVG table** (FVG on): every
+  open gap, newest fill as of the analysis close.
+- **Archive.** The layers are not shown on an archived analysis, and old Price Action analyses (`mark` `PA` or a `PA:`
+  key) are no longer served by `/api/archive` nor listed (an old evaluation would mislead). `method=pa` links open the
+  Critical Zones view. The "Critical Zones | Price Action" switch stays hidden.
 
 ## Live market data
 
