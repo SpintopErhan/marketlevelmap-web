@@ -1308,7 +1308,8 @@ scaled (darkest at ±30 % a month, ±150 % a year).
 
 Members (on a timeframe open to them) get a "Critical zones" button in the chart header of a Critical Zones analysis
 (user 2026-12-15). It hides or shows the zone boxes on the chart; the zone tables stay. The choice is kept in this
-browser (`localStorage` "mlm-cz-hidden") for every asset and timeframe. Guests always see the zones, and comparing
+browser (`localStorage` "mlm-cz-hidden") for every asset and timeframe. On, the button is tinted in the Critical Zones colour; off, it
+is muted with a dashed border, a struck-through label and a slashed icon, so the state is clear at a glance. Guests always see the zones, and comparing
 with another asset still hides them unless "Show zones" is ticked there. Price Action analyses have no button.
 
 ## Shared analyses
