@@ -1250,7 +1250,8 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     var opts=["arc","1w","1m","3m","6m"].map(function(k){return'<option value="'+k+'"'+(rp.from===k?" selected":"")+">"+w["rpFrom"+(k==="arc"?"Arc":k)]+"</option>"}).join("");
     bar.innerHTML='<button class="ghost-btn" id="rp-play" type="button">'+(rp.timer?"❚❚ "+w.rpPause:"▶ "+w.rpPlay)+'</button><label>'+w.rpStart+' <select id="rp-from">'+opts+'</select></label><input type="range" id="rp-slider" min="0" max="'+(rp.times.length-1)+'" step="1" value="'+rp.i+'"><span id="rp-label">'+rpLabel()+'</span><span class="rp-note">· '+w.rpSince.replace("{t}",MarketUI.dateTime(new Date(rp.a.start.asOf).toISOString()))+"</span>";
     document.getElementById("rp-from").onchange=function(e){clearInterval(rp.timer);rp.timer=null;rp.from=e.target.value;rpLoad()};
-    document.getElementById("rp-slider").oninput=function(e){clearInterval(rp.timer);rp.timer=null;rp.i=+e.target.value;rpRender();rpDraw()};
+    document.getElementById("rp-slider").oninput=function(e){  // no rpRender here: rebuilding the bar would drop the slider being dragged
+      if(rp.timer){clearInterval(rp.timer);rp.timer=null;document.getElementById("rp-play").textContent="▶ "+words().rpPlay}rp.i=+e.target.value;rpDraw()};
     document.getElementById("rp-play").onclick=function(){if(rp.timer){clearInterval(rp.timer);rp.timer=null;rpRender();return}
       if(rp.i>=rp.times.length-1)rp.i=0;var n=rp.times.length;rp.timer=setInterval(function(){if(!rp)return;if(rp.i>=n-1){clearInterval(rp.timer);rp.timer=null;rpRender();return}rp.i++;rpDraw()},n>300?40:90);rpRender()}}
   function rpLoad(){var key=asset+":"+MarketUI.timeframeOf(entry),a=rp.a,last=liveChart.candleTimes(),end=last[last.length-1],from=a.start.asOf/1000;
