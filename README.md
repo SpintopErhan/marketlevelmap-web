@@ -1255,10 +1255,12 @@ the page switches between the two when the screen type changes). Guests see no d
   devices, and in the browser for an instant start (`localStorage` `mlm-draw:<PAIR>:<tf>`, last change time in
   `mlm-draw-at:<PAIR>:<tf>`).
   - **Server:** `GET /api/auth/drawings?key=<PAIR>:<tf>` → `{ key, list, updatedAt }`; `POST /api/auth/drawings
-    { key, list, updatedAt }` stores the list unless the stored one is newer (409 with the stored one); an empty
-    list deletes. Approved members only.
+    { key, list, updatedAt }` stores the list unless the stored one is newer (409 with the stored one). An empty
+    list is kept as an empty row with its time (user 2026-12-15: drawings deleted on the desktop came back on a
+    phone, which took "nothing stored" for "never sent" and sent its old copy up again); other devices take it like
+    any newer list and clear their copy. Empty rows do not count toward the chart limit. Approved members only.
   - **Table:** `drawings (user_id, key, data, updated_at)` in `USERS_DB`, created by the code like the others.
-  - **Limits:** 200 drawings and 64 KB per chart, 300 charts per member.
+  - **Limits:** 200 drawings and 64 KB per chart, 300 charts with drawings per member.
   - **Account deletion** removes the member's drawings.
   - **Sync:** on opening a chart the browser copy shows at once, then the newer of the two copies wins; changes are
     sent 1.5 s after the last one, and at once when switching charts or leaving the page. A failed send leaves the

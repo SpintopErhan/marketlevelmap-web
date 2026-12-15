@@ -80,6 +80,8 @@
       .then(function (b) {
         if (!b || k !== key) return;
         var mine = localAt(k), local = load(k);
+        // null: nothing stored for this chart yet (drawings made before the account copy move up). Deleted drawings
+        // come back as an empty list with its time, and are taken like any newer list.
         if (!b.list) { if (local.length) push(k); return; }
         if (edits !== seen) return; // edited while asking: the next send settles it
         if (!mine || b.updatedAt > mine) adopt(k, b.list, b.updatedAt);
