@@ -316,8 +316,9 @@ page in its own unminimised window.
 - **Zone bands on/off**: a checkbox on "Analysis zone" in the heatmap legend hides the bands and their labels on the
   heatmap (kept in `mlm-flow-heatzones`); the order book's stripes and the zone flow panel stay.
 - **Analysis chart behind the map** (2026-12-15): a checkbox "Analysis chart" in the legend (off by default, kept in
-  `mlm-flow-heatbg`) draws the candles of the last 7/30/90 days (the strip's choice) faintly behind the map on its
-  price axis: 1H / 4H / 12H bars built from the same 1-hour candle files, about 170 across the width. Their time axis
+  `mlm-flow-heatbg`) draws candles faintly behind the map on its price axis. They follow the "Zone timeframe" choice:
+  1H over 7 days, 4H over 30, 1D over 180, 1W over 3 years (that timeframe's candle files, the current file and the
+  last three archives); with "All", the strip's 7/30/90 days as 1H / 4H / 12H bars built from the 1-hour candle files. Their time axis
   is their own (dates along the top edge), not the map's minutes; the map is drawn at 70% opacity over them. The
   zone bands stay on top.
 - **Height**: the heatmap card is two board rows high by default (3x2; 380 px on phones) so the wide range has room;
