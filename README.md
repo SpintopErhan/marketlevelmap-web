@@ -1312,6 +1312,16 @@ browser (`localStorage` "mlm-cz-hidden") for every asset and timeframe. On, the 
 is muted with a dashed border, a struck-through label and a slashed icon, so the state is clear at a glance. Guests always see the zones, and comparing
 with another asset still hides them unless "Show zones" is ticked there. Price Action analyses have no button.
 
+## Zone card
+
+A click (or a tap on a phone) on a Critical Zone on the chart highlights it (stronger fill, solid 2 px edges) and
+opens a card next to it, as in the local program (user 2026-12-15): **Support** or **Resistance** (the side at the
+current price, coloured like the zone), the price range, and the width as a percentage of the zone's low. Clicking
+the same zone again, a place outside the zones or the × closes it; it follows the zone when the chart is scrolled or
+zoomed, and stays on the same zone when the zones are set again (replay). Hiding the zones closes it. Price Action
+bands, FVGs and lines keep the hover tooltip only. While a drawing tool (other than select) is active, clicks go to
+the drawing. `assets/live-chart.js` (`zoneClick`, `openZoneCard`, `ZonesPrimitive.selected`).
+
 ## Shared analyses
 
 A member can share their own analysis of a chart (user 2026-12-15): the drawing toolbar (desktop) has a share
