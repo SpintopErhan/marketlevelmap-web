@@ -1304,6 +1304,32 @@ scaled (darkest at ±30 % a month, ±150 % a year).
 - **Image:** "Download image" draws the table as a 1600×900 PNG (dark look, page language) for X; the 12 latest
   years fit.
 
+## Critical zones on / off
+
+Members (on a timeframe open to them) get a "Critical zones" button in the chart header of a Critical Zones analysis
+(user 2026-12-15). It hides or shows the zone boxes on the chart; the zone tables stay. The choice is kept in this
+browser (`localStorage` "mlm-cz-hidden") for every asset and timeframe. Guests always see the zones, and comparing
+with another asset still hides them unless "Show zones" is ticked there. Price Action analyses have no button.
+
+## Shared analyses
+
+A member can share their own analysis of a chart (user 2026-12-15): the drawing toolbar (desktop) has a share
+button that opens a window with a title (required, 80 characters) and a comment (1,000 characters). "Create link"
+stores a **copy** of that chart's drawings with the title and comment (D1 table `shares`, a random 12-character
+id) and gives the link `/bulletin?asset=<PAIR>&tf=<tf>&share=<id>`; later drawing does not change it. The same
+window lists the member's shares of that chart, each with copy and delete. A member keeps at most 100 shares;
+deleting the account deletes them.
+
+- **Who sees it:** anyone with the link, guests too. The page shows a "Shared analysis" card above the chart with
+  the title, the comment and the date ("shared by a member": the name is not shown) and draws the shared drawings
+  on that chart, read only. A member opening a link sees the shared drawings instead of their own until "Close";
+  their own drawings are not touched. On another timeframe the card says which chart the analysis is on, with a
+  link to it. A deleted or unknown id shows "no longer available". There is no public list of shares.
+- **API** (`functions/api/auth/[[path]].js`): `POST /api/auth/shares { key, title, body, list }` (members) →
+  `{ id }`; `GET /api/auth/shares?key=` (members, their own); `POST /api/auth/shares/remove { id }` (members, their
+  own); `GET /api/auth/share?id=` (public). The drawing limits of "Chart drawing tools" apply to the copy.
+- **Phone:** the toolbar is desktop only, so shares are made on a computer; links open on any device.
+
 ## Chart watermark
 
 The interactive analysis chart carries a faint "MarketLevelMap / marketlevelmap.com" text watermark in the
