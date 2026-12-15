@@ -304,7 +304,7 @@ page in its own unminimised window.
 - **Liquidity heatmap** — full width above the other panels, on spot and futures. Every second the resting size of
   the shown venues is summed per price bucket (1 bp of the price, rounded 1-2-5) within ±1% (or as far as the books
   reach) and kept in memory for 60 minutes; nothing is stored. Window 15/30/60 min (30 by default; a younger session
-  fills the width), price range ±0.1/0.25/0.5/1% around the price (±0.5% by default; −/+ buttons, the wheel in full
+  fills the width), price range ±0.1/0.25/0.5/1% around the price (±5% by default since 2026-12-15, the wide range; −/+ buttons, the wheel in full
   screen), brightness by the 99th percentile of the visible cells, approached gradually so colours do not jump
   between frames (power 0.9, so only clear walls glow; a venue whose book is briefly unusable keeps its last
   column for 15 s; a dark ramp on
@@ -315,6 +315,11 @@ page in its own unminimised window.
   liquidations are left out there (they pile up on the price line at that scale).
 - **Zone bands on/off**: a checkbox on "Analysis zone" in the heatmap legend hides the bands and their labels on the
   heatmap (kept in `mlm-flow-heatzones`); the order book's stripes and the zone flow panel stay.
+- **Analysis chart behind the map** (2026-12-15): a checkbox "Analysis chart" in the legend (off by default, kept in
+  `mlm-flow-heatbg`) draws the candles of the last 7/30/90 days (the strip's choice) faintly behind the map on its
+  price axis: 1H / 4H / 12H bars built from the same 1-hour candle files, about 170 across the width. Their time axis
+  is their own (dates along the top edge), not the map's minutes; the map is drawn at 70% opacity over them. The
+  zone bands stay on top.
 - **Height**: the heatmap card is two board rows high by default (3x2; 380 px on phones) so the wide range has room;
   layouts saved before (no `v: 2`) get a one-row heatmap raised to two rows once.
 - **Volume profile strip** on the heatmap: its own column between the map and the price axis (9% of the width,
