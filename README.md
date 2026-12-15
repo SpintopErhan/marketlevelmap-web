@@ -1226,6 +1226,8 @@ the page switches between the two when the screen type changes). There a single 
 chart's legend while the chart has drawings (user 2026-12-15: drawing on a phone is too fiddly, showing or hiding is
 enough); the choice is kept in the browser (`localStorage` `mlm-draw-hidden`). Guests see no drawings.
 
+- **Moving the toolbar:** the dotted grip on top of the toolbar drags it anywhere on the chart (user 2026-12-15); the
+  position is not saved, it opens at the left edge again.
 - **Tools:** select and move (the default), measure, trend line, horizontal line (its price at the right), box, arrow, text,
   volume profile of a range, eraser. Two-point shapes are drawn by dragging or by two clicks. After a shape the tool
   returns to select.
@@ -1340,6 +1342,11 @@ deleting the account deletes them.
   `{ id }`; `GET /api/auth/shares?key=` (members, their own); `POST /api/auth/shares/remove { id }` (members, their
   own); `GET /api/auth/share?id=` (public). The drawing limits of "Chart drawing tools" apply to the copy.
 - **Phone:** the toolbar is desktop only, so shares are made on a computer; links open on any device.
+
+## Chart frame
+
+The analysis chart sits inside the panel with a margin (`.chart` padding 0 14px 8px), as the home page chart does:
+zones and candles end inside a frame instead of running to the panel's edge (user 2026-12-15).
 
 ## Chart watermark
 
