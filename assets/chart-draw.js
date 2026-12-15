@@ -13,11 +13,11 @@
   var WORDS = {
     en: { measure: "Measure (price, %, candles, time)", d: "d", h: "h", m: "m", bars: "candles", select: "Select and move",
       vp: "Volume profile of a range", vpTotal: "Volume", vpBuy: "buy", vpLoading: "Volume profile loading…", vpFail: "Volume data could not be loaded", vpApprox: "approx.", trend: "Trend line", hline: "Horizontal line", rect: "Box", arrow: "Arrow", text: "Text",
-      share: "Share this analysis", erase: "Eraser", color: "Colour", hide: "Hide drawings", show: "Show drawings", undo: "Undo (Ctrl+Z)", clear: "Delete all drawings",
+      share: "Share this analysis", move: "Drag to move the toolbar", erase: "Eraser", color: "Colour", hide: "Hide drawings", show: "Show drawings", undo: "Undo (Ctrl+Z)", clear: "Delete all drawings",
       clearAsk: "Delete all drawings on this chart?", textPh: "Text, then Enter", del: "Delete this drawing (Delete)" },
     tr: { measure: "Ölç (fiyat, %, mum, süre)", d: "g", h: "sa", m: "dk", bars: "mum", select: "Seç ve taşı",
       vp: "Aralığın hacim profili", vpTotal: "Hacim", vpBuy: "alış", vpLoading: "Hacim profili yükleniyor…", vpFail: "Hacim verisi alınamadı", vpApprox: "yaklaşık", trend: "Trend çizgisi", hline: "Yatay çizgi", rect: "Kutu", arrow: "Ok", text: "Yazı",
-      share: "Bu analizi paylaş", erase: "Silgi", color: "Renk", hide: "Çizimleri gizle", show: "Çizimleri göster", undo: "Geri al (Ctrl+Z)", clear: "Tüm çizimleri sil",
+      share: "Bu analizi paylaş", move: "Araç çubuğunu taşımak için sürükle", erase: "Silgi", color: "Renk", hide: "Çizimleri gizle", show: "Çizimleri göster", undo: "Geri al (Ctrl+Z)", clear: "Tüm çizimleri sil",
       clearAsk: "Bu grafikteki tüm çizimler silinsin mi?", textPh: "Yazı, sonra Enter", del: "Bu çizimi sil (Delete)" }
   };
   var ICONS = {
@@ -592,6 +592,23 @@
   function buildBar() {
     bar = document.createElement("div");
     bar.className = "cd-bar"; bar.setAttribute("role", "toolbar");
+    // A grip on top moves the toolbar anywhere on the chart (user 2026-12-15); not saved: it opens at the edge again.
+    var grip = document.createElement("div"); grip.className = "cd-grip"; grip.title = w().move; grip.setAttribute("aria-hidden", "true");
+    grip.innerHTML = "<i></i><i></i><i></i>"; bar.appendChild(grip);
+    grip.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var box = host.container, x0 = ev.clientX, y0 = ev.clientY, l0 = bar.offsetLeft, t0 = bar.offsetTop;
+      try { grip.setPointerCapture(ev.pointerId); } catch (e) {}
+      function move(e) {
+        var l = Math.max(0, Math.min(l0 + e.clientX - x0, box.clientWidth - bar.offsetWidth));
+        var t = Math.max(0, Math.min(t0 + e.clientY - y0, box.clientHeight - bar.offsetHeight));
+        bar.style.left = l + "px"; bar.style.top = t + "px";
+        pal.classList.toggle("cd-pal-left", l > box.clientWidth / 2);
+      }
+      function up() { grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); }
+      grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+    });
     TOOLS.forEach(function (t) { bar.appendChild(btn(t, w()[t], function () { setTool(tool === t && t !== "select" ? "select" : t); })); });
     var sep = document.createElement("i"); sep.className = "cd-sep"; bar.appendChild(sep);
     var cb = btn("color", w().color, function () { pal.style.top = cb.offsetTop + "px"; pal.hidden = !pal.hidden; });
@@ -666,6 +683,8 @@
     ".cd-btn:focus:not(:focus-visible){outline:none}.cd-btn:hover:not(:disabled){background:var(--panel-2);color:var(--fg)}.cd-btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.cd-btn:disabled{opacity:.35;cursor:default}" +
     ".cd-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
     ".cd-dot{width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}.cd-sep{height:1px;margin:3px 2px;background:var(--line)}" +
+    ".cd-grip{display:flex;justify-content:center;gap:3px;height:10px;align-items:center;cursor:grab;touch-action:none;border-radius:4px}.cd-grip:hover{background:var(--panel-2)}.cd-grip:active{cursor:grabbing}" +
+    ".cd-grip i{width:3px;height:3px;border-radius:50%;background:var(--muted)}.cd-pal.cd-pal-left{left:auto;right:40px}" +
     ".cd-bar.cd-ro{top:34px;padding:2px}.cd-bar[hidden]{display:none}.cd-ro .cd-btn{width:32px;height:32px}" +
     ".cd-pal{position:absolute;left:40px;top:0;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.cd-pal[hidden]{display:none}" +
     ".cd-pal button{width:18px;height:18px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:50%;cursor:pointer}" +
