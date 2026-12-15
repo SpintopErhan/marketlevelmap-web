@@ -990,6 +990,8 @@ var LiveChart = (function () {
     container.addEventListener("mouseleave", function () { showLegend(null); });
     var sweepMarkers = LC.createSeriesMarkers ? LC.createSeriesMarkers(candles, []) : null;
     var liveLine = null, loadingOlder = false, destroyed = false, generation = 0;
+    // Zone archive replay (README "Zone replay"): candles after replayAt (seconds) are empty slots; null = off.
+    var replayAt = null;
     var forming = null, liveStatus = "pending", socket = null, retryTimer = null, socketFailures = 0;
     function allRows() { return state.rows.concat(state.tail); }
     // Candle times, rebuilt only when the candle list changes (they are read on every frame by the event marks,
@@ -1262,12 +1264,13 @@ var LiveChart = (function () {
     }
 
     function setData() {
-      var rows = allRows();
-      candles.setData(rows.map(function (r) { return { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }; }));
-      volume.setData(rows.map(function (r) { return { time: r[0], value: usdVolume(r), color: rgba(r[4] >= r[1] ? pal().upRgb : pal().downRgb, 0.5) }; }));
+      var rows = allRows(), cut = replayAt;
+      var shown = function (r) { return cut === null || r[0] <= cut; };
+      candles.setData(rows.map(function (r) { return shown(r) ? { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] } : { time: r[0] }; }));
+      volume.setData(rows.map(function (r) { return shown(r) ? { time: r[0], value: usdVolume(r), color: rgba(r[4] >= r[1] ? pal().upRgb : pal().downRgb, 0.5) } : { time: r[0] }; }));
       refreshLegend();
       emas.forEach(function (series, i) {
-        series.setData(rows.filter(function (r) { return r[6 + i] != null; }).map(function (r) { return { time: r[0], value: r[6 + i] }; }));
+        series.setData(rows.filter(function (r) { return r[6 + i] != null && shown(r); }).map(function (r) { return { time: r[0], value: r[6 + i] }; }));
       });
       zones.set(zoneList, rows.map(function (r) { return r[0]; }));
       paintSessions();
@@ -1278,7 +1281,7 @@ var LiveChart = (function () {
 
     // The forming candle: faded colours, no EMA, replaced on every update until it closes.
     function drawForming() {
-      if (!forming) return;
+      if (!forming || replayAt !== null) return;
       var up = forming[4] >= forming[1], tone = rgba(up ? pal().upRgb : pal().downRgb, 0.38);
       candles.update({ time: forming[0], open: forming[1], high: forming[2], low: forming[3], close: forming[4], color: tone, wickColor: tone, borderColor: tone });
       volume.update({ time: forming[0], value: usdVolume(forming), color: rgba(up ? pal().upRgb : pal().downRgb, 0.25) });
@@ -1301,6 +1304,7 @@ var LiveChart = (function () {
       if (last && row[0] <= last[0]) return false;
       var full = withEma(last, row);
       state.tail.push(full);
+      if (replayAt !== null) { candles.update({ time: full[0] }); volume.update({ time: full[0] }); return true; }  // replay: an empty slot
       candles.update({ time: full[0], open: full[1], high: full[2], low: full[3], close: full[4] });
       volume.update({ time: full[0], value: usdVolume(full), color: rgba(full[4] >= full[1] ? pal().upRgb : pal().downRgb, 0.5) });
       refreshLegend();
@@ -1573,6 +1577,41 @@ var LiveChart = (function () {
       lastClosedCandle: function () {
         var rows = allRows(), last = rows[rows.length - 1];
         return { open: new Date(last[0] * 1000).toISOString(), close: new Date((last[0] + STEP[state.tf]) * 1000).toISOString(), timeframe: state.tf };
+      },
+      // Zone archive replay (README "Zone replay"): seconds = the replayed candle (later candles become empty slots,
+      // the replayed one sits near the right edge, span = candles in view); null ends it and shows every candle.
+      setReplay: function (seconds, span) {
+        replayAt = seconds == null ? null : Number(seconds);
+        setData();
+        if (replayAt === null) return;
+        var t = times(), last = 0;
+        for (var i = 0; i < t.length; i++) if (t[i] <= replayAt) last = i; else break;
+        var n = Math.max(60, Number(span) || 120);
+        chart.timeScale().setVisibleLogicalRange({ from: last - n, to: last + 4 });
+      },
+      replaying: function () { return replayAt !== null; },
+      // Load older candles until the first one is at or before seconds (or none are left); resolves with the
+      // first candle's time.
+      loadBack: function (seconds) {
+        function step() {
+          var rows = allRows();
+          if (destroyed || !rows.length || rows[0][0] <= seconds || !state.remaining.length) return Promise.resolve(rows.length ? rows[0][0] : null);
+          var page = state.remaining.slice(-PAGE);
+          state.remaining = state.remaining.slice(0, Math.max(0, state.remaining.length - PAGE));
+          return loadPeriods(state.pair, state.tf, page).then(function (files) {
+            if (destroyed) return null;
+            state.rows = mergeRows(state.rows, files);
+            setData();
+            return step();
+          });
+        }
+        return step();
+      },
+      candleTimes: function () { return times(); },
+      closeAt: function (seconds) {  // the close of the candle at or before seconds
+        var rows = allRows(), c = null;
+        for (var i = 0; i < rows.length && rows[i][0] <= seconds; i++) c = rows[i][4];
+        return c;
       },
       setZones: function (list, priceDecimals) {
         hideZoneTip();

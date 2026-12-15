@@ -878,6 +878,23 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
 - No Fed decision history exists in SoSoValue (admin probe parts 4 and 5: "event not found" for every name tried),
   hence FRED. Everything else from SoSoValue waits for the Worker plan (December 2026).
 
+## Zone replay
+
+Members replay the Critical Zones of a published chart on the analysis page ("Zone replay" next to PA).
+
+- Data: `site-publication/zone-archive/<PAIR>_<TF>.json` (schema `marketlevelmap-zone-archive-v1`), written by the
+  local program with each new analysis of the chart and cut at that analysis's candle: `start` (the first evaluation's
+  table: `lid, low, high, tier, status, shown`) and `events` (`time, lid, kind, low, high, tier, status, shown,
+  approx`; kinds `start, born, ended, bounds, tier, status, shown, recalc`). Served by `GET /api/zone-archive?symbol=&tf=`
+  to members only (`403 {locked: true}` otherwise, `404` when the chart has none).
+- The table at a candle is `start` with the events up to that candle applied. Before the first evaluation the chart
+  shows that evaluation's zones (nothing earlier is known), marked in the bar.
+- Start: the first evaluation, or 1 week, 1, 3 or 6 months before the last candle (older candles load first). Play,
+  pause and a slider; later candles are empty slots (`setReplay`). Only the `shown` zones are drawn, as support below
+  the replayed close and resistance above it.
+- While replaying, the PA layers and the indicators other than the EMAs are off (they are of today); closing the
+  replay puts the report back. Nothing is evaluated.
+
 ## PA layers
 
 2026-12-14 (local program 2.0, its PRs #61–#62 and `pa/publish`): Price Action is no longer a separate view. It is
