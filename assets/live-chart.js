@@ -544,7 +544,9 @@ var LiveChart = (function () {
                 ctx.save();
                 ctx.globalAlpha = reveal * (self.fade && czZone(zone) ? 0.35 : 1);  // the range layer is on: zones step back
                 ctx.fillStyle = style.fill; ctx.fillRect(left, top, right - left, height);
-                ctx.strokeStyle = style.stroke; ctx.lineWidth = style.width; ctx.setLineDash(style.dash);
+                var picked = self.selected === zone;  // clicked zone (README "Zone card"): stronger fill, solid 2 px edges
+                if (picked) { ctx.globalAlpha = reveal * 0.18; ctx.fillStyle = style.stroke; ctx.fillRect(left, top, right - left, height); ctx.globalAlpha = reveal; }
+                ctx.strokeStyle = style.stroke; ctx.lineWidth = picked ? 2 : style.width; ctx.setLineDash(picked ? [] : style.dash);
                 ctx.beginPath();
                 ctx.moveTo(left, top + 0.5); ctx.lineTo(right, top + 0.5);
                 ctx.moveTo(left, top + height - 0.5); ctx.lineTo(right, top + height - 0.5);
@@ -923,6 +925,65 @@ var LiveChart = (function () {
       zoneTip.style.left = x + "px"; zoneTip.style.top = Math.max(4, h - 22 - th - 6) + "px";
       return true;
     }
+    // The band under a chart point (the narrowest wins), or null.
+    function zoneAt(param) {
+      var price = candles.coordinateToPrice(param.point.y), t = times(), hit = null;
+      var time = param.time != null ? param.time : chart.timeScale().coordinateToTime(param.point.x);
+      if (time == null && t.length) time = t[t.length - 1];
+      if (price == null) return null;
+      zoneList.forEach(function (z) {
+        if (z.line || z.fibLine) return;
+        var lo = Math.min(Number(z.low), Number(z.high)), hi = Math.max(Number(z.low), Number(z.high));
+        if (!(price >= lo && price <= hi)) return;
+        var start = zoneStart(z, t);
+        if (!start || time == null || time < start.time) return;
+        if (!hit || hi - lo < hit.hi - hit.lo) hit = { z: z, lo: lo, hi: hi };
+      });
+      return hit;
+    }
+    // Zone card (README "Zone card", user 2026-12-15, as in the local program): a click or tap on a Critical Zone
+    // highlights it and opens a card with its side (support / resistance at the current price), its price range
+    // and its width as a percentage of its low. A click outside the zones, the × or new zones close it.
+    var zoneCard = document.createElement("div"), cardAt = null;
+    zoneCard.style.cssText = "position:absolute;z-index:7;display:none;min-width:170px;padding:9px 30px 9px 12px;border-radius:9px;font:13px " + WATERMARK_FONT + ";line-height:1.45";
+    container.appendChild(zoneCard);
+    var CARD_WORDS = { en: { support: "Support", resistance: "Resistance", width: "width", close: "Close" },
+      tr: { support: "Destek", resistance: "Direnç", width: "genişlik", close: "Kapat" } };
+    function closeZoneCard() { zoneCard.style.display = "none"; cardAt = null; if (zones.selected) { zones.selected = null; if (zones.requestUpdate) zones.requestUpdate(); } }
+    function placeZoneCard() {
+      if (!cardAt || zoneCard.style.display === "none") return;
+      var w = zoneCard.offsetWidth, h = zoneCard.offsetHeight, top = candles.priceToCoordinate(cardAt.hi), bot = candles.priceToCoordinate(cardAt.lo);
+      var paneH = chart.panes()[0].getHeight(), x = Math.max(4, Math.min(cardAt.x + 14, container.clientWidth - w - 70));
+      var y = top == null ? 8 : Math.min(top, bot) - h - 8;
+      if (y < 4) y = (bot == null ? 8 : Math.max(top, bot)) + 8;
+      zoneCard.style.left = x + "px"; zoneCard.style.top = Math.max(4, Math.min(y, paneH - h - 4)) + "px";
+    }
+    function openZoneCard(hit, x) {
+      var P = pal(), tr = document.documentElement.lang === "tr", W = CARD_WORDS[tr ? "tr" : "en"];
+      var bars = candles.data(), price = NaN;
+      for (var b = bars.length - 1; b >= 0; b--) if (bars[b].close != null) { price = Number(bars[b].close); break; }
+      var side = zoneSide(hit.z, bars, price) === "support" ? "support" : "resistance", color = palette(Object.assign({}, hit.z, { type: side }), false).stroke;
+      var pct = hit.lo > 0 ? (hit.hi - hit.lo) / hit.lo * 100 : 0;
+      var pctText = tr ? "%" + numFormat("tr-TR", 2).format(pct) : numFormat("en-US", 2).format(pct) + "%";
+      zoneCard.style.background = P.tipBg; zoneCard.style.border = "1px solid " + P.tipBorder; zoneCard.style.boxShadow = P.shadow; zoneCard.style.color = P.pillText;
+      zoneCard.innerHTML = '<div style="font-weight:700;color:' + color + '"></div><div style="font-weight:700;font-size:14px"></div><div style="color:' + P.tipMuted + '"></div>' +
+        '<button type="button" style="position:absolute;top:4px;right:6px;width:22px;height:22px;padding:0;border:0;background:none;color:' + P.tipMuted + ';font-size:17px;line-height:1;cursor:pointer">×</button>';
+      var rows = zoneCard.children;
+      rows[0].textContent = W[side]; rows[1].textContent = fmtPrice(hit.lo) + " – " + fmtPrice(hit.hi); rows[2].textContent = W.width + " " + pctText;
+      rows[3].setAttribute("aria-label", W.close); rows[3].addEventListener("click", function (e) { e.stopPropagation(); closeZoneCard(); });
+      zones.selected = hit.z; if (zones.requestUpdate) zones.requestUpdate();
+      cardAt = { lo: hit.lo, hi: hit.hi, x: x };
+      zoneCard.style.display = "block"; zoneTip.style.display = "none"; placeZoneCard();
+    }
+    function zoneClick(param) {
+      if (!param || !param.point || (param.paneIndex != null && param.paneIndex !== 0)) return;
+      var d = window.MLMDraw && MLMDraw._state ? MLMDraw._state() : null;
+      if (d && d.key && d.tool && d.tool !== "select") return;  // a drawing tool is placing a point
+      var hit = zones.hidden ? null : zoneAt(param);
+      if (!hit || !czZone(hit.z)) { closeZoneCard(); showZoneTip(param); return; }
+      if (zones.selected === hit.z) { closeZoneCard(); return; }
+      openZoneCard(hit, param.point.x);
+    }
     function showZoneTip(param) {
       if (!param || !param.point || (param.paneIndex != null && param.paneIndex !== 0)) { zoneTip.style.display = "none"; return; }
       if (zones.hidden) { if (showEventTip(param)) return; zoneTip.style.display = "none"; return; }
@@ -941,7 +1002,7 @@ var LiveChart = (function () {
         if (!start || time == null || time < start.time) return;
         if (!hit || hi - lo < hit.hi - hit.lo) hit = { z: z, lo: lo, hi: hi };
       });
-      if (!hit) { zoneTip.style.display = "none"; return; }
+      if (!hit || hit.z === zones.selected) { zoneTip.style.display = "none"; return; }
       var name = zoneName(hit.z);
       zoneTip.textContent = (name ? name + "  " : "") + fmtPrice(hit.lo) + " – " + fmtPrice(hit.hi);
 
@@ -952,11 +1013,11 @@ var LiveChart = (function () {
       zoneTip.style.left = x + "px"; zoneTip.style.top = y + "px";
     }
     chart.subscribeCrosshairMove(showZoneTip);
-    chart.subscribeClick(showZoneTip); // phones: a tap shows the band under the finger
+    chart.subscribeClick(zoneClick); // a click or tap on a Critical Zone opens its card; elsewhere a tap shows the tip
     function hideZoneTip() { zoneTip.style.display = "none"; }
     container.addEventListener("mouseleave", hideZoneTip);
     // A tapped tooltip must not outlive what it described: scrolling, zooming or new zones / candles clear it.
-    chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (zoneTip.style.display !== "none") hideZoneTip(); });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (zoneTip.style.display !== "none") hideZoneTip(); placeZoneCard(); });
     // Candle legend (top left, like most charting tools): date, open, high, low, close, the change from the previous
     // close and the volume of the candle under the pointer; the newest candle when the pointer is off the chart.
     var legend = document.createElement("div");
@@ -1556,7 +1617,7 @@ var LiveChart = (function () {
       },
       setCompareLive: function (price) { if (cmp && Number(price) > 0) { cmp.live = Number(price); if (forming) drawIndicatorsSoon(); } },
       // Zone bands (report zones, FVG, structure, Fibonacci) shown or not; the page turns them off while comparing.
-      setZonesVisible: function (on) { zones.hidden = on === false; if (zones.hidden) hideZoneTip(); if (zones.requestUpdate) zones.requestUpdate(); },
+      setZonesVisible: function (on) { zones.hidden = on === false; if (zones.hidden) { hideZoneTip(); closeZoneCard(); } if (zones.requestUpdate) zones.requestUpdate(); },
       zonesVisible: function () { return !zones.hidden; },
       compareInfo: function () { return cmp ? { pair: cmp.pair, loaded: !!cmp.map } : null; },
       // US market session bands of the tokenized stocks on (default) or off.
@@ -1643,6 +1704,11 @@ var LiveChart = (function () {
         baseZones = (list || []).filter(function (z) { return z && z.drawn !== false && Number(z.low) > 0 && Number(z.high) > 0; });
         if (priceDecimals != null && priceDecimals !== decimals) { decimals = priceDecimals; applyPrecision(); }
         zoneList = baseZones.concat(fvgZones, structureZones, lastValidZones, fibZones, rangeZones);
+        // An open zone card stays on the same zone (same id, or the same range) when the zones are set again (replay).
+        if (zones.selected) {
+          var was = zones.selected, same = baseZones.filter(function (z) { return was.id ? z.id === was.id : Number(z.low) === Number(was.low) && Number(z.high) === Number(was.high); })[0];
+          if (same) zones.selected = same; else closeZoneCard();
+        }
         zones.set(zoneList, times());
       },
       // Price Action report structure: BOS / CHoCH lines and sweep markers (README "Price Action view").
