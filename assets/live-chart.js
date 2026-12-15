@@ -160,6 +160,23 @@ var LiveChart = (function () {
     return { fill: rgba(rgb, 0.13), stroke: rgba(rgb, 0.7), dash: [], width: 1 };
   }
 
+  // Support or resistance of a Critical Zone (user 2026-12-15: only where the price entered it): below the price
+  // support, above it resistance; inside it, the side of the last candle that stood wholly outside it (it came from
+  // there). No candle outside: the report's type.
+  function zoneSide(zone, bars, price) {
+    var low = Number(zone.low), high = Number(zone.high);
+    if (!(price > 0)) return zone.type;
+    if (high < price) return "support";
+    if (low > price) return "resistance";
+    for (var i = bars.length - 1; i >= 0; i--) {
+      var bar = bars[i];
+      if (bar.close == null) continue;
+      if (Number(bar.low) > high) return "support";
+      if (Number(bar.high) < low) return "resistance";
+    }
+    return zone.type;
+  }
+
   // Where a zone starts on the loaded candles. "unknown": no formedAt (decision B: drawn from the
   // first loaded candle with a faded, dashed left edge). "clipped": its start is older than what is
   // loaded, so no left edge is drawn until the user scrolls back to it.
@@ -509,7 +526,8 @@ var LiveChart = (function () {
               var paneWidth = scope.mediaSize.width, end = timeScale.logicalToCoordinate(self.times.length - 1 + ZONE_TAIL_BARS);
               var ctx = scope.context, fullRight = end === null ? paneWidth : Math.min(paneWidth, end), reveal = self.reveal;
               if (fullRight <= 0 || reveal <= 0) return;
-              var bars = self.series.data(), price = bars.length ? Number(bars[bars.length - 1].close) : NaN;
+              var bars = self.series.data(), price = NaN;
+              for (var b = bars.length - 1; b >= 0; b--) if (bars[b].close != null) { price = Number(bars[b].close); break; }  // replay: later slots are empty
               self.zones.forEach(function (zone) {
                 var start = zoneStart(zone, self.times), right = fullRight;
                 if (!start) return;
@@ -519,7 +537,8 @@ var LiveChart = (function () {
                 var yHigh = self.series.priceToCoordinate(Number(zone.high)), yLow = self.series.priceToCoordinate(Number(zone.low));
                 if (x0 === null || yHigh === null || yLow === null || x0 > right) return;
                 var top = Math.min(yHigh, yLow), height = Math.max(1, Math.abs(yLow - yHigh)), left = Math.max(x0, -2);
-                var style = palette(zone, czZone(zone) && price >= Number(zone.low) && price <= Number(zone.high));
+                var cz = czZone(zone), side = cz ? zoneSide(zone, bars, price) : zone.type;
+                var style = palette(side === zone.type ? zone : Object.assign({}, zone, { type: side }), cz && price >= Number(zone.low) && price <= Number(zone.high));
                 // While the chart opens (reveal < 1) the zone grows from its left edge and fades in.
                 if (reveal < 1) right = left + (right - left) * reveal;
                 ctx.save();
@@ -1590,6 +1609,12 @@ var LiveChart = (function () {
         chart.timeScale().setVisibleLogicalRange({ from: last - n, to: last + 4 });
       },
       replaying: function () { return replayAt !== null; },
+      // The side of a Critical Zone now ("support" | "resistance"), as the chart draws it; price: the live price.
+      zoneSide: function (zone, price) {
+        var bars = candles.data(), p = Number(price);
+        if (!(p > 0)) for (var b = bars.length - 1; b >= 0; b--) if (bars[b].close != null) { p = Number(bars[b].close); break; }
+        return zoneSide(zone, bars, p) === "support" ? "support" : "resistance";
+      },
       // Load older candles until the first one is at or before seconds (or none are left); resolves with the
       // first candle's time.
       loadBack: function (seconds) {

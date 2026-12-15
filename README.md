@@ -1495,6 +1495,12 @@ sections stay hidden on marketlevelmap.com and are filled with sample data on pr
 `type` is `resistance` or `support` (and `equilibrium` in PA reports); `drawn: false` zones appear only
 under "Show all zones", dashed. `method` is `cz`, `cz_short` or `pa`.
 
+**Support or resistance is read at the current price, not taken from the report** (user 2026-12-15: only where the
+price entered the zone, no share-of-the-zone rule): a Critical Zone below the price is support, above it resistance;
+inside it, the side of the last candle that stood wholly outside it (it came from there; `live-chart.js` `zoneSide`).
+Where no candles are at hand (tables without a chart, scanner, flow) the report's `type` stands for a zone the price
+is inside (`MarketUI.zoneSide`). The report's `type` is the side at its analysis candle.
+
 PA reports (`method: "pa"`) carry the range as three zones (`resistance` = RH, `equilibrium` = EQ, `support`
 = RL; no `formedAt`) and may carry the drawn FVG boxes, at most one per direction:
 

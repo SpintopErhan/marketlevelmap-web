@@ -446,7 +446,7 @@ html.mlm-leaving body::before,html.mlm-switching body::before{content:"";positio
 #analysis .side-col h2,#analysis .side-col h3{font-size:18px}
 </style>
 <script>try{var t=localStorage.getItem("mlm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><script>/* embed=1: inside the admin social media desk, without the site header and footer. */if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add("embed")</script><style>html.embed body>.shell>header,html.embed footer{display:none!important}html.embed .flow-link{display:none!important}html.embed .chart .live-chart{height:500px}</style>
-<script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="/assets/account.js?v=755d6bc4" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/info-tip.js?v=0f6ebc0f" defer></script><script src="assets/brand-mark.js?v=c540e20c" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/market-ui.js?v=db91a54f"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/live-chart.js?v=5d1f26e7"></script><script src="assets/chart-draw.js?v=dd77fd5e" defer></script><script src="assets/asset-picker.js?v=3825c09a"></script><script src="assets/alarms.js?v=ef426e37" defer></script><script src="assets/side-order.js?v=1fc34a79" defer></script><script src="assets/features.js?v=5b5669df"></script></head>
+<script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="/assets/account.js?v=755d6bc4" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/info-tip.js?v=0f6ebc0f" defer></script><script src="assets/brand-mark.js?v=c540e20c" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/market-ui.js?v=61912d40"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/live-chart.js?v=bb9c575b"></script><script src="assets/chart-draw.js?v=dd77fd5e" defer></script><script src="assets/asset-picker.js?v=3825c09a"></script><script src="assets/alarms.js?v=ef426e37" defer></script><script src="assets/side-order.js?v=1fc34a79" defer></script><script src="assets/features.js?v=5b5669df"></script></head>
 <body><div class="shell"><header>
 <a href="index.html" aria-label="MarketLevelMap home"><picture class="logo-light"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-color.svg?v=83050579"><img class="logo logo-header" src="assets/MarketLevelMap-full-color.svg?v=36434ce7" alt="MarketLevelMap"></picture><picture class="logo-dark"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-reverse.svg?v=5e538dfe"><img class="logo logo-header" src="assets/MarketLevelMap-full-reverse.svg?v=296a6958" alt="MarketLevelMap"></picture></a>
 <nav class="nav" aria-label="Primary navigation"><div class="nav-links"><a href="index.html" data-tr="Piyasa">Market</a><a href="bulletin" data-tr="Analiz" aria-current="page">Analysis</a><a href="flow" data-tr="Canlı akış">Live flow</a><div class="nav-tools"><button type="button" class="nav-tools-btn" aria-haspopup="true" data-tr="Araçlar">Tools</button><div class="nav-menu"><a href="market-map" data-tr="Piyasa haritası">Market map</a><a href="weekly-events.html" data-tr="Haftalık olaylar">Weekly events</a><a href="etf" data-tr="ETF akışları">ETF flows</a><a href="multi" data-tr="Çoklu izleme">Multi view</a></div></div><a href="/en/library/" data-tr="Kütüphane" data-href-tr="/tr/kutuphane/">Library</a><a href="members" data-tr="Üyelik">Membership</a></div><div class="controls" aria-label="Site preferences"><div class="lang"><label for="lang">Language</label><select id="lang"><option value="en">EN</option><option value="tr">TR</option></select></div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><span class="toggle-thumb"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.7A8.5 8.5 0 0 1 8.3 3.4 8.5 8.5 0 1 0 20.6 15.7Z"></path></svg></button></div></nav>
@@ -966,9 +966,9 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
       if(!placed&&high<p){zoneRows.appendChild(nowRow(4,p));placed=true}
       // Price inside this band: the current-price row sits right under it, in the band's colour and joined to it.
       var inside=!placed&&p>=low&&p<=high;
-      var tr=document.createElement("tr");tr.className=(z.drawn===false?"undrawn":"")+(inside?" in-band "+(z.type==="support"?"support":"resistance"):"");
+      var tr=document.createElement("tr");tr.className=(z.drawn===false?"undrawn":"")+(inside?" in-band "+sideOf(z,p):"");
       tr.innerHTML='<td><span class="badge"></span></td><td class="num"></td><td class="r num formed"></td><td></td>';
-      var type=z.type==="support"?"support":"resistance",c=tr.children;
+      var type=sideOf(z,p),c=tr.children;
       c[0].firstChild.className="badge "+type;c[0].firstChild.textContent=w[type];
       c[1].textContent=MarketUI.price(low,digits)+" – "+MarketUI.price(high,digits);
       c[2].textContent=z.formedAt?MarketUI.date(z.formedAt):"";
@@ -977,7 +977,7 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
         bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
         bell.addEventListener("click",function(){MLMAlarms.openZone({asset:asset,zone:{low:low,high:high,type:type},tf:MarketUI.timeframeOf(entry||{})||"1d",price:priceNow(),digits:digits})});c[3].appendChild(bell)}
       zoneRows.appendChild(tr);
-      if(inside){var nr=nowRow(4,p);nr.className="now in-band "+(z.type==="support"?"support":"resistance");nr.firstChild.firstChild.textContent=w.currentInside.replace("{type}",w[z.type==="support"?"support":"resistance"].toLocaleLowerCase(document.documentElement.lang==="tr"?"tr":"en"));zoneRows.appendChild(nr);placed=true}
+      if(inside){var nr=nowRow(4,p);nr.className="now in-band "+sideOf(z,p);nr.firstChild.firstChild.textContent=w.currentInside.replace("{type}",w[sideOf(z,p)].toLocaleLowerCase(document.documentElement.lang==="tr"?"tr":"en"));zoneRows.appendChild(nr);placed=true}
     });
     if(!placed)zoneRows.appendChild(nowRow(4,p));
   }
@@ -1235,7 +1235,7 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     if(liveChart&&liveChart.setReplay){liveChart.setReplay(null);applyReportToChart()}}
   function rpLabel(){var w=words(),at=rp.times[rp.i];return w.rpAt.replace("{t}",MarketUI.dateTime(new Date(at*1000).toISOString()))+(at*1000<rp.a.start.asOf?' <span class="rp-note">· '+w.rpBefore+"</span>":"")}
   function rpDraw(){if(!rp||!rp.times.length)return;var at=rp.times[rp.i],close=liveChart.closeAt(at),list=[];
-    rpTable(rp.a,at*1000).forEach(function(z){if(!z.shown)return;list.push({low:z.low,high:z.high,drawn:true,type:close==null?null:z.high<close?"support":z.low>close?"resistance":null})});
+    rpTable(rp.a,at*1000).forEach(function(z){if(!z.shown)return;list.push({low:z.low,high:z.high,drawn:true,type:close!=null&&z.low>close?"resistance":"support"})});
     liveChart.setZones(list);liveChart.setReplay(at,rp.span);var s=document.getElementById("rp-slider");if(s)s.value=rp.i;var l=document.getElementById("rp-label");if(l)l.innerHTML=rpLabel()}
   function rpRender(msg){var bar=document.getElementById("rp-bar"),w=words();bar.hidden=false;
     if(msg){bar.innerHTML='<span class="rp-note">'+msg+"</span>";return}
@@ -1259,6 +1259,9 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     fetch("/api/zone-archive?symbol="+encodeURIComponent(asset)+"&tf="+encodeURIComponent(MarketUI.timeframeOf(entry)),{credentials:"same-origin"}).then(function(r){return r.status===404?null:r.ok?r.json():Promise.reject(r)}).then(function(a){
       if(!rp||rp.key!==key)return;if(!a||!a.start){rpRender(words().rpNone);return}rp.a=a;rpLoad()}).catch(function(){if(rp&&rp.key===key)rpRender(words().rpFailed)})}
   document.getElementById("rp-btn").addEventListener("click",rpOpen);
+  // Support or resistance now (user 2026-12-15: only where the price entered the zone): the chart reads its candles,
+  // without a chart the report's side stands inside a zone (MarketUI.zoneSide).
+  function sideOf(z,p){return liveChart&&liveChart.zoneSide?liveChart.zoneSide(z,p):MarketUI.zoneSide(z,p)}
   function applyReportToChart(){if(!liveChart)return;if(report&&report.locked)setTimeout(placeLockBand,60);applyIndicators();applyFib();liveChart.setZones(report&&Array.isArray(report.zones)?report.zones:[]);renderNoRange();applyPa();renderPaLayers();rpSync();if(rp&&rp.times&&rp.times.length){rpHide();rpDraw()}if(liveChart.setInternalStructure)liveChart.setInternalStructure(true,words().nextBosShort)}
   // Members-only timeframe (README "Accounts"): the server sent the key levels only (report.locked). The chart keeps
   // its candles and key levels; a blurred band and a side card say why and where to go.
@@ -1419,7 +1422,7 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
       var zl=method==="cz"&&report&&Array.isArray(report.zones)?report.zones.filter(function(z){return Number(z.low)>0&&Number(z.high)>0}).map(function(z){var a=Number(z.low),b=Number(z.high);return{low:Math.min(a,b),high:Math.max(a,b),type:z.type}}):[];
       if(zl.length){
         if(zl.some(function(z){return px>=z.low&&px<=z.high}))ap.push(w.sigAtrIn);
-        var rz=zl.filter(function(z){return z.type!=="support"&&z.low>px}).sort(function(a,b){return a.low-b.low})[0],sz=zl.filter(function(z){return z.type==="support"&&z.high<px}).sort(function(a,b){return b.high-a.high})[0];
+        var rz=zl.filter(function(z){return z.low>px}).sort(function(a,b){return a.low-b.low})[0],sz=zl.filter(function(z){return z.high<px}).sort(function(a,b){return b.high-a.high})[0];
         if(rz)ap.push(fill(w.sigAtrRes,{n:f1((rz.low-px)/a0)}));if(sz)ap.push(fill(w.sigAtrSup,{n:f1((px-sz.high)/a0)}));
       }
             var pctA=Number(a0/px*100).toLocaleString(MarketUI.locale(),{minimumFractionDigits:2,maximumFractionDigits:2});
