@@ -1,6 +1,7 @@
 /* Drawing tools on the analysis chart (README "Chart drawing tools"): trend line, horizontal line, box, arrow, text
    and the fixed range volume profile, with select / move, eraser, colour, hide, undo and clear. Members only and
-   desktop only (the page decides and calls MLMDraw.attach / detach). Drawings are kept in this browser
+   desktop only (the page decides and calls MLMDraw.attach / detach; phones and tablets show them read only, with a
+   show / hide button). Drawings are kept in this browser
    (localStorage "mlm-draw:<PAIR>:<tf>") and with the member's account (/api/auth/drawings). Points are stored as (time in seconds, price), so they stay on their candles when the chart
    scrolls, zooms, loads older candles or gets new ones; past the last candle the time runs on in candle steps.
    They are drawn by a series primitive on the price pane, so the chart's own screenshot (download, share) carries them. */
@@ -71,7 +72,7 @@
   }
   function adopt(k, items, at) {
     keepLocal(k, items, at);
-    if (k === key) { list = items; selected = null; pending = null; undoStack = []; redraw(); }
+    if (k === key) { list = items; selected = null; pending = null; undoStack = []; sync(); redraw(); }
   }
   function pull(k) {
     var seen = edits;
@@ -95,6 +96,7 @@
     if (k === key) return;
     flush();
     key = k; list = k ? load(k) : []; undoStack = []; selected = null; pending = null; drag = null; closeInput(false);
+    sync();
     if (k) pull(k);
   }
   function changed() { save(); redraw(); }
@@ -612,8 +614,29 @@
     buildFloat();
     sync();
   }
+  // Phones and tablets (read only, user 2026-12-15): a single show / hide button, there only while the chart has
+  // drawings; the choice is kept in this browser ("mlm-draw-hidden").
+  function buildReadOnlyBar() {
+    bar = document.createElement("div");
+    bar.className = "cd-bar cd-ro";
+    bar.appendChild(btn("hide", w().hide, function () {
+      hidden = !hidden;
+      try { if (hidden) localStorage.setItem("mlm-draw-hidden", "1"); else localStorage.removeItem("mlm-draw-hidden"); } catch (e) {}
+      sync(); redraw();
+    }));
+    ["mousedown", "pointerdown", "touchstart", "dblclick", "wheel"].forEach(function (t) { bar.addEventListener(t, function (ev) { ev.stopPropagation(); }); });
+    host.container.appendChild(bar);
+    // Under the chart's legend, which wraps to two or three lines on a phone.
+    var legend = host.container.querySelector(".lc-legend");
+    function place() { if (bar && legend) bar.style.top = (legend.offsetTop + legend.offsetHeight + 6) + "px"; }
+    place();
+    if (legend && window.ResizeObserver) { roWatch = new ResizeObserver(place); roWatch.observe(legend); }
+    sync();
+  }
+  var roWatch = null;
   function sync() {
     if (!bar) return;
+    if (readOnly) bar.hidden = !list.length;
     var t = w();
     bar.querySelectorAll(".cd-btn").forEach(function (b) {
       var n = b.dataset.cd, title = n === "hide" ? (hidden ? t.show : t.hide) : t[n];
@@ -637,6 +660,7 @@
     ".cd-btn:focus:not(:focus-visible){outline:none}.cd-btn:hover:not(:disabled){background:var(--panel-2);color:var(--fg)}.cd-btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.cd-btn:disabled{opacity:.35;cursor:default}" +
     ".cd-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
     ".cd-dot{width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}.cd-sep{height:1px;margin:3px 2px;background:var(--line)}" +
+    ".cd-bar.cd-ro{top:34px;padding:2px}.cd-bar[hidden]{display:none}.cd-ro .cd-btn{width:32px;height:32px}" +
     ".cd-pal{position:absolute;left:40px;top:0;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.cd-pal[hidden]{display:none}" +
     ".cd-pal button{width:18px;height:18px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:50%;cursor:pointer}" +
     ".cd-float{position:absolute;z-index:7;display:flex;align-items:center;gap:5px;padding:4px 5px 4px 7px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 96%,transparent)}.cd-float[hidden]{display:none}" +
@@ -659,7 +683,10 @@
     detach(); css();
     host = h; readOnly = ro; key = null; syncKey(); tool = "select"; hidden = false;
     prim = new Primitive(); host.series.attachPrimitive(prim);
-    if (readOnly) return;
+    if (readOnly) {
+      try { hidden = localStorage.getItem("mlm-draw-hidden") === "1"; } catch (e) {}
+      buildReadOnlyBar(); redraw(); return;
+    }
     buildBar();
     EVENTS.forEach(function (e) { host.container.addEventListener(e[0], e[1], true); });
     window.addEventListener("mousemove", onMove, true);
@@ -676,6 +703,7 @@
     window.removeEventListener("mouseup", onUp, true);
     document.removeEventListener("keydown", onKey);
     if (bar) bar.remove();
+    if (roWatch) { roWatch.disconnect(); roWatch = null; }
     if (float) float.remove();
     host.container.style.cursor = "";
     host = prim = bar = float = null; key = null; readOnly = false; list = []; selected = pending = drag = hover = null;
