@@ -13,11 +13,11 @@
   var WORDS = {
     en: { measure: "Measure (price, %, candles, time)", d: "d", h: "h", m: "m", bars: "candles", select: "Select and move",
       vp: "Volume profile of a range", vpTotal: "Volume", vpBuy: "buy", vpLoading: "Volume profile loading…", vpFail: "Volume data could not be loaded", vpApprox: "approx.", trend: "Trend line", hline: "Horizontal line", rect: "Box", arrow: "Arrow", text: "Text",
-      erase: "Eraser", color: "Colour", hide: "Hide drawings", show: "Show drawings", undo: "Undo (Ctrl+Z)", clear: "Delete all drawings",
+      share: "Share this analysis", erase: "Eraser", color: "Colour", hide: "Hide drawings", show: "Show drawings", undo: "Undo (Ctrl+Z)", clear: "Delete all drawings",
       clearAsk: "Delete all drawings on this chart?", textPh: "Text, then Enter", del: "Delete this drawing (Delete)" },
     tr: { measure: "Ölç (fiyat, %, mum, süre)", d: "g", h: "sa", m: "dk", bars: "mum", select: "Seç ve taşı",
       vp: "Aralığın hacim profili", vpTotal: "Hacim", vpBuy: "alış", vpLoading: "Hacim profili yükleniyor…", vpFail: "Hacim verisi alınamadı", vpApprox: "yaklaşık", trend: "Trend çizgisi", hline: "Yatay çizgi", rect: "Kutu", arrow: "Ok", text: "Yazı",
-      erase: "Silgi", color: "Renk", hide: "Çizimleri gizle", show: "Çizimleri göster", undo: "Geri al (Ctrl+Z)", clear: "Tüm çizimleri sil",
+      share: "Bu analizi paylaş", erase: "Silgi", color: "Renk", hide: "Çizimleri gizle", show: "Çizimleri göster", undo: "Geri al (Ctrl+Z)", clear: "Tüm çizimleri sil",
       clearAsk: "Bu grafikteki tüm çizimler silinsin mi?", textPh: "Yazı, sonra Enter", del: "Bu çizimi sil (Delete)" }
   };
   var ICONS = {
@@ -32,7 +32,8 @@
     vp: '<path d="M4 3v18M4 6h7M4 9.5h11M4 13h16M4 16.5h9M4 20h5"/>',
     hide: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     undo: '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/>',
-    clear: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
+    clear: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'
   };
   function lang() { return document.documentElement.lang === "tr" ? "tr" : "en"; }
   function w() { return WORDS[lang()]; }
@@ -95,7 +96,10 @@
     var k = host ? host.key() : null;
     if (k === key) return;
     flush();
-    key = k; list = k ? load(k) : []; undoStack = []; selected = null; pending = null; drag = null; closeInput(false);
+    key = k; undoStack = []; selected = null; pending = null; drag = null; closeInput(false);
+    // A shared analysis (README "Shared analyses") shows its own copy on its chart, read only, with no storage.
+    if (shared) { list = shared.key === k ? JSON.parse(JSON.stringify(shared.list)) : []; sync(); return; }
+    list = k ? load(k) : [];
     sync();
     if (k) pull(k);
   }
@@ -609,6 +613,7 @@
       if (!list.length || !window.confirm(w().clearAsk)) return;
       remember(); list = []; selected = null; changed();
     }));
+    if (onShare) bar.appendChild(btn("share", w().share, function () { onShare(key, JSON.parse(plain(list))); }));
     ["mousedown", "pointerdown", "dblclick", "wheel"].forEach(function (t) { bar.addEventListener(t, function (ev) { ev.stopPropagation(); }); });
     host.container.appendChild(bar);
     buildFloat();
@@ -621,7 +626,7 @@
     bar.className = "cd-bar cd-ro";
     bar.appendChild(btn("hide", w().hide, function () {
       hidden = !hidden;
-      try { if (hidden) localStorage.setItem("mlm-draw-hidden", "1"); else localStorage.removeItem("mlm-draw-hidden"); } catch (e) {}
+      if (!shared) try { if (hidden) localStorage.setItem("mlm-draw-hidden", "1"); else localStorage.removeItem("mlm-draw-hidden"); } catch (e) {}
       sync(); redraw();
     }));
     ["mousedown", "pointerdown", "touchstart", "dblclick", "wheel"].forEach(function (t) { bar.addEventListener(t, function (ev) { ev.stopPropagation(); }); });
@@ -643,6 +648,7 @@
       b.title = title; b.setAttribute("aria-label", title);
       if (TOOLS.indexOf(n) > -1) b.setAttribute("aria-pressed", String(n === tool));
       if (n === "hide") b.setAttribute("aria-pressed", String(hidden));
+      if (n === "share") b.disabled = !list.length;
       if (TOOLS.indexOf(n) > -1 && n !== "select") b.disabled = hidden;
     });
     var dot = bar.querySelector(".cd-dot"); if (dot) dot.style.background = color;
@@ -675,16 +681,18 @@
     if (tool !== "select" || pickHandle(p) || pick(p)) { ev.stopPropagation(); }
   }
   // options.readOnly: the drawings are shown but there are no tools and no editing (phones and tablets).
-  var readOnly = false;
+  // options.shared: { key, list } of a shared analysis, shown read only on its chart instead of the member's own.
+  // options.onShare(key, list): the toolbar gets a share button (README "Shared analyses").
+  var readOnly = false, shared = null, onShare = null;
   function attach(h, options) {
     if (!h) return detach();
-    var ro = !!(options && options.readOnly);
-    if (host && host.container === h.container && host.series === h.series && ro === readOnly) { syncKey(); redraw(); return; }
+    var ro = !!(options && (options.readOnly || options.shared)), sh = (options && options.shared) || null;
+    if (host && host.container === h.container && host.series === h.series && ro === readOnly && sh === shared) { syncKey(); redraw(); return; }
     detach(); css();
-    host = h; readOnly = ro; key = null; syncKey(); tool = "select"; hidden = false;
+    host = h; readOnly = ro; shared = sh; onShare = (options && options.onShare) || null; key = null; syncKey(); tool = "select"; hidden = false;
     prim = new Primitive(); host.series.attachPrimitive(prim);
     if (readOnly) {
-      try { hidden = localStorage.getItem("mlm-draw-hidden") === "1"; } catch (e) {}
+      try { hidden = !shared && localStorage.getItem("mlm-draw-hidden") === "1"; } catch (e) {}
       buildReadOnlyBar(); redraw(); return;
     }
     buildBar();
@@ -706,7 +714,7 @@
     if (roWatch) { roWatch.disconnect(); roWatch = null; }
     if (float) float.remove();
     host.container.style.cursor = "";
-    host = prim = bar = float = null; key = null; readOnly = false; list = []; selected = pending = drag = hover = null;
+    host = prim = bar = float = null; key = null; readOnly = false; shared = null; onShare = null; list = []; selected = pending = drag = hover = null;
   }
   // Desktop: a mouse or trackpad (fine pointer that can hover) and room for the toolbar.
   function desktop() { return window.matchMedia && matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)").matches; }

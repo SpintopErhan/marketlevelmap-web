@@ -131,6 +131,7 @@ async function db(env) {
         updated_at TEXT NOT NULL,
         PRIMARY KEY (user_id, key)
       )`),
+      ...SHARE_SCHEMA.map((sql) => d.prepare(sql)),
       ...ALARM_SCHEMA.map((sql) => d.prepare(sql)),
       ...MESSAGE_SCHEMA.map((sql) => d.prepare(sql)),
     ]);
@@ -340,7 +341,7 @@ async function remove(request, env) {
   const d = await db(env);
   const statements = [d.prepare("DELETE FROM users WHERE id = ?").bind(row.id), d.prepare("DELETE FROM drawings WHERE user_id = ?").bind(row.id),
     d.prepare("DELETE FROM alarms WHERE user_id = ?").bind(row.id), d.prepare("DELETE FROM push_subs WHERE user_id = ?").bind(row.id),
-    d.prepare("DELETE FROM messages WHERE user_id = ?").bind(row.id)];
+    d.prepare("DELETE FROM messages WHERE user_id = ?").bind(row.id), d.prepare("DELETE FROM shares WHERE user_id = ?").bind(row.id)];
   if (row.x_handle_lc) statements.push(d.prepare("INSERT OR REPLACE INTO x_locks (x_handle_lc, until) VALUES (?, ?)").bind(row.x_handle_lc, iso(now() + X_LOCK_DAYS * 86400)));
   await d.batch(statements);
   return json({ ok: true }, 200, { "Set-Cookie": [clear(COOKIE.session), clear(COOKIE.hint, "/", false)] });
@@ -388,6 +389,68 @@ async function drawingsPost(request, env, body) {
   await d.prepare("INSERT INTO drawings (user_id, key, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, key) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
     .bind(row.id, key, data, at).run();
   return json({ ok: true, key, updatedAt: at });
+}
+
+// ---------- shared analyses (README "Shared analyses"): a member's drawings on one chart, with a title and a comment ----------
+// The member publishes a copy of the chart's drawings; anyone with the link (/bulletin?asset=&tf=&share=<id>, guests
+// too) sees them read only on that chart with the title and the comment. The member's name is not shown. A share
+// is a copy: later drawing does not change it. POST /shares { key, title, body, list } → { id }; GET /shares?key=
+// lists the member's shares of that chart; POST /shares/remove { id }; GET /share?id= (public) → the share.
+const SHARE_SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS shares (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS shares_user ON shares (user_id, key, created_at)`,
+];
+const SHARE_ID = /^[A-Za-z0-9_-]{12}$/, SHARE_TITLE_MAX = 80, SHARE_BODY_MAX = 1000, SHARE_MAX_PER_MEMBER = 100;
+const shareRow = (r) => ({ id: r.id, key: r.key, title: r.title, createdAt: r.created_at });
+async function sharesCreate(request, env, body) {
+  const row = await drawingsMember(request, env);
+  if (!row) return json({ error: "members_only" }, 403);
+  const key = String(body.key || ""), list = body.list;
+  const title = String(body.title || "").trim().slice(0, SHARE_TITLE_MAX), text = String(body.body || "").trim().slice(0, SHARE_BODY_MAX);
+  if (!DRAW_KEY.test(key) || !Array.isArray(list) || !list.length) return json({ error: "input" }, 400);
+  if (list.length > DRAW_MAX_ITEMS) return json({ error: "too_many" }, 413);
+  const data = JSON.stringify(list);
+  if (data.length > DRAW_MAX_BYTES) return json({ error: "too_large" }, 413);
+  const d = await db(env);
+  const n = Number(((await d.prepare("SELECT COUNT(*) AS n FROM shares WHERE user_id = ?").bind(row.id).first()) || {}).n) || 0;
+  if (n >= SHARE_MAX_PER_MEMBER) return json({ error: "too_many_shares" }, 413);
+  const id = b64url(crypto.getRandomValues(new Uint8Array(9)));
+  await d.prepare("INSERT INTO shares (id, user_id, key, title, body, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, row.id, key, title, text, data, iso(now())).run();
+  return json({ ok: true, id, key, title, createdAt: iso(now()) });
+}
+async function sharesList(request, env) {
+  const row = await drawingsMember(request, env);
+  if (!row) return json({ error: "members_only" }, 403);
+  const key = new URL(request.url).searchParams.get("key") || "";
+  if (!DRAW_KEY.test(key)) return json({ error: "key" }, 400);
+  const { results } = await (await db(env)).prepare("SELECT id, key, title, created_at FROM shares WHERE user_id = ? AND key = ? ORDER BY created_at DESC").bind(row.id, key).all();
+  return json({ items: (results || []).map(shareRow) });
+}
+async function sharesRemove(request, env, body) {
+  const row = await drawingsMember(request, env);
+  if (!row) return json({ error: "members_only" }, 403);
+  const id = String(body.id || "");
+  if (!SHARE_ID.test(id)) return json({ error: "input" }, 400);
+  await (await db(env)).prepare("DELETE FROM shares WHERE id = ? AND user_id = ?").bind(id, row.id).run();
+  return json({ ok: true });
+}
+async function shareGet(request, env) {
+  const id = new URL(request.url).searchParams.get("id") || "";
+  if (!SHARE_ID.test(id)) return json({ error: "input" }, 400);
+  const hit = await (await db(env)).prepare("SELECT id, key, title, body, data, created_at FROM shares WHERE id = ?").bind(id).first();
+  if (!hit) return json({ error: "not_found" }, 404);
+  let list = [];
+  try { list = JSON.parse(hit.data); } catch (_) { list = []; }
+  return json({ id: hit.id, key: hit.key, title: hit.title, body: hit.body, list, createdAt: hit.created_at });
 }
 
 // ---------- alarms and web push (README "Alarms"): members set price and zone alarms; the alarm Worker checks them ----------
@@ -838,6 +901,8 @@ export async function onRequest(context) {
       if (route === "admin/users") return await adminUsers(request, env);
       if (route === "admin/social") return await adminSocial(request, env);
       if (route === "drawings") return await drawingsGet(request, env);
+      if (route === "shares") return await sharesList(request, env);
+      if (route === "share") return await shareGet(request, env);
       if (route === "alarms") return await alarmsGet(request, env);
       if (route === "messages") return await messagesGet(request, env);
       if (route === "admin/messages") return await adminMessages(request, env);
@@ -855,6 +920,8 @@ export async function onRequest(context) {
     if (route === "profile") return await profile(request, env, body);
     if (route === "delete") return await remove(request, env);
     if (route === "drawings") return await drawingsPost(request, env, body);
+    if (route === "shares") return await sharesCreate(request, env, body);
+    if (route === "shares/remove") return await sharesRemove(request, env, body);
     if (route === "alarms") return await alarmsCreate(request, env, body);
     if (route === "alarms/remove") return await alarmsRemove(request, env, body);
     if (route === "alarms/rearm") return await alarmsRearm(request, env, body);
