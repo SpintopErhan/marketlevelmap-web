@@ -324,7 +324,8 @@ page in its own unminimised window.
 - **Height**: the heatmap card is two board rows high by default (3x2; 380 px on phones) so the wide range has room;
   layouts saved before (no `v: 2`) get a one-row heatmap raised to two rows once.
 - **Volume profile strip** on the heatmap: its own column between the map and the price axis (9% of the width,
-  48–110 px), on the map's price axis, bars from the right, the busiest visible bucket brighter. Up to ±1%: the
+  48–110 px), on the map's price axis, bars from the right, the busiest visible bucket (POC) brighter, its price
+  boxed on the axis in the accent colour (left out where it would cover the current price's box). Up to ±1%: the
   session's traded volume of the shown venues (the profile panel's data, venue prices scaled like the book). On the
   wide range: the last 7/30/90 days (30 by default, `mlm-flow-vpdays`; buttons under the map) from the site's 1-hour
   candles (`data.marketlevelmap.com/candles/<PAIR>/1h/`: latest plus the last three monthly archives, loaded once on

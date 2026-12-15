@@ -937,11 +937,12 @@
     });
     // Volume profile strip at the right edge (see "Volume profile strip"): a dimmed backing, bars from the right,
     // the busiest bucket (POC) brighter.
-    var vpf = wide ? (hist.state === "ok" ? histProfile(st) : null) : sessionProfile(st);
+    var vpf = wide ? (hist.state === "ok" ? histProfile(st) : null) : sessionProfile(st), pocP = null;
     if (vpf && vpf.max > 0) {
       var vmax = 0, pocB = null;
       vpf.m.forEach(function (v, b) { if ((b + 1) * st >= bot && b * st <= top && v > vmax) { vmax = v; pocB = b; } });
       if (vmax > 0) {
+        pocP = (pocB + 0.5) * st;
         g.fillStyle = cssVar("--bg"); g.fillRect(W, 0, SW, H); g.fillStyle = cssVar("--line"); g.fillRect(W, 0, 1, H);
         var acc = cssVar("--accent");
         vpf.m.forEach(function (v, b) {
@@ -980,7 +981,10 @@
     g.fillStyle = cssVar("--muted"); g.font = "11px ui-monospace, Menlo, monospace"; g.textAlign = "left"; g.textBaseline = "middle";
     var tickStep = niceStep((top - bot) / 6), d2 = Math.max(digits || 0, decimals(tickStep));
     var last = line.length ? line[line.length - 1].l : cols[cols.length - 1].l, yLast = Y(last);
-    for (var v3 = Math.ceil(bot / tickStep) * tickStep; v3 <= top; v3 += tickStep) { var yy2 = Y(v3); if (yy2 < 7 || yy2 > H - 7 || Math.abs(yy2 - yLast) < 15) continue; g.fillRect(AX, yy2, 4, 1); g.fillText(fmtPrice(v3, d2), AX + 7, yy2); }
+    // The strip's busiest level (POC) gets its price on the axis too (user 2026-12-15), unless it sits on the price box.
+    var yPoc = pocP != null && pocP <= top && pocP >= bot && Math.abs(Y(pocP) - yLast) >= 16 ? Y(pocP) : null;
+    for (var v3 = Math.ceil(bot / tickStep) * tickStep; v3 <= top; v3 += tickStep) { var yy2 = Y(v3); if (yy2 < 7 || yy2 > H - 7 || Math.abs(yy2 - yLast) < 15 || (yPoc != null && Math.abs(yy2 - yPoc) < 15)) continue; g.fillRect(AX, yy2, 4, 1); g.fillText(fmtPrice(v3, d2), AX + 7, yy2); }
+    if (yPoc != null) { g.fillStyle = cssVar("--accent"); g.fillRect(AX, yPoc - 8, axisW, 16); g.fillStyle = "#fff"; g.font = "bold 11px ui-monospace, Menlo, monospace"; g.fillText(fmtPrice(pocP, d2), AX + 4, yPoc); }
     g.fillStyle = cssVar("--fg"); g.fillRect(AX, Y(last) - 8, axisW, 16); g.fillStyle = cssVar("--bg"); g.font = "bold 11px ui-monospace, Menlo, monospace"; g.fillText(fmtPrice(last), AX + 4, Y(last));
     g.fillStyle = cssVar("--muted"); g.font = "11px Inter, system-ui, sans-serif"; g.textBaseline = "alphabetic";
     g.textAlign = "left"; var wm = win / 60000, mt = function (m) { return fill(t.heatMin, { m: m >= 10 ? Math.round(m) : nf(m, 1) }); };
