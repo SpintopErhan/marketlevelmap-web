@@ -1222,7 +1222,9 @@ Members, on a desktop (a mouse or trackpad and a window at least 900 px wide), g
 interactive analysis chart (`assets/chart-draw.js`, attached by `bulletin.html` through `liveChart.drawHost()`). On
 phones and tablets members see their drawings (texts and volume profiles included) without the toolbar: read only,
 nothing can be selected or changed there, and the chart pans and zooms as usual (`MLMDraw.attach(host, { readOnly })`;
-the page switches between the two when the screen type changes). Guests see no drawings.
+the page switches between the two when the screen type changes). There a single show / hide button sits under the
+chart's legend while the chart has drawings (user 2026-12-15: drawing on a phone is too fiddly, showing or hiding is
+enough); the choice is kept in the browser (`localStorage` `mlm-draw-hidden`). Guests see no drawings.
 
 - **Tools:** select and move (the default), measure, trend line, horizontal line (its price at the right), box, arrow, text,
   volume profile of a range, eraser. Two-point shapes are drawn by dragging or by two clicks. After a shape the tool
