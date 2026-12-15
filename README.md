@@ -880,7 +880,8 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
 
 ## Zone replay
 
-Members replay the Critical Zones of a published chart on the analysis page ("Zone replay" next to PA).
+Members replay the Critical Zones of a published chart on the analysis page (the "History" / "Geçmiş" button with a
+play icon next to PA; named "Zone replay" until 2026-12-15).
 
 - Data: `site-publication/zone-archive/<PAIR>_<TF>.json` (schema `marketlevelmap-zone-archive-v1`), written by the
   local program with each new analysis of the chart and cut at that analysis's candle: `start` (the first evaluation's
@@ -1286,7 +1287,7 @@ can be shown. "Economic events" in the Indicators menu turns them off (on by def
 
 ## Monthly returns
 
-`returns.html` (`/returns`, linked from the analysis chart's title and the weekly outlook page; the asset list has
+`returns.html` (`/returns`, linked from the weekly outlook page; the analysis chart's link was removed 2026-12-15; the asset list has
 "Crypto" and "Macro and commodities" groups): every month's
 change from its first daily open to its last daily close (UTC), one row per year, with the year's change, colour
 scaled (darkest at ±30 % a month, ±150 % a year).
@@ -1346,7 +1347,9 @@ deleting the account deletes them.
 ## Chart frame
 
 The analysis chart sits inside the panel with a margin (`.chart` padding 0 14px 8px), as the home page chart does:
-zones and candles end inside a frame instead of running to the panel's edge (user 2026-12-15).
+zones and candles end inside a frame instead of running to the panel's edge (user 2026-12-15). The header's "Expand" button
+is an icon (its name in the tooltip), and the analysis page no longer links to Monthly returns (user 2026-12-15; the
+page stays, linked from the weekly outlook page).
 
 ## Chart watermark
 

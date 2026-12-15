@@ -594,7 +594,7 @@
     bar.className = "cd-bar"; bar.setAttribute("role", "toolbar");
     // A grip on top moves the toolbar anywhere on the chart (user 2026-12-15); not saved: it opens at the edge again.
     var grip = document.createElement("div"); grip.className = "cd-grip"; grip.title = w().move; grip.setAttribute("aria-hidden", "true");
-    grip.innerHTML = "<i></i><i></i><i></i>"; bar.appendChild(grip);
+    grip.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>"; bar.appendChild(grip);
     grip.addEventListener("pointerdown", function (ev) {
       if (ev.button !== 0) return;
       ev.preventDefault(); ev.stopPropagation();
@@ -683,8 +683,8 @@
     ".cd-btn:focus:not(:focus-visible){outline:none}.cd-btn:hover:not(:disabled){background:var(--panel-2);color:var(--fg)}.cd-btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.cd-btn:disabled{opacity:.35;cursor:default}" +
     ".cd-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
     ".cd-dot{width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}.cd-sep{height:1px;margin:3px 2px;background:var(--line)}" +
-    ".cd-grip{display:flex;justify-content:center;gap:3px;height:10px;align-items:center;cursor:grab;touch-action:none;border-radius:4px}.cd-grip:hover{background:var(--panel-2)}.cd-grip:active{cursor:grabbing}" +
-    ".cd-grip i{width:3px;height:3px;border-radius:50%;background:var(--muted)}.cd-pal.cd-pal-left{left:auto;right:40px}" +
+    ".cd-grip{display:grid;grid-template-columns:repeat(3,3px);gap:3px;justify-content:center;align-content:center;height:16px;margin-bottom:2px;border-bottom:1px solid var(--line);cursor:grab;touch-action:none;border-radius:4px 4px 0 0}.cd-grip:hover{background:var(--panel-2)}.cd-grip:active{cursor:grabbing}" +
+    ".cd-grip i{width:3px;height:3px;border-radius:50%;background:var(--fg);opacity:.5}.cd-grip:hover i{opacity:.85}.cd-pal.cd-pal-left{left:auto;right:40px}" +
     ".cd-bar.cd-ro{top:34px;padding:2px}.cd-bar[hidden]{display:none}.cd-ro .cd-btn{width:32px;height:32px}" +
     ".cd-pal{position:absolute;left:40px;top:0;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.cd-pal[hidden]{display:none}" +
     ".cd-pal button{width:18px;height:18px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:50%;cursor:pointer}" +
