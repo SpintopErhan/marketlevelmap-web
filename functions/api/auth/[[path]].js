@@ -349,7 +349,9 @@ async function remove(request, env) {
 // ---------- chart drawings (README "Chart drawing tools"): members keep their drawings with the account ----------
 // One row per member and chart (pair:timeframe): the drawing list as JSON and when it was saved. GET /drawings?key=
 // answers { key, list, updatedAt } (list null when nothing is stored); POST /drawings { key, list, updatedAt }
-// stores the list unless the stored one is newer (then it answers 409 with the stored one); an empty list deletes.
+// stores the list unless the stored one is newer (then it answers 409 with the stored one). An empty list is kept as
+// an empty row with its time, not deleted: another device then sees the drawings were deleted and clears its own
+// copy, instead of taking "nothing stored" for "never sent" and sending its old copy back up.
 const DRAW_KEY = /^[A-Z0-9]{2,20}:(1h|4h|1d|1w)$/, DRAW_MAX_BYTES = 64 * 1024, DRAW_MAX_ITEMS = 200, DRAW_MAX_CHARTS = 300;
 async function drawingsMember(request, env) {
   const row = await sessionUser(request, env);
@@ -379,9 +381,8 @@ async function drawingsPost(request, env, body) {
     let stored = null; try { stored = JSON.parse(current.data); } catch (_) { stored = null; }
     return json({ error: "stale", key, list: stored, updatedAt: current.updated_at }, 409);
   }
-  if (!list.length) { await d.prepare("DELETE FROM drawings WHERE user_id = ? AND key = ?").bind(row.id, key).run(); return json({ ok: true, key, updatedAt: at }); }
-  if (!current) {
-    const n = Number(((await d.prepare("SELECT COUNT(*) AS n FROM drawings WHERE user_id = ?").bind(row.id).first()) || {}).n) || 0;
+  if (list.length && (!current || current.data === "[]")) {
+    const n = Number(((await d.prepare("SELECT COUNT(*) AS n FROM drawings WHERE user_id = ? AND data <> '[]'").bind(row.id).first()) || {}).n) || 0;
     if (n >= DRAW_MAX_CHARTS) return json({ error: "too_many_charts" }, 413);
   }
   await d.prepare("INSERT INTO drawings (user_id, key, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, key) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
