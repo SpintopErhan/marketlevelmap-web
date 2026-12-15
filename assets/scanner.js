@@ -210,8 +210,9 @@
   function state(p, zones) {
     if (!(p > 0) || !zones) return null;
     var inside = narrowest(zones.filter(function (z) { return p >= z.low && p <= z.high; }));
-    var res = zones.filter(function (z) { return z.type === "resistance" && z.low > p; }).sort(function (a, b) { return a.low - b.low; })[0] || null;
-    var sup = zones.filter(function (z) { return z.type === "support" && z.high < p; }).sort(function (a, b) { return b.high - a.high; })[0] || null;
+    // above the price resistance, below it support, whatever the report said (user 2026-12-15: only where the price entered)
+    var res = zones.filter(function (z) { return z.low > p; }).sort(function (a, b) { return a.low - b.low; })[0] || null;
+    var sup = zones.filter(function (z) { return z.high < p; }).sort(function (a, b) { return b.high - a.high; })[0] || null;
     var dr = res ? res.low / p - 1 : Infinity, ds = sup ? 1 - sup.high / p : Infinity;
     return { inside: inside, res: res, sup: sup, dr: dr, ds: ds, near: Math.min(dr, ds), zones: zones };
   }

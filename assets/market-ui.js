@@ -65,5 +65,9 @@ var MarketUI=(function(){
     return catalogPromise;
   }
   function escape(text){return String(text).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  return{lang:lang,locale:locale,digitsFor:digitsFor,price:price,pct:pct,signClass:signClass,compact:compact,baseOf:baseOf,nameOf:nameOf,isTokenized:isTokenized,since:since,catalog:catalog,category:category,stockOf:stockOf,dateTime:dateTime,date:date,methodOf:methodOf,assetOf:assetOf,timeframeOf:timeframeOf,tfRank:tfRank,byTimeframe:byTimeframe,byPopularity:byPopularity,escape:escape};
+  // Support or resistance of a Critical Zone at a price (user 2026-12-15: only where the price entered it): below the
+  // price support, above it resistance; inside it, the side it entered from, which the report's type carries
+  // (assets/live-chart.js reads the candles for it).
+  function zoneSide(z,p){var lo=Math.min(Number(z.low),Number(z.high)),hi=Math.max(Number(z.low),Number(z.high));if(!(p>0))return z.type==="support"?"support":"resistance";return hi<p?"support":lo>p?"resistance":z.type==="support"?"support":"resistance"}
+  return{zoneSide:zoneSide,lang:lang,locale:locale,digitsFor:digitsFor,price:price,pct:pct,signClass:signClass,compact:compact,baseOf:baseOf,nameOf:nameOf,isTokenized:isTokenized,since:since,catalog:catalog,category:category,stockOf:stockOf,dateTime:dateTime,date:date,methodOf:methodOf,assetOf:assetOf,timeframeOf:timeframeOf,tfRank:tfRank,byTimeframe:byTimeframe,byPopularity:byPopularity,escape:escape};
 })();

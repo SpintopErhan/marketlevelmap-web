@@ -457,6 +457,9 @@
 
   // The zone type at a price range ("support"/"resistance"), plus " conf" when zones of two or more timeframes overlap there.
   function zoneAt(lo, hi) { var type = "", tfs = {}; for (var i = 0; i < zones.length; i++) { var z = zones[i]; if (hi >= z.low && lo <= z.high) { if (!type) type = z.type; tfs[z.tf] = 1; } } return type ? type + (Object.keys(tfs).length > 1 ? " conf" : "") : ""; }
+  // Support or resistance at the price (user 2026-12-15: only where the price entered the zone): below it support,
+  // above it resistance, inside it the side the report gives (the side it entered from).
+  function retype(p) { if (p > 0) zones.forEach(function (z) { z.type = MarketUI.zoneSide({ low: z.low, high: z.high, type: z.reportType || z.type }, p); }); }
   function tfTag(z) { return z && z.tf ? (z.conf && z.conf.length > 1 ? z.conf.join("+") : z.tf) : ""; }
 
   function renderBook(bs) {
@@ -615,6 +618,7 @@
   function renderContext(bs) {
     var t = w(), box = $("fl-ctx-zones"), last = trades.length ? trades[trades.length - 1] : null;
     var p = bs ? bs.mid : last ? last.p : 0;
+    retype(p);
     $("fl-ctx-price").textContent = p ? fmtPrice(p) : "—";
     box.textContent = "";
     if (!p || !zones.length) return;
@@ -628,8 +632,8 @@
     }
     var inside = zones.filter(function (z) { return p >= z.low && p <= z.high; });
     inside.forEach(function (z) { add("● " + fill(t.inside, { type: z.type === "support" ? t.support : t.resistance }), z, z.type === "support" ? "in up" : "in down"); });
-    var above = zones.filter(function (z) { return z.low > p && z.type === "resistance"; }).sort(function (a, b) { return a.low - b.low; })[0];
-    var below = zones.filter(function (z) { return z.high < p && z.type === "support"; }).sort(function (a, b) { return b.high - a.high; })[0];
+    var above = zones.filter(function (z) { return z.low > p; }).sort(function (a, b) { return a.low - b.low; })[0];
+    var below = zones.filter(function (z) { return z.high < p; }).sort(function (a, b) { return b.high - a.high; })[0];
     if (above) add(t.nearestRes, above, "", above.low / p - 1);
     if (below) add(t.nearestSup, below, "", below.high / p - 1);
   }
@@ -1192,6 +1196,7 @@
     }
     function apply(list, reps) {
       list.forEach(function (z) { var tfs = {}; list.forEach(function (o) { if (o.high >= z.low && o.low <= z.high) tfs[o.tf] = 1; }); z.conf = Object.keys(tfs).sort(function (a, b) { return MarketUI.tfRank(a.toLowerCase()) - MarketUI.tfRank(b.toLowerCase()); }); });
+      list.forEach(function (z) { z.reportType = z.type; });
       zones = list; zs = null;
       var src = $("fl-zsrc"); delete src.dataset.fl;
       var last = reps.map(function (r) { return r && r.analyzedAt; }).filter(Boolean).sort().pop();
