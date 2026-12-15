@@ -884,11 +884,14 @@ Drawn by `assets/fed-card.js` (`[data-fed="card"]`, `[data-fed="line"]`) from `G
 published inside each Critical Zones report as `pa` (schema `marketlevelmap-pa-layers-v1`, engine contract
 `docs/part2/CONTRACT_PA.md` "Yayın") and drawn on the same chart, as the local program shows it.
 
+- **Live layers** (2026-12-15). The local program refreshes the structure, highs and lows and FVGs of the charts on
+  the site with PA after every data update and publishes them again; the range stays as evaluated by hand
+  (`pa.range.asOf`, shown in the range card). The FVG and Structure notes use `pa.asOf`.
 - **Switches.** A "PA" menu above the chart beside Indicators (2026-12-14; "PA (2)" counts the layers on): BOS /
   CHoCH, Highs and lows (HH / LL), AVWAP, FVG, Range (RH / EQ / RL). All off at first; the choice is kept in this browser (`localStorage` `mlm-pa-layers-v1`). Shown only when the report has `pa`
   (members; a guest's report has no `pa`, the server leaves it out).
 - **Chart.** BOS (dashed lavender) / CHoCH (solid pink-violet) from the broken swing to the break candle; HH / HL / LH /
-  LL labels at the confirmed swings (`pa.swings`); the AVWAP curve (`pa.structure.avwap.points`); every open FVG, the
+  LL labels at the confirmed swings (`pa.swings`); the AVWAP curve (`pa.structure.avwap.points`); the open FVG nearest the price and the newest one (2026-12-15; one when they are the same), the
   unfilled part, fading as it fills; the main trend range as three filled bands, RH red, EQ blue (dashed edges), RL
   green, all starting at the older edge's candle. While the range is on, the Critical Zones fade to about a third. The
   range never rescales the chart.
