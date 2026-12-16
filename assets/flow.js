@@ -952,7 +952,10 @@
   // only the current value).
   var LM_LEV = [[5, 0.1], [10, 0.3], [25, 0.3], [50, 0.2], [100, 0.1]], LM_MM = 0.005;
   var LM_RANGE = { 1: { sec: 300, by: "5min", bk: "5", bn: "5m" }, 7: { sec: 1800, by: "30min", bk: "30", bn: "30m" }, 30: { sec: 3600, by: "1h", bk: "60", bn: "1h" } }; // bn: Binance and Gate
-  var lm = { days: 7, gen: 0, res: null, at: 0, busy: false, src: [] };
+  // Zoom (user 2026-12-16): the share of the price range shown, around the price; the grid is rebuilt for it.
+  var LM_ZOOM = [1, 0.7, 0.5, 0.35, 0.25, 0.15];
+  var lm = { days: 7, gen: 0, res: null, at: 0, busy: false, src: [], zoom: 1 };
+  try { var lmz = +localStorage.getItem("mlm-flow-lmapz"); if (LM_ZOOM.indexOf(lmz) >= 0) lm.zoom = lmz; } catch (e) {}
   try { var lmd = +localStorage.getItem("mlm-flow-lmap"); if (LM_RANGE[lmd]) lm.days = lmd; } catch (e) {}
   function lmJson(u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   // Bars with the open interest at their start and its change over them: [{ t (ms), h, l, c, oi, d }], oldest first.
@@ -1043,9 +1046,10 @@
     rampSet = lightTheme() ? RAMP_L : RAMP;
     var AX = 62, PW = Math.min(90, Math.max(40, cv.w * 0.1)), W = Math.max(50, cv.w - AX - PW - 4), H = Math.max(40, cv.h - 16), N = m.N;
     var cur = m.px[N - 1], span = m.hi - m.lo, pad = Math.max(span * 0.25, cur * 0.03), top = m.hi + pad, bot = Math.max(0, m.lo - pad);
+    if (lm.zoom < 1) { var half = Math.max(top - cur, cur - bot) * lm.zoom; top = cur + half; bot = Math.max(0, cur - half); }
     var Rr = Math.max(40, Math.min(260, Math.round(H / 2)));
     // The grid (columns × price rows) is rebuilt only when the data or the row count changes.
-    if (!lm.grid || lm.grid.R !== Rr) {
+    if (!lm.grid || lm.grid.R !== Rr || lm.grid.z !== lm.zoom) {
       var grid = new Float32Array(N * Rr), prof = { l: new Float64Array(Rr), s: new Float64Array(Rr) };
       m.levels.forEach(function (L) {
         var r = Math.floor((top - L.p) / (top - bot) * Rr); if (r < 0 || r >= Rr) return;
@@ -1059,7 +1063,7 @@
       var ig = img.getContext("2d"), id = ig.createImageData(N, Rr);
       for (var k = 0; k < grid.length; k++) { if (!(grid[k] > 0)) continue; var col = ramp(Math.pow(Math.min(1, grid[k] / mx), 0.75)); id.data[k * 4] = col[0]; id.data[k * 4 + 1] = col[1]; id.data[k * 4 + 2] = col[2]; id.data[k * 4 + 3] = col[3]; }
       ig.putImageData(id, 0, 0);
-      lm.grid = { R: Rr, img: img, prof: prof, top: top, bot: bot, theme: rampSet };
+      lm.grid = { R: Rr, img: img, prof: prof, top: top, bot: bot, theme: rampSet, z: lm.zoom };
     }
     var G = lm.grid; top = G.top; bot = G.bot;
     // The live price (the page's last trade, else its book) carries the line to the right edge and sits on the axis.
@@ -1068,10 +1072,11 @@
     function Y(p) { return (top - p) / (top - bot) * H; }
     g.fillStyle = cssVar("--panel-2"); g.fillRect(0, 0, W, H);
     g.imageSmoothingEnabled = true; g.drawImage(G.img, 0, 0, W, H);
-    // Price.
+    // Price (clipped to the map when zoomed in).
+    g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
     g.beginPath(); g.strokeStyle = cssVar("--fg"); g.lineWidth = 1.4;
     m.px.forEach(function (p, j) { var x = (j + 0.5) / N * W, y = Y(p); if (j) g.lineTo(x, y); else g.moveTo(x, y); });
-    if (live > 0) g.lineTo(W, Y(live)); g.stroke();
+    if (live > 0) g.lineTo(W, Y(live)); g.stroke(); g.restore();
     // Profile of what is still open: long liquidations (below the price) and short ones (above).
     var pm = 0, rh = H / G.R; for (var r = 0; r < G.R; r++) pm = Math.max(pm, G.prof.l[r], G.prof.s[r]);
     var best = { l: [0, 0], s: [0, 0] };
@@ -1088,7 +1093,7 @@
     g.font = "11px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
     var yc = Y(cur);
     for (var p = Math.ceil(bot / st) * st; p <= top; p += st) { var y = Y(p); if (Math.abs(y - yc) < 14 || y < 6 || y > H - 6) continue; g.fillStyle = cssVar("--muted"); g.fillText(fmtPrice(p, d), ax + 4, y); g.fillStyle = cssVar("--line"); g.fillRect(ax, Math.round(y), 3, 1); }
-    g.fillStyle = cssVar("--fg"); g.fillRect(ax, yc - 8, AX, 16); g.fillStyle = cssVar("--panel"); g.font = "bold 11px Inter, system-ui, sans-serif"; g.fillText(fmtPrice(cur, d), ax + 4, yc);
+    if (yc >= 0 && yc <= H) { g.fillStyle = cssVar("--fg"); g.fillRect(ax, yc - 8, AX, 16); g.fillStyle = cssVar("--panel"); g.font = "bold 11px Inter, system-ui, sans-serif"; g.fillText(fmtPrice(cur, d), ax + 4, yc); }
     // Time.
     g.textBaseline = "alphabetic"; g.font = "11px Inter, system-ui, sans-serif"; g.fillStyle = cssVar("--muted");
     var span2 = N * m.sec; g.textAlign = "left"; g.fillText(bgDate(m.t0 / 1000, span2), 2, cv.h - 3);
@@ -1107,6 +1112,14 @@
       try { localStorage.setItem("mlm-flow-lmap", String(lm.days)); } catch (_) {}
       this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); lm.res = null; lmLoad();
     });
+    function zoom(dir) {
+      var i = Math.max(0, Math.min(LM_ZOOM.length - 1, LM_ZOOM.indexOf(lm.zoom) + dir)); lm.zoom = LM_ZOOM[i];
+      try { localStorage.setItem("mlm-flow-lmapz", String(lm.zoom)); } catch (_) {}
+      $("fl-lmap-in").disabled = i === LM_ZOOM.length - 1; $("fl-lmap-out").disabled = i === 0; drawLmap();
+    }
+    $("fl-lmap-in").addEventListener("click", function () { zoom(1); });
+    $("fl-lmap-out").addEventListener("click", function () { zoom(-1); });
+    zoom(0);
     lmLoad(); trackHover($("fl-lmap"), drawLmap);
     // New bars every five minutes; redraws on resize and theme changes come from the shared timer.
     setInterval(function () { if (!document.hidden && Date.now() - lm.at > 300000) lmLoad(); }, 30000);
@@ -1758,6 +1771,10 @@
   }
   function setupImages() {
     if (!window.SectionPng) return;
+    $("c-lmap").pngTitle = function () {
+      var t = w(), d = document.querySelector("#fl-lmap-d button[aria-pressed=true]");
+      return (base || "") + " · " + t.lmap + " · " + t.futures + (d ? " · " + d.textContent.trim() : "") + (lm.src.length ? " · " + lm.src.join(" + ") : "") + " · " + stamp();
+    };
     $("c-scan").pngTitle = function () {
       var t = w(), tf = document.querySelector("#sc-tf button[aria-pressed=true]"), name = document.querySelector("#c-scan h2>span:first-child");
       return (name ? name.textContent.trim() : "") + " · " + (MARKET === "futures" ? t.futures : t.spot) + (tf ? " · " + tf.textContent.trim() : "") + " · " + stamp();
