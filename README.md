@@ -926,7 +926,9 @@ play icon next to PA; named "Zone replay" until 2026-12-15).
   approx`; kinds `start, born, ended, bounds, tier, status, shown, recalc`). Served by `GET /api/zone-archive?symbol=&tf=`
   to members only (`403 {locked: true}` otherwise, `404` when the chart has none).
 - The table at a candle is `start` with the events up to that candle applied. Before the first evaluation the chart
-  shows that evaluation's zones (nothing earlier is known), marked in the bar.
+  shows no zones, only the candles, marked in the bar (user 2026-12-16: what changed since the first evaluation stays
+  visible; until then that evaluation's zones were shown there). The program starts a chart's site archive at its
+  first publication on the site, so the replay never shows an evaluation from before it.
 - Start: the first evaluation, or 1 week, 1, 3 or 6 months before the last candle (older candles load first). Play,
   pause and a slider; later candles are empty slots (`setReplay`). Only the `shown` zones are drawn, as support below
   the replayed close and resistance above it.
