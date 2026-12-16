@@ -313,6 +313,26 @@ page in its own unminimised window.
   as the books reach up to ±35%, kept for 60 minutes (about 1 MB); power 0.6 there so far walls show next to the
   heavy book near the price; the price line still comes from the 1 s samples; wall marks, big trades and
   liquidations are left out there (they pile up on the price line at that scale).
+- **Deeper order book** (2026-12-16): OKX streams 400 levels a side; every 30 s its REST book (`books-full`, 5000
+  levels: about ±3% spot, ±1.7% perpetual) fills the prices beyond the stream's edge (`okxDeep`; the stream owns every
+  price it sends, `fb`/`fa` remember the far ones). The grouping list runs from 0.005% of the price up to a step whose
+  12 rows reach the deepest book on show (capped at ±50%; Coinbase sends its whole book), each option showing its
+  reach, and a line under the book gives each venue's reach.
+- **Spot vs perpetual CVD** (2026-12-16): the CVD panel's "Spot vs perp" button (`mlm-flow-cvdx`, on by default)
+  draws the spot and the perpetual CVD, each on its own scale. The page's own market comes from its venues; the other
+  market's trades from trade-only streams (`xStart`: spot Binance aggTrade with the `data-stream.binance.vision`
+  fallback, OKX trades, Coinbase Exchange `matches` where the side is the maker's; perpetual Binance `fstream`
+  aggTrade, OKX swap trades × ctVal, Bybit publicTrade), open only while the button is on; its pre-open minutes come
+  from Binance klines. The sentence under the chart compares each side's net share of its own volume over the bars
+  shown with the price move (spot-led / perp-led).
+- **Liquidation map** (futures, 2026-12-16; panel `lmap`, 1D/7D/30D kept in `mlm-flow-lmap`): an estimate, as such
+  maps are. Bars of 5 min / 30 min / 1 h with Bybit's open-interest history (`/v5/market/open-interest`, paged by
+  cursor) and Binance's (`/futures/data/openInterestHist`, 30 days) where reachable; OKX's statistics refuse browser
+  requests. Each rise in open interest over a bar is as many longs as shorts at the bar's (high+low+close)/3, split
+  5×10%, 10×30%, 25×30%, 50×20%, 100×10%; liquidation price = entry × (1 ∓ 1/leverage ± 0.5%). A level lives until a
+  later bar trades through it; falls in open interest shrink all open levels in proportion. Drawn as a heatmap with
+  the price, a profile of what is still open (long liquidations below, short above) and the largest level each side.
+  Reloaded every 5 minutes.
 - **History before the page opened** (2026-12-16): no exchange serves past order books, so the heatmap still fills
   while the page is open; the price, the CVD and the session volume profile are filled at once from each venue's last
   60 one-minute candles (`backfill`; minutes closed before the page opened): Binance spot `/api/v3/klines` (with
