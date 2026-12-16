@@ -333,7 +333,9 @@ page in its own unminimised window.
   5×10%, 10×30%, 25×30%, 50×20%, 100×10%; liquidation price = entry × (1 ∓ 1/leverage ± 0.5%). A level lives until a
   later bar trades through it; falls in open interest shrink all open levels in proportion. Drawn as a heatmap with
   the price, a profile of what is still open (long liquidations below, short above) and the largest level each side.
-  Reloaded every 5 minutes.
+  Reloaded every 5 minutes; the price line runs on to the live price (the page's last trade), which sits on the axis.
+- **Pointer crosshair** (2026-12-16): on the liquidity heatmap and the liquidation map a dashed line runs from the
+  pointer to the price axis, with the price under the pointer boxed on the axis (`trackHover`/`drawCross`).
 - **History before the page opened** (2026-12-16): no exchange serves past order books, so the heatmap still fills
   while the page is open; the price, the CVD and the session volume profile are filled at once from each venue's last
   60 one-minute candles (`backfill`; minutes closed before the page opened): Binance spot `/api/v3/klines` (with
