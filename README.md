@@ -196,8 +196,8 @@ Open interest and long/short stay on Bybit (Binance keeps 30 days of them); Bina
 Weeks come from days. A page that fails ends the walk with what came before it. OKX's statistics are not open to
 browsers; nothing for the tokenized stocks. The live flow page keeps its own live derivatives panels.
 
-**Footprint and TPO** (trial, 16 Dec 2026; `assets/live-chart.js`, "Footprint and TPO"; `fp` and `tpo` in
-`mlm-indicators-v1`; keep or drop after use): drawn on the price pane from Binance spot klines of a smaller interval
+**Footprint and TPO** (16 Dec 2026, kept; `assets/live-chart.js`, "Footprint and TPO"; `fp` and `tpo` in
+`mlm-indicators-v1`; also on the live flow page, see there): drawn on the price pane from Binance spot klines of a smaller interval
 fetched in the browser, refreshed every minute; nothing for the tokenized stocks.
 - **Footprint**: the last 40 candles, each candle's volume by price (1H from 1m klines, 4H from 5m, 1D from 30m, 1W
   from 4h), taker sells to the left of the candle and buys to the right, scaled per candle, the busiest row (POC)
@@ -211,8 +211,7 @@ fetched in the browser, refreshed every minute; nothing for the tokenized stocks
 5. **Play Store app (TWA)** — once notifications work (after 3).
 6. **Replay** — wind the analysis chart back to a date and step the candles forward one by one, to see how a zone
    worked. Entirely in the browser.
-7. **Footprint on the live flow page** (maybe) — per-candle buy/sell volume at each price, only since the page
-   opened (nothing is stored). Decide after 2 and 4 are in use.
+7. **Footprint on the live flow page** — built 16 Dec 2026 with a TPO panel ("Live order flow", panels `fp` and `tpo`).
 
 Parallel track, on the owner's work computer from Monday 23 Nov 2026: **tokenized stocks (Base)** with our own
 on-chain candle system. Measurement and scripts: `research/onchain-candles/` (accuracy, pool merging, outlier rule,
@@ -360,6 +359,21 @@ page in its own unminimised window.
   aggTrade, OKX swap trades × ctVal, Bybit publicTrade), open only while the button is on; its pre-open minutes come
   from Binance klines. The sentence under the chart compares each side's net share of its own volume over the bars
   shown with the price move (spot-led / perp-led).
+- **Footprint** (2026-12-16; panel `fp`, default 3x1 at the end of the board): the shown venues' trades by candle
+  (1, 5 or 15 min) and price, sold with market orders left and bought right, in USD, the busiest row (POC) framed
+  gold, each candle's delta and UTC time underneath, a stripe on the price axis for rows in an analysis zone. Kept per
+  venue and minute at the volume profile's fine step for 240 minutes; exact from the live trades, and the 60 backfill
+  minutes spread evenly between each minute's low and high from the 1-minute data's buy/sell split (minutes without
+  one are left out). Rows merge to fit the height; figures show when a row is 11 px high and a column 84 px wide.
+- **TPO profile** (2026-12-16; panel `tpo`, default 1x1): today's UTC session from Binance 30-minute klines (spot or
+  USDT-M; OKX when Binance cannot be reached), the current period widened by that venue's live trades. Letters A, B,
+  … per period on each price row it traded at (blocks when too small), POC gold, the 70 % value area highlighted,
+  zone stripes on the axis. Both panels draw only when shown and have help entries (`fp`, `tpo`).
+- **Long/short and basis** (futures, 2026-12-16; panel `lsb`, default 2x1): account long/short ratios as published
+  every 5 minutes (Binance `globalLongShortAccountRatio`, Bybit `account-ratio`; last 4 h, polled every 5 min): long
+  / short share, L/S, the 4-hour change in percentage points and a sparkline. Under it the basis (perpetual mid against
+  the first venue's index price, in bp) sampled with the open interest every 5 s, the hour before the page opened from
+  Binance's 1-minute `premiumIndexKlines` (dashed). Help entry `lsb`.
 - **Liquidation map** (futures, 2026-12-16; panel `lmap`, 1D/7D/30D kept in `mlm-flow-lmap`): a probability
   estimate of where open positions would be liquidated, worked out in the browser from the open-interest history and
   candles of Bybit, Gate and (where reachable) Binance. The page says only that it is an algorithm's estimate, not

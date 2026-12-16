@@ -132,7 +132,7 @@ dialog.help[open]{display:flex;flex-direction:column}dialog.help::backdrop{backg
 .vp i{height:10px}
 #fl-prem[hidden]{display:none}#ff-ctx[hidden],#ff-panels[hidden]{display:none}
 #ff-ctx{display:contents}.fk{display:inline-grid;gap:1px;color:var(--muted);font-size:11px}.fk b{color:var(--fg);font-size:14px}.fk b.up{color:var(--up)}.fk b.down{color:var(--down)}
-.ff{margin:0 0 14px}.ff-tbl{width:100%;border-collapse:collapse;font-size:12px}.ff-tbl th{padding:5px 6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:600;text-align:left}.ff-tbl td{padding:7px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.ff-tbl .r{text-align:right}
+.ff{margin:0 0 14px}.ff-tbl{width:100%;border-collapse:collapse;font-size:12px}#fl-lsr-rows canvas.spark{display:block;width:90px;flex:none;height:22px!important}.ff-tbl th{padding:5px 6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:600;text-align:left}.ff-tbl td{padding:7px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.ff-tbl .r{text-align:right}
 #ff-chart{height:90px;margin-top:8px}.legend i.oi{border-top-color:var(--cz)}
 .tape.liq{margin-top:8px}.tape.liq>div{grid-template-columns:62px 36px minmax(0,1fr) 70px}
 .seg.mkt button{padding:5px 12px;font-size:12px}.seg.mkt button[aria-pressed=true]{background:color-mix(in srgb,var(--cz) 18%,transparent);color:var(--cz)}#fl-prem{cursor:help}
@@ -145,7 +145,7 @@ dialog.help[open]{display:flex;flex-direction:column}dialog.help::backdrop{backg
 .vp span{padding-left:7px}.vp span.z-support{box-shadow:inset 3px 0 0 var(--up)}.vp span.z-resistance{box-shadow:inset 3px 0 0 var(--down)}
 @media(max-width:1100px){.fl-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fl-grid .center{grid-column:1/-1;order:-1}}
 @media(max-width:640px){#fl-depth{height:170px}#fl-heat{height:260px}.heat-ctl .sub{display:none}.fl-grid,.fl-grid2,.fl-mid{grid-template-columns:minmax(0,1fr)}.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}.ctx .src{margin-left:0}.fl-ctl,.fl-venues{justify-content:flex-start}.fl-head h1 small{display:block;margin:4px 0 0}}
-</style><script>try{var t=localStorage.getItem("mlm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="assets/info-tip.js?v=0f6ebc0f" defer></script><script src="assets/section-png.js?v=9ec6f858" defer></script><script src="/assets/account.js?v=755d6bc4" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/market-ui.js?v=61912d40"></script><script src="assets/scanner.js?v=058d42e1" defer></script><script src="assets/flow.js?v=3186fc2d" defer></script></head><body><div class="shell"><header>
+</style><script>try{var t=localStorage.getItem("mlm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><script src="assets/disclaimer.js?v=df86e10f" defer></script><script src="assets/info-tip.js?v=0f6ebc0f" defer></script><script src="assets/section-png.js?v=9ec6f858" defer></script><script src="/assets/account.js?v=755d6bc4" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/market-ui.js?v=61912d40"></script><script src="assets/scanner.js?v=058d42e1" defer></script><script src="assets/flow.js?v=491715fd" defer></script></head><body><div class="shell"><header>
 <a href="index.html" aria-label="MarketLevelMap home"><picture class="logo-light"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-color.svg?v=83050579"><img class="logo logo-header" src="assets/MarketLevelMap-full-color.svg?v=36434ce7" alt="MarketLevelMap"></picture><picture class="logo-dark"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-reverse.svg?v=5e538dfe"><img class="logo logo-header" src="assets/MarketLevelMap-full-reverse.svg?v=296a6958" alt="MarketLevelMap"></picture></a>
 <nav class="nav" aria-label="Primary navigation"><div class="nav-links"><a href="index.html" data-tr="Piyasa">Market</a><a href="bulletin" data-tr="Analiz">Analysis</a><a href="flow" data-tr="Canlı akış" aria-current="page">Live flow</a><div class="nav-tools"><button type="button" class="nav-tools-btn" aria-haspopup="true" data-tr="Araçlar">Tools</button><div class="nav-menu"><a href="market-map" data-tr="Piyasa haritası">Market map</a><a href="weekly-events.html" data-tr="Haftalık olaylar">Weekly events</a><a href="etf" data-tr="ETF akışları">ETF flows</a><a href="multi" data-tr="Çoklu izleme">Multi view</a></div></div><a href="/en/library/" data-tr="Kütüphane" data-href-tr="/tr/kutuphane/">Library</a><a href="members" data-tr="Üyelik">Membership</a></div><div class="controls" aria-label="Site preferences"><div class="lang"><label for="lang">Language</label><select id="lang"><option value="en">EN</option><option value="tr">TR</option></select></div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><span class="toggle-thumb"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.7A8.5 8.5 0 0 1 8.3 3.4 8.5 8.5 0 1 0 20.6 15.7Z"></path></svg></button></div></nav>
 </header></div>
@@ -181,6 +181,12 @@ dialog.help[open]{display:flex;flex-direction:column}dialog.help::backdrop{backg
 <canvas id="ff-chart"></canvas>
 <div class="legend"><span><i class="oi"></i><span data-fl="fOiLeg">Open interest (session)</span></span><span><i class="p"></i><span data-fl="fPriceLeg">Price</span></span></div>
 <p class="read" id="ff-read"></p></section>
+<section class="card" id="c-lsb" data-png="long-short-basis" data-png-slot=".heat-ctl" data-png-small><h2><span data-fl="lsb">Long/short and basis</span><span class="heat-ctl"><span class="sub" data-fl="lsbSub"></span></span></h2>
+<table class="ff-tbl"><thead><tr><th data-fl="lsVenue">Venue</th><th class="r" data-fl="lsLong">Long / short accounts</th><th class="r" data-fl="lsRatio">L/S</th><th class="r" data-fl="ls4h">4 h Δ</th><th data-fl="ls4hSpark">last 4 h</th></tr></thead><tbody id="fl-lsr-rows"></tbody></table>
+<div class="legend"><span data-fl="lsBasis">Basis (perp − index), bp</span><b class="num" id="fl-basis-now">—</b></div>
+<canvas id="fl-basis"></canvas>
+<p class="note" data-fl="lsbNote"></p>
+</section>
 <section class="card" id="c-liq"><h2><span data-fl="liq">Liquidations</span><span class="sub">Binance · OKX · Bybit</span></h2>
 <div class="meter" style="margin:0"><div class="bar"><i class="s" id="ff-lb"></i><i class="b" id="ff-sb"></i></div><div class="lab"><span id="ff-lt"></span><span data-fl="liq15"></span><span id="ff-st"></span></div></div>
 <div class="tape liq" id="ff-liq"></div><div class="wait" id="ff-liq-wait" data-fl="liqWait"></div>
@@ -202,6 +208,14 @@ dialog.help[open]{display:flex;flex-direction:column}dialog.help::backdrop{backg
 <div class="legend" id="fl-cvd-legend"><span><i></i><span data-fl="cvdLegend">CVD (session)</span></span><span><i class="p"></i><span data-fl="priceLegend">Price</span></span></div>
 <span class="flag muted" id="fl-div"></span><p class="note" id="fl-lead" hidden></p>
 <div class="kpis"><div><span data-fl="cvdSession">CVD (session)</span><b class="num" id="fl-k-cvd">—</b></div><div><span data-fl="bs5"></span><b class="num" id="fl-k-5">—</b></div><div><span data-fl="bs15"></span><b class="num" id="fl-k-15">—</b></div></div>
+</section>
+<section class="card" id="c-fp" data-png="footprint" data-png-slot=".heat-ctl" data-png-small><h2><span data-fl="fp">Footprint</span><span class="heat-ctl"><span class="sub" data-fl="fpSub"></span><span class="seg" id="fl-fp-int"><button type="button" data-m="1" aria-pressed="false">1m</button><button type="button" data-m="5" aria-pressed="true">5m</button><button type="button" data-m="15" aria-pressed="false">15m</button></span></span></h2>
+<canvas id="fl-fp"></canvas>
+<p class="note" id="fl-fp-note"></p>
+</section>
+<section class="card" id="c-tpo" data-png="tpo" data-png-slot=".heat-ctl" data-png-small><h2><span data-fl="tpo">TPO profile</span><span class="heat-ctl"><span class="sub" data-fl="tpoSub"></span></span></h2>
+<canvas id="fl-tpo"></canvas>
+<p class="note" id="fl-tpo-note"></p>
 </section>
 <section class="card" id="c-vp"><h2><span data-fl="vp">Session volume profile</span><span class="sub" data-fl="vpSub"></span></h2>
 <div class="vp" id="fl-vp"></div>
