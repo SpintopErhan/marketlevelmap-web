@@ -1,4 +1,4 @@
-// Perpetual taker volume for the analysis chart's Delta / CVD panes (trial; README roadmap "Candle delta and CVD").
+// Perpetual taker volume for the analysis chart's Delta / CVD panes (README roadmap "Candle delta and CVD").
 //   GET /api/taker-volume?pair=BTCUSDT&tf=4h → { pair, tf, source: "okx", fetchedAt, rows: [[openSec, buyUsd, sellUsd]] }
 // OKX's rubik taker volume of the USDT swap (taker-volume-contract, unit=2: USD; days and weeks on UTC: 1Dutc / 1Wutc),
 // at most 1440 candles back, oldest first. OKX does not let browsers call this endpoint (no CORS), so it is fetched

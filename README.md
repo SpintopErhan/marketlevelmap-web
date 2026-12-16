@@ -173,13 +173,28 @@ One list, in this order (priority set on 20 Nov 2026). Nothing here is built yet
    chart, for the whole history. Uses the same taker buy volume as 2. Candles the chart completes itself already have
    it; for older candles the local program (owner's repository) adds the field to the uploaded candle files — a small
    change the owner makes there, best together with the tokenized-stock work.
-   **Trial (16 Dec 2026):** Indicators → "Delta / CVD (trial)" (`cvd` in `mlm-indicators-v1`): two panes under the
+   **Built (16 Dec 2026, kept after the trial):** Indicators → "Delta / CVD" (`cvd` in `mlm-indicators-v1`): two panes under the
    chart. Spot: Binance klines fetched in the browser (taker buy quote volume, field 10, against the quote volume,
-   field 7; 5 × 1000 candles back), delta bars and CVD from the first loaded candle. Perpetuals: OKX's USDT swap taker
+   field 7; 5 × 1000 candles back), delta bars and CVD from the first loaded candle. Perpetuals: Binance USDT-M futures
+   klines (`fapi.binance.com`, the same fields, 5 × 1000 candles; open to browsers but closed in some countries), else OKX's USDT swap taker
    volume in USD through `/api/taker-volume` (`functions/api/taker-volume.js`; OKX gives browsers no CORS there; at most
    1440 candles; history cached 6 h per location, newest page refetched after a minute; a cold call takes ~11 s),
-   as an orange line in each pane on a scale of its own so the shapes compare. Binance futures is not reachable from
-   every network; Bybit klines carry no taker split. Nothing for the tokenized stocks. Keep or drop after use.
+   as an orange line in each pane on a scale of its own so the shapes compare. Bybit klines carry no taker split. Nothing for the tokenized stocks.
+
+**Derivatives history** (built 16 Dec 2026; `assets/live-chart.js`, "Derivatives history"): five more Indicators, one pane
+each, for the pair's USDT perpetual, fetched in the browser when turned on, back 1000 candles, refreshed every 5 minutes
+(`oi`, `fund`, `lsr`, `basis`, `liq` in `mlm-indicators-v1`):
+- **Open interest** (Bybit `open-interest`, coins × the candle's close = USD; deep history, 4H back to 2021).
+- **Funding rate** (Binance `fundingRate`, else Bybit `funding/history`; every 8 h; a candle shows the mean of the
+  fundings paid in it, %).
+- **Long/short ratio** (Bybit `account-ratio`: share of accounts long / short; 1 dashed).
+- **Spot–perp basis** (Binance perp close against the chart's Binance spot close of the same candle, %; when Binance
+  futures is closed, Bybit's linear close, and a small constant offset between the two exchanges is part of it).
+- **Liquidations (Gate)** (Gate `contract_stats`: realized long liquidations below zero, short above, USD per candle;
+  Gate's own only, a sample of the market).
+Open interest and long/short stay on Bybit (Binance keeps 30 days of them); Binance has no liquidation history.
+Weeks come from days. A page that fails ends the walk with what came before it. OKX's statistics are not open to
+browsers; nothing for the tokenized stocks. The live flow page keeps its own live derivatives panels.
 5. **Play Store app (TWA)** — once notifications work (after 3).
 6. **Replay** — wind the analysis chart back to a date and step the candles forward one by one, to see how a zone
    worked. Entirely in the browser.
