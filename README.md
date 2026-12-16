@@ -313,6 +313,15 @@ page in its own unminimised window.
   as the books reach up to ±35%, kept for 60 minutes (about 1 MB); power 0.6 there so far walls show next to the
   heavy book near the price; the price line still comes from the 1 s samples; wall marks, big trades and
   liquidations are left out there (they pile up on the price line at that scale).
+- **History before the page opened** (2026-12-16): no exchange serves past order books, so the heatmap still fills
+  while the page is open; the price, the CVD and the session volume profile are filled at once from each venue's last
+  60 one-minute candles (`backfill`; minutes closed before the page opened): Binance spot `/api/v3/klines` (with
+  `data-api.binance.vision` as the fallback) and futures `/fapi/v1/klines`, OKX `/api/v5/market/candles`, Coinbase
+  `/products/<PID>/candles?granularity=60`, Bybit `/v5/market/kline`. Only Binance carries the taker-buy volume, so
+  only its minutes enter the CVD and the 5/15-minute buy/sell shares; the others add price and volume (OKX's taker
+  statistics refuse browser requests). Each minute is one record before the live seconds; its volume is spread evenly
+  between its low and high in the profile. The heatmap draws those closes as a dashed price line joined to the live
+  one, its window reaching back to them; the note under the map and the profile's subtitle say so.
 - **Zone bands on/off**: a checkbox on "Analysis zone" in the heatmap legend hides the bands and their labels on the
   heatmap (kept in `mlm-flow-heatzones`); the order book's stripes and the zone flow panel stay.
 - **Analysis chart behind the map** (2026-12-15): a checkbox "Analysis chart" in the legend (off by default, kept in
