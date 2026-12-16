@@ -78,9 +78,14 @@ export function macroClosed(body, P, key) {
   const done = bars.filter((b) => b.t < P.day.to);
   const lastDone = done[done.length - 1], before = done[done.length - 2];
   const span = (keyOf, from) => { const s = bars.filter((b) => keyOf(b.t) === from); return s.length ? ch(s[s.length - 1].c, s[0].o) : null; };
+  // Performance table: the last close (the live session included) and the close of the last session that began
+  // before (today − N days) 00:00 UTC, N = 7, 30, 90, 365; the yield in % (^TNX ×10 undone).
+  const back = {};
+  for (const n of [7, 30, 90, 365]) { const b = bars.filter((x) => x.t < P.day.to - n * DAY).pop(); back["d" + n] = b && bars[0].t < P.day.to - n * DAY - 7 * DAY ? b.c / k : null; }
   return {
     day: lastDone && before ? ch(lastDone.c, before.c) : null, dayDate: lastDone ? iso(lastDone.t) : null,
     week: span(weekOf, P.week.from), month: span(monthOf, P.month.from), unit: key === "us10y" ? "bp" : "%",
+    last: bars[bars.length - 1].c / k, back,
   };
 }
 
@@ -121,7 +126,7 @@ export async function onRequestGet(context) {
   if (!["0", "1", "2", "macro"].includes(part)) return json({ error: "part" });
   const now = Date.now(), P = periods(now);
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(`${url.origin}/api/closed-changes?part=${part}&d=${iso(P.day.to)}&v=4`); // v4: the answer says whether it is complete
+  const key = new Request(`${url.origin}/api/closed-changes?part=${part}&d=${iso(P.day.to)}&v=5`); // v4: the answer says whether it is complete; v5: macro last and back
   if (cache) { const hit = await cache.match(key); if (hit) return hit; }
   const budget = { left: 45 };
   const body = { at: new Date(now).toISOString(), periods: {
@@ -132,7 +137,7 @@ export async function onRequestGet(context) {
   let complete;
   if (part === "macro") {
     body.macro = {};
-    await Promise.all(MACRO.map(async ([k, symbol]) => { body.macro[k] = await yahooDaily(symbol, (b) => macroClosed(b, P, k)); }));
+    await Promise.all(MACRO.map(async ([k, symbol]) => { body.macro[k] = await yahooDaily(symbol, (b) => macroClosed(b, P, k), "2y"); }));
     complete = Object.values(body.macro).every((v) => v && v.day != null && v.week != null && v.month != null);
   } else {
     const index = await getJson(CANDLES + "index.json", budget);

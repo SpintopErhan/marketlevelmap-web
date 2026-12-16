@@ -558,6 +558,10 @@ Earlier sections, kept as they were:
    Tokenized stocks tab (16 Dec 2026; "Crypto" / "Tokenized stocks", kept in `mlm-perf-group`): the same columns for
    the tokenized stocks from the same `back` closes, always in dollars (the BTC switch hidden, no reference row); the
    closes are the token's daily closes (it trades around the clock), not the exchange's. Shown only when there are any. A column with no figure in any row is left out (no stock has a year yet).
+   Macro and commodities tab (16 Dec 2026; `macro` in `mlm-perf-group`): DXY, US 10Y yield, S&P 500 and Nasdaq 100
+   futures, gold, silver from `/api/closed-changes?part=macro` (now Yahoo `range=2y`; each item also carries `last`, the
+   latest session's close, live while it trades, and `back`, the close of the last session that began before today − N
+   days; cache key v5). Changes in % from `back` to `last`; the yield in basis points. No BTC switch.
 - **Market context** (`#genel`): the card moved here from the home page (`data-mctx="card"`, two columns).
 
  The closed-period requests carry `&v=3` (a new URL each time their content grows,

@@ -46,10 +46,10 @@ export function macroItem(key, b) {
   return { close: b.close, date: b.date, day: pc(b.prev), week: pc(b.weekOpen), month: pc(b.monthOpen), unit: "%" };
 }
 // Three months of Yahoo daily candles (query1, else query2), read by `parse`; null when neither answers usefully.
-export async function yahooDaily(symbol, parse) {
+export async function yahooDaily(symbol, parse, range = "3mo") {
   for (const host of ["query1", "query2"]) {
     try {
-      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d`, { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(3000) });
+      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d`, { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(3000) });
       const b = parse(r.ok ? await r.json() : null);
       if (b) return b;
     } catch (_) { /* next host */ }
