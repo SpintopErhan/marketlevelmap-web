@@ -814,7 +814,7 @@ var LiveChart = (function () {
         { text: "marketlevelmap.com", color: pal().watermark2, fontSize: Math.round(big * 0.4), fontFamily: WATERMARK_FONT, fontStyle: "" }
       ] });
     }
-    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, oi: false, fund: false, lsr: false, basis: false, liq: false, ichi: false, vwap: false }, indSeries = {};
+    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, oi: false, fund: false, lsr: false, basis: false, liq: false, ichi: false, vwap: false, fp: false, tpo: false }, indSeries = {};
     function sizePanes() {
       var panes = chart.panes(), height = container.clientHeight;
       // Stretch factors are relative, so each pane gets its height in pixels and the price pane the rest.
@@ -1120,6 +1120,7 @@ var LiveChart = (function () {
     }
     function indicatorRows() { var rows = allRows(); return forming ? rows.concat([forming]) : rows; }
     function drawIndicators() {
+      microOn();
       var onPrice = indPrefs.st || indPrefs.psar || indPrefs.ichi || indPrefs.vwap;
       if (!Object.keys(indSeries).length && !onPrice) { stLine.set([]); sarDots.set([]); ichi.set(null); vwapLine.set([]); return; }
       var rows = indicatorRows(), v = indicators(rows.map(function (r) { return r[4]; })), warm = Math.min(IND_WARMUP, Math.max(0, rows.length - 1));
@@ -1413,6 +1414,210 @@ var LiveChart = (function () {
         indSeries.liqShort.setData(series(ls, function (t, v) { return { time: t, value: v }; }));
       }
     }
+    // ---- Footprint and TPO (README "Footprint and TPO") ----
+    // Both drawn on the price pane behind the candles, from Binance spot klines of a smaller interval fetched in the
+    // browser (nothing for the tokenized stocks). Footprint: for the last MICRO_CANDLES candles, each candle's volume
+    // by price, taker sells to the left of the candle and taker buys to the right, each candle scaled to its own
+    // largest row, over the candles and see-through; the row with the most volume (POC) outlined. Each small kline's
+    // volume is spread evenly over its own low-high, so it is an approximation at the small interval's resolution, not
+    // the trade tape. Rows merge on screen until they are tall enough to read; sell x buy figures when zoomed in (a
+    // candle 64 px wide or more). Turning it on zooms to the last MICRO_CANDLES / 1.5 candles. TPO (market profile): per session (1H and 4H charts: the UTC day from 30-minute
+    // periods; 1D: the week from 4-hour periods; none on 1W, a month is too narrow there) the number of periods that traded at each
+    // price; the POC (most periods) and the value area (70 % of the periods around the POC) marked; letters (A, B, ...
+    // one per period in time order) when zoomed in. Refreshed every minute while on.
+    var MICRO = { "1h": { fp: "1m", tpo: "30m", ses: "day" }, "4h": { fp: "5m", tpo: "30m", ses: "day" },
+      "1d": { fp: "30m", tpo: "4h", ses: "week" }, "1w": { fp: "4h", tpo: null, ses: "month" } };
+    var MICRO_CANDLES = 40, TPO_SESSIONS = 20, microData = { key: null }, microTimer = null;
+    var TPO_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    function sessionOf(t, ses) {
+      if (ses === "day") return Math.floor(t / 86400) * 86400;
+      if (ses === "week") { var d = Math.floor(t / 86400); return (d - ((d + 3) % 7)) * 86400; }
+      var D = new Date(t * 1000); return Date.UTC(D.getUTCFullYear(), D.getUTCMonth(), 1) / 1000;
+    }
+    function sessionAfter(s, ses) {
+      if (ses === "day") return s + 86400;
+      if (ses === "week") return s + 7 * 86400;
+      var D = new Date(s * 1000); return Date.UTC(D.getUTCFullYear(), D.getUTCMonth() + 1, 1) / 1000;
+    }
+    function candleOf(t) { return state.tf === "1w" ? sessionOf(t, "week") : Math.floor(t / STEP[state.tf]) * STEP[state.tf]; }
+    function niceStep(x) { if (!(x > 0)) return 0; var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+    function median(list) { var s = list.slice().sort(function (a, b) { return a - b; }); return s.length ? s[s.length >> 1] : 0; }
+    // Binance spot klines of interval `iv` from fromSec on, forward pages of 1000 (at most 12).
+    function spotSince(iv, fromSec) {
+      var out = [], pages = 0;
+      function next(start) {
+        return getJson(BINANCE_REST + "?symbol=" + state.pair + "&interval=" + iv + "&limit=1000&startTime=" + start).then(function (list) {
+          list = Array.isArray(list) ? list : []; out = out.concat(list); pages++;
+          if (list.length === 1000 && pages < 12) return wait(120).then(function () { return next(Number(list[list.length - 1][0]) + 1); });
+          return out;
+        });
+      }
+      return next(fromSec * 1000);
+    }
+    // Footprint rows of the candles from `klines`: { candleOpen: { rows: { binIndex: [sell, buy] }, poc } } (USD).
+    function fpBuild(klines, tick, into) {
+      var touched = {};
+      klines.forEach(function (k) {
+        var c = candleOf(Number(k[0]) / 1000);
+        if (!touched[c]) { touched[c] = 1; into[c] = { rows: {}, poc: null }; }
+        var lo = Number(k[3]), hi = Number(k[2]), q = Number(k[7]) || 0, b = Number(k[10]) || 0;
+        if (!(lo > 0) || !(q > 0)) return;
+        var b0 = Math.floor(lo / tick), b1 = Math.floor(hi / tick), n = b1 - b0 + 1, rows = into[c].rows;
+        for (var i = b0; i <= b1; i++) { var r = rows[i] || (rows[i] = [0, 0]); r[0] += (q - b) / n; r[1] += b / n; }
+      });
+      Object.keys(touched).forEach(function (c) {
+        var best = -1, rows = into[c].rows;
+        Object.keys(rows).forEach(function (i) { var v = rows[i][0] + rows[i][1]; if (v > best) { best = v; into[c].poc = Number(i); } });
+      });
+    }
+    // TPO of the sessions in `klines`: { sessionStart: { counts: { bin: n }, letters: { bin: [periodIndex…] }, poc, vaLo, vaHi } }.
+    function tpoBuild(klines, tick, ses, into) {
+      var touched = {};
+      klines.forEach(function (k) {
+        var t = Number(k[0]) / 1000, s = sessionOf(t, ses);
+        if (!touched[s]) { touched[s] = 1; into[s] = { counts: {}, letters: {}, periods: 0 }; }
+        var lo = Number(k[3]), hi = Number(k[2]), S = into[s], p = S.periods++;
+        if (!(lo > 0)) return;
+        for (var i = Math.floor(lo / tick); i <= Math.floor(hi / tick); i++) { S.counts[i] = (S.counts[i] || 0) + 1; (S.letters[i] || (S.letters[i] = [])).push(p); }
+      });
+      Object.keys(touched).forEach(function (s) {
+        var S = into[s], bins = Object.keys(S.counts).map(Number).sort(function (a, b) { return a - b; });
+        if (!bins.length) return;
+        var total = 0, poc = bins[0];
+        bins.forEach(function (i) { total += S.counts[i]; if (S.counts[i] > S.counts[poc]) poc = i; });
+        // Value area: from the POC, add the busier neighbour row until 70 % of the periods are inside.
+        var lo = poc, hi = poc, sum = S.counts[poc], lowest = bins[0], highest = bins[bins.length - 1];
+        while (sum < total * 0.7 && (lo > lowest || hi < highest)) {
+          var up = hi < highest ? (S.counts[hi + 1] || 0) : -1, dn = lo > lowest ? (S.counts[lo - 1] || 0) : -1;
+          if (up >= dn) { hi++; sum += Math.max(up, 0); } else { lo--; sum += Math.max(dn, 0); }
+        }
+        S.poc = poc; S.vaLo = lo; S.vaHi = hi;
+      });
+    }
+    function microKey() { return state.pair + "|" + state.tf; }
+    function loadMicro() {
+      var m = MICRO[state.tf], key = microKey();
+      if (!m || onchain()) { microData = { key: key }; micro.requestUpdate && micro.requestUpdate(); return; }
+      if (microData.key !== key) microData = { key: key };
+      var data = microData, now = Date.now() / 1000;
+      if (indPrefs.fp && !data.fp && !data.fpBusy) {
+        data.fpBusy = true;
+        var rows = allRows().slice(-MICRO_CANDLES);
+        if (rows.length) {
+          data.fpTick = niceStep(median(rows.map(function (r) { return r[2] - r[3]; })) / 16);
+          spotSince(m.fp, rows[0][0]).then(function (kl) {
+            if (microData !== data || !data.fpTick) return;
+            var into = {}; fpBuild(kl, data.fpTick, into); data.fp = into; data.fpBusy = false; microDraw();
+          }).catch(function () { data.fpBusy = false; });
+        } else data.fpBusy = false;
+      }
+      if (indPrefs.tpo && m.tpo && !data.tpo && !data.tpoBusy) {
+        data.tpoBusy = true;
+        var start = sessionOf(now, m.ses);
+        for (var i = 1; i < TPO_SESSIONS; i++) start = sessionOf(start - 1, m.ses);
+        spotSince(m.tpo, start).then(function (kl) {
+          if (microData !== data || !kl.length) { data.tpoBusy = false; return; }
+          var bySes = {};
+          kl.forEach(function (k) { var s = sessionOf(Number(k[0]) / 1000, m.ses), S = bySes[s] || (bySes[s] = [Infinity, -Infinity]); S[0] = Math.min(S[0], Number(k[3])); S[1] = Math.max(S[1], Number(k[2])); });
+          data.tpoTick = niceStep(median(Object.keys(bySes).map(function (s) { return bySes[s][1] - bySes[s][0]; })) / 28);
+          var into = {}; if (data.tpoTick) tpoBuild(kl, data.tpoTick, m.ses, into);
+          data.tpo = into; data.tpoBusy = false; microDraw();
+        }).catch(function () { data.tpoBusy = false; });
+      }
+      clearInterval(microTimer);
+      microTimer = setInterval(function () {
+        if (destroyed || (!indPrefs.fp && !indPrefs.tpo) || microData !== data) return;
+        var t = Date.now() / 1000;
+        if (data.fp && data.fpTick) spotSince(m.fp, candleOf(t) - STEP[state.tf]).then(function (kl) { if (microData === data) { fpBuild(kl, data.fpTick, data.fp); microDraw(); } }).catch(function () {});
+        if (data.tpo && data.tpoTick) spotSince(m.tpo, sessionOf(t, m.ses)).then(function (kl) { if (microData === data) { tpoBuild(kl, data.tpoTick, m.ses, data.tpo); microDraw(); } }).catch(function () {});
+      }, 60000);
+    }
+    function microDraw() { if (micro.requestUpdate) micro.requestUpdate(); }
+    function microOn() {
+      if (!indPrefs.fp && !indPrefs.tpo) { clearInterval(microTimer); microTimer = null; microDraw(); return; }
+      if (microData.key !== microKey() || (indPrefs.fp && !microData.fp) || (indPrefs.tpo && MICRO[state.tf] && MICRO[state.tf].tpo && !microData.tpo)) loadMicro();
+      microDraw();
+    }
+    function shortNum(v) { var a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(1) + "B" : a >= 1e6 ? (v / 1e6).toFixed(1) + "M" : a >= 1e3 ? (v / 1e3).toFixed(a >= 1e4 ? 0 : 1) + "K" : v.toFixed(0); }
+    var micro = { chart: null, series: null, requestUpdate: null };
+    function microCanvas(top) {
+      return function (target) {
+        var data = microData; if (!micro.chart || !micro.series || data.key !== microKey()) return;
+        var ts = micro.chart.timeScale(), sr = micro.series, P = pal(), spacing = ts.options().barSpacing || 6;
+        var X = function (t) { var l = eventMarks.logical(t); return l === null ? null : ts.logicalToCoordinate(l); };
+        target.useMediaCoordinateSpace(function (scope) {
+          var ctx = scope.context, W = scope.mediaSize.width;
+          if (indPrefs.tpo && data.tpo && data.tpoTick && !top) {
+            var m = MICRO[state.tf], tick = data.tpoTick, list = [], maxC = 1;
+            Object.keys(data.tpo).forEach(function (s) {
+              s = Number(s); var S = data.tpo[s];
+              if (S.poc == null || (replayAt !== null && sessionAfter(s, m.ses) > replayAt)) return;
+              var x0 = X(s), x1 = X(sessionAfter(s, m.ses));
+              if (x0 === null || x1 === null || x1 < 0 || x0 > W) return;
+              list.push([x0, x1, S]); Object.keys(S.counts).forEach(function (i) { maxC = Math.max(maxC, S.counts[i]); });
+            });
+            list.forEach(function (it) {
+              var x0 = it[0] - spacing / 2, S = it[2], u = Math.min(12, (it[1] - it[0]) * 0.92 / maxC);
+              var bins = Object.keys(S.counts).map(Number), rowH = Math.abs(sr.priceToCoordinate(0) - sr.priceToCoordinate(tick));
+              var letters = u >= 6 && rowH >= 8;
+              bins.forEach(function (i) {
+                var y0 = sr.priceToCoordinate((i + 1) * tick), y1 = sr.priceToCoordinate(i * tick);
+                if (y0 === null || y1 === null) return;
+                var h = Math.max(1, y1 - y0 - (rowH > 4 ? 1 : 0)), inVa = i >= S.vaLo && i <= S.vaHi;
+                if (letters) {
+                  ctx.font = Math.min(12, Math.floor(rowH - 1)) + "px ui-monospace,Menlo,Consolas,monospace"; ctx.textBaseline = "middle";
+                  ctx.fillStyle = rgba(i === S.poc ? P.goldRgb : inVa ? P.inkRgb : P.mutedRgb, i === S.poc ? 0.95 : inVa ? 0.85 : 0.55);
+                  S.letters[i].forEach(function (p, j) { ctx.fillText(TPO_LETTERS.charAt(p % TPO_LETTERS.length), x0 + j * u, y0 + h / 2); });
+                } else {
+                  ctx.fillStyle = rgba(i === S.poc ? P.goldRgb : inVa ? P.inkRgb : P.mutedRgb, i === S.poc ? 0.6 : inVa ? 0.38 : 0.22);
+                  ctx.fillRect(x0, y0, S.counts[i] * u, h);
+                }
+              });
+              var py = sr.priceToCoordinate((S.poc + 0.5) * tick);
+              if (py !== null) { ctx.strokeStyle = rgba(P.goldRgb, 0.7); ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(it[1] - spacing / 2, py); ctx.stroke(); ctx.setLineDash([]); }
+            });
+          }
+          if (indPrefs.fp && data.fp && data.fpTick && top) {
+            // Rows merge (g at a time) until they are tall enough: 3 px for the bars, 12 px for the figures.
+            var tick1 = data.fpTick, half = spacing * 0.47, rowPx = Math.abs(sr.priceToCoordinate(0) - sr.priceToCoordinate(tick1)) || 1;
+            var figures = spacing >= 64, g = Math.max(1, Math.ceil((figures ? 12 : 3) / rowPx)), ftick = tick1 * g, fRowH = rowPx * g;
+            Object.keys(data.fp).forEach(function (c) {
+              c = Number(c); if (replayAt !== null && c > replayAt) return;
+              var x = X(c), F = data.fp[c]; if (x === null || x < -spacing || x > W + spacing) return;
+              var rows = {}, max = 0, poc = null, best = -1;
+              Object.keys(F.rows).forEach(function (k) { var G = Math.floor(Number(k) / g), r = rows[G] || (rows[G] = [0, 0]); r[0] += F.rows[k][0]; r[1] += F.rows[k][1]; });
+              Object.keys(rows).forEach(function (G) { var r = rows[G]; max = Math.max(max, r[0], r[1]); if (r[0] + r[1] > best) { best = r[0] + r[1]; poc = Number(G); } });
+              if (!max) return;
+              Object.keys(rows).forEach(function (k) {
+                var i = Number(k), r = rows[k], y0 = sr.priceToCoordinate((i + 1) * ftick), y1 = sr.priceToCoordinate(i * ftick);
+                if (y0 === null || y1 === null) return;
+                var h = Math.max(1, y1 - y0 - (fRowH > 4 ? 1 : 0)), a = figures ? 0.28 : i === poc ? 0.8 : 0.5;
+                ctx.fillStyle = rgba(P.downRgb, a); ctx.fillRect(x - r[0] / max * half, y0, r[0] / max * half, h);
+                ctx.fillStyle = rgba(P.upRgb, a); ctx.fillRect(x, y0, r[1] / max * half, h);
+                if (figures) {
+                  ctx.font = Math.min(11, Math.floor(fRowH - 2)) + "px Inter,system-ui,sans-serif"; ctx.textBaseline = "middle";
+                  ctx.fillStyle = P.strong; var mid = y0 + h / 2;
+                  ctx.textAlign = "right"; ctx.fillText(shortNum(r[0]), x - 4, mid);
+                  ctx.textAlign = "left"; ctx.fillText(shortNum(r[1]), x + 4, mid);
+                  ctx.textAlign = "start";
+                }
+              });
+              var py0 = sr.priceToCoordinate((poc + 1) * ftick), py1 = sr.priceToCoordinate(poc * ftick);
+              if (py0 !== null && py1 !== null) { ctx.strokeStyle = P.gold; ctx.lineWidth = 1; ctx.strokeRect(x - half, py0, 2 * half, py1 - py0); }
+            });
+          }
+        });
+      };
+    }
+    candles.attachPrimitive({
+      attached: function (p) { micro.chart = p.chart; micro.series = p.series; micro.requestUpdate = p.requestUpdate; },
+      detached: function () { micro.chart = null; micro.series = null; micro.requestUpdate = null; },
+      updateAllViews: function () {},
+      paneViews: function () {
+        return [{ zOrder: function () { return "bottom"; }, renderer: function () { return { draw: microCanvas(false) }; } },
+          { zOrder: function () { return "top"; }, renderer: function () { return { draw: microCanvas(true) }; } }];
+      }
+    });
     function layoutIndicators() {
       Object.keys(indSeries).forEach(function (key) { chart.removeSeries(indSeries[key]); });
       indSeries = {};
@@ -1921,7 +2126,10 @@ var LiveChart = (function () {
         var next = {};
         Object.keys(indPrefs).forEach(function (k) { next[k] = !!(prefs && prefs[k]); });
         if (destroyed || Object.keys(next).every(function (k) { return next[k] === indPrefs[k]; })) return;
+        var fpNow = next.fp && !indPrefs.fp;
         indPrefs = next; layoutIndicators();
+        // Footprint needs room: turning it on zooms to the last MICRO_CANDLES / 1.5 candles (zoom in further for figures).
+        if (fpNow) { var nRows = allRows().length; if (nRows) chart.timeScale().setVisibleLogicalRange({ from: nRows - MICRO_CANDLES / 1.5, to: nRows + 1 }); }
       },
       // What the drawing tools (assets/chart-draw.js) need: the chart, the candle series (drawings sit on the price
       // pane), the container, the candle times, the candle length and a key for the pair and timeframe shown.

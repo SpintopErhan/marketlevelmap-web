@@ -195,6 +195,19 @@ each, for the pair's USDT perpetual, fetched in the browser when turned on, back
 Open interest and long/short stay on Bybit (Binance keeps 30 days of them); Binance has no liquidation history.
 Weeks come from days. A page that fails ends the walk with what came before it. OKX's statistics are not open to
 browsers; nothing for the tokenized stocks. The live flow page keeps its own live derivatives panels.
+
+**Footprint and TPO** (trial, 16 Dec 2026; `assets/live-chart.js`, "Footprint and TPO"; `fp` and `tpo` in
+`mlm-indicators-v1`; keep or drop after use): drawn on the price pane from Binance spot klines of a smaller interval
+fetched in the browser, refreshed every minute; nothing for the tokenized stocks.
+- **Footprint**: the last 40 candles, each candle's volume by price (1H from 1m klines, 4H from 5m, 1D from 30m, 1W
+  from 4h), taker sells to the left of the candle and buys to the right, scaled per candle, the busiest row (POC)
+  outlined in gold. Each small kline's volume is spread evenly over its low-high: an approximation at that
+  resolution, not the trade tape (Binance's trades are too many to fetch in a browser). Rows merge on screen until
+  readable; sell and buy figures appear when a candle is 64 px wide or more. Turning it on zooms to the last ~27
+  candles.
+- **TPO profile**: per session (1H and 4H charts: the UTC day from 30-minute periods; 1D: the week from 4-hour
+  periods; none on 1W) how many periods traded at each price, the last 20 sessions; POC gold with a dashed line,
+  the value area (70 % of the periods around the POC) blue, letters (A, B, ... per period) when zoomed in.
 5. **Play Store app (TWA)** — once notifications work (after 3).
 6. **Replay** — wind the analysis chart back to a date and step the candles forward one by one, to see how a zone
    worked. Entirely in the browser.
@@ -537,11 +550,14 @@ Earlier sections, kept as they were:
    the summary lines link `market-map#fed`.
 - **ETF flows** (`#etf`): BTC, ETH and the other coins together: the latest US trading day's net flow, the five
    days' sum and five bars (each box on its own scale), from `/api/etf-flows?asset=ALL`, linking to `/etf`.
-- **Performance** (`#performans`): every crypto asset (PAXG and tokenized stocks left out) over 1 week, 1 month,
+- **Performance** (`#performans`): every crypto asset (PAXG left out; tokenized stocks on their own tab) over 1 week, 1 month,
    3 months and 1 year: from the close N days ago (`back.d7/d30/d90/d365` of `/api/closed-changes`, which now also
    reads last year's daily file) to the live price (MLMQuotes, else the last close); "vs BTC" (default) or in dollars
    (kept in `mlm-perf-mode`); BTC first, in dollars, as the reference; sortable by a column (1 month, descending, by
    default); colour full at 10 / 20 / 40 / 80 %.
+   Tokenized stocks tab (16 Dec 2026; "Crypto" / "Tokenized stocks", kept in `mlm-perf-group`): the same columns for
+   the tokenized stocks from the same `back` closes, always in dollars (the BTC switch hidden, no reference row); the
+   closes are the token's daily closes (it trades around the clock), not the exchange's. Shown only when there are any. A column with no figure in any row is left out (no stock has a year yet).
 - **Market context** (`#genel`): the card moved here from the home page (`data-mctx="card"`, two columns).
 
  The closed-period requests carry `&v=3` (a new URL each time their content grows,
