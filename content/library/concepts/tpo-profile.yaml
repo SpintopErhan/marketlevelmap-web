@@ -1,0 +1,157 @@
+id: tpo-profile
+kind: volume-volatility
+order: 45
+related: [volume-profile, range-and-consolidation, support-and-resistance, footprint]
+example: null
+updated: 2026-12-16
+
+tr:
+  slug: tpo-profili
+  name: TPO profili (zamana göre fiyat profili)
+  alt_name: TPO profile
+  summary: >-
+    TPO profili, bir oturum boyunca fiyatın her seviyede kaç zaman dilimi geçirdiğini sayar. Hacim profili
+    hacmi sayarken TPO zamanı sayar: piyasanın en çok nerede vakit geçirdiğini ve neyi adil fiyat
+    olarak kabul ettiğini gösterir.
+  sections:
+    - type: text
+      id: definition
+      title: TPO nedir?
+      paragraphs:
+        - >-
+          TPO, "time price opportunity" (zaman-fiyat fırsatı) kısaltmasıdır. Oturum eşit dilimlere bölünür
+          (örneğin günü 30 dakikalık 48 dilime). Fiyat bir dilimde hangi seviyelere dokunduysa o seviyelere
+          **bir harf** konur: ilk dilim A, ikinci B ve böyle devam eder.
+        - >-
+          Harfler yan yana dizilince her fiyatın yanında kaç dilim işlem gördüğü okunur. Uzun satırlar
+          fiyatın çok zaman geçirdiği, kısa satırlar hızla geçilen fiyatlardır.
+    - type: bullets
+      id: terms
+      title: Temel terimler
+      items:
+        - text: "**POC:** en çok dilimin işlem gördüğü fiyat; oturumun en çok kabul gören fiyatı."
+          marker: accent
+        - text: "**Değer alanı:** POC'nin çevresinde dilimlerin %70'inin toplandığı aralık. Üst sınırı VAH, alt sınırı VAL."
+          marker: neutral
+        - text: "**Tek harfli uçlar:** yalnızca bir dilimin dokunduğu fiyatlar; piyasanın orada hızla reddedildiğini gösterebilir."
+          marker: neutral
+    - type: scenarios
+      id: shapes
+      title: Profilin biçimi
+      intro: Biçim, oturumun nasıl geçtiğini anlatır; sonraki oturumu belirlemez.
+      items:
+        - title: Dengeli (çan biçimi)
+          tone: neutral
+          text: Dilimler ortada toplanmış, iki uç da ince. Piyasa bir fiyatı kabul etmiş, dengede.
+        - title: Yukarı uzanan
+          tone: up
+          text: Profil yukarı doğru uzamış, POC üst yarıda. Oturum boyunca fiyat yukarıda kabul görmüş.
+        - title: Aşağı uzanan
+          tone: down
+          text: Profil aşağı doğru uzamış, POC alt yarıda. Oturum boyunca fiyat aşağıda kabul görmüş.
+    - type: limits
+      shows:
+        - Fiyatın bir oturumda en çok zaman geçirdiği seviyeleri
+        - Oturumun kabul gören aralığını (değer alanı)
+        - Hızla reddedilen fiyatları (ince uçlar)
+      not_proves:
+        - Fiyatın yönünü; dengeli bir oturumdan iki yöne de çıkılabilir
+        - Hacmi; uzun bir satır az hacimle de oluşabilir
+        - Önceki POC'nin bir sonraki oturumda tepki vereceğini
+    - type: zones
+      paragraphs:
+        - >-
+          Analiz grafiğinde **Göstergeler → TPO profili**, 1H ve 4H grafikte her UTC gününü 30 dakikalık
+          dilimlerle, 1D grafikte her haftayı 4 saatlik dilimlerle son 20 oturum için çizer. POC altın
+          renkli ve kesik çizgili, değer alanı mavi; yaklaşınca dilim harfleri görünür. Bir Kritik Bölgenin
+          bir oturumun değer alanıyla ya da POC'siyle örtüşmesi, o fiyatların kabul gördüğünü gösteren ek
+          bir bilgidir; bölgenin tutacağını garanti etmez.
+  confusions:
+    - id: volume-profile
+      text: Hacim profili her fiyatta ne kadar işlem yapıldığını sayar; TPO profili fiyatın her seviyede kaç zaman dilimi geçirdiğini sayar.
+  key_points:
+    - TPO profili fiyatın her seviyede geçirdiği zamanı sayar.
+    - POC en çok dilimin işlem gördüğü fiyattır.
+    - Değer alanı dilimlerin %70'inin toplandığı aralıktır.
+    - Biçim oturumu anlatır, sonrakini belirlemez.
+  svg_labels:
+    poc: POC
+    value_area: Değer alanı (%70)
+    single: Tek harfli uç
+  svg_alt: "TPO profili çizimi: fiyat satırları boyunca A'dan H'ye harf dizileri; ortadaki en uzun satır POC olarak işaretli, çevresindeki satırlar değer alanı olarak gölgeli, üst uçta tek harfli satırlar"
+  svg_caption: Her harf fiyatın o seviyeye dokunduğu bir zaman dilimidir. En uzun satır POC, gölgeli aralık değer alanıdır.
+
+en:
+  slug: tpo-profile
+  name: TPO profile (price profile by time)
+  summary: >-
+    A TPO profile counts how many time periods price spent at each level during a session. Where a volume
+    profile counts volume, a TPO profile counts time: it shows where the market spent the most time and what
+    it accepted as fair price.
+  sections:
+    - type: text
+      id: definition
+      title: What is a TPO?
+      paragraphs:
+        - >-
+          TPO stands for "time price opportunity". The session is cut into equal periods (for example the day
+          into 48 periods of 30 minutes). Each level price touched in a period gets **one letter**: the first
+          period A, the second B and so on.
+        - >-
+          Lined up, the letters show how many periods traded at each price. Long rows are prices where price
+          spent a lot of time; short rows are prices it passed quickly.
+    - type: bullets
+      id: terms
+      title: Key terms
+      items:
+        - text: "**POC:** the price traded in the most periods; the session's most accepted price."
+          marker: accent
+        - text: "**Value area:** the range around the POC holding 70% of the periods. Its top is the VAH, its bottom the VAL."
+          marker: neutral
+        - text: "**Single-letter tails:** prices touched in one period only; they can show price was rejected there quickly."
+          marker: neutral
+    - type: scenarios
+      id: shapes
+      title: The profile's shape
+      intro: The shape describes how the session went; it does not decide the next one.
+      items:
+        - title: Balanced (bell shape)
+          tone: neutral
+          text: Periods gather in the middle and both ends are thin. The market accepted a price and is in balance.
+        - title: Stretching up
+          tone: up
+          text: The profile stretches upward, POC in the upper half. Price was accepted higher through the session.
+        - title: Stretching down
+          tone: down
+          text: The profile stretches downward, POC in the lower half. Price was accepted lower through the session.
+    - type: limits
+      shows:
+        - The levels where price spent the most time in a session
+        - The session's accepted range (value area)
+        - Prices rejected quickly (thin tails)
+      not_proves:
+        - The direction of price; a balanced session can be left either way
+        - Volume; a long row can form on little volume
+        - That a past POC will draw a reaction in the next session
+    - type: zones
+      paragraphs:
+        - >-
+          On the analysis chart, **Indicators → TPO profile** draws the last 20 sessions: on 1H and 4H charts
+          each UTC day from 30-minute periods, on 1D each week from 4-hour periods. The POC is gold with a
+          dashed line, the value area blue; zooming in shows the period letters. A Critical Zone overlapping a
+          session's value area or POC is extra information that those prices were accepted; it does not
+          guarantee that the zone holds.
+  confusions:
+    - id: volume-profile
+      text: A volume profile counts how much traded at each price; a TPO profile counts how many time periods price spent at each level.
+  key_points:
+    - A TPO profile counts the time price spent at each level.
+    - The POC is the price traded in the most periods.
+    - The value area holds 70% of the periods.
+    - The shape describes the session, it does not decide the next.
+  svg_labels:
+    poc: POC
+    value_area: Value area (70%)
+    single: Single-letter tail
+  svg_alt: "TPO profile drawing: rows of letters A to H along price levels; the longest row in the middle marked POC, the rows around it shaded as the value area, single-letter rows at the top end"
+  svg_caption: Each letter is a time period in which price touched that level. The longest row is the POC, the shaded range the value area.

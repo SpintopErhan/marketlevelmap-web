@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <line class="s-guide" x1="40" y1="170" x2="530" y2="170" stroke-width="1.2"/>
+  <text class="t-label t-mono" x="24" y="174" font-size="12">{{zero}}</text>
+  <rect class="f-up" x="50" y="162" width="16" height="8" opacity="0.8"/>
+  <rect class="f-up" x="74" y="156" width="16" height="14" opacity="0.8"/>
+  <rect class="f-up" x="98" y="160" width="16" height="10" opacity="0.8"/>
+  <rect class="f-up" x="122" y="148" width="16" height="22" opacity="0.8"/>
+  <rect class="f-up" x="146" y="140" width="16" height="30" opacity="0.8"/>
+  <rect class="f-up" x="170" y="144" width="16" height="26" opacity="0.8"/>
+  <rect class="f-up" x="194" y="126" width="16" height="44" opacity="0.8"/>
+  <rect class="f-up" x="218" y="110" width="16" height="60" opacity="0.8"/>
+  <rect class="f-up" x="242" y="118" width="16" height="52" opacity="0.8"/>
+  <rect class="f-up" x="266" y="100" width="16" height="70" opacity="0.8"/>
+  <rect class="f-up" x="290" y="130" width="16" height="40" opacity="0.8"/>
+  <rect class="f-up" x="314" y="152" width="16" height="18" opacity="0.8"/>
+  <rect class="f-down" x="338" y="170" width="16" height="10" opacity="0.8"/>
+  <rect class="f-down" x="362" y="170" width="16" height="24" opacity="0.8"/>
+  <rect class="f-down" x="386" y="170" width="16" height="36" opacity="0.8"/>
+  <rect class="f-down" x="410" y="170" width="16" height="30" opacity="0.8"/>
+  <rect class="f-down" x="434" y="170" width="16" height="48" opacity="0.8"/>
+  <rect class="f-down" x="458" y="170" width="16" height="40" opacity="0.8"/>
+  <rect class="f-down" x="482" y="170" width="16" height="22" opacity="0.8"/>
+  <rect class="f-down" x="506" y="170" width="16" height="12" opacity="0.8"/>
+  <text class="t-up" x="60" y="70" font-size="12">{{premium}}</text>
+  <text class="t-down" x="300" y="250" font-size="12">{{discount}}</text>
+</svg>

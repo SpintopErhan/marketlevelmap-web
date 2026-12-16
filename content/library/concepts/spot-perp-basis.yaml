@@ -1,0 +1,133 @@
+id: spot-perp-basis
+kind: order-flow
+order: 45
+related: [funding-rate, open-interest, cvd, long-short-ratio]
+example: null
+updated: 2026-12-16
+
+tr:
+  slug: spot-vadeli-fark
+  name: Spot–vadeli fark (baz)
+  alt_name: Spot–perp basis
+  summary: >-
+    Spot–vadeli fark, vadeli kontratın fiyatının spot fiyattan yüzde olarak ne kadar yukarıda ya da aşağıda
+    olduğudur. Talebin daha çok vadeli piyasadan mı, spot piyasadan mı geldiğini gösterir.
+  sections:
+    - type: text
+      id: definition
+      title: Spot–vadeli fark nedir?
+      paragraphs:
+        - >-
+          Aynı varlık hem spot piyasada hem vadeli kontratta işlem görür. İkisinin fiyatı çok yakındır ama
+          aynı değildir. **Fark (baz) = vadeli fiyat / spot fiyat − 1**, yüzde olarak.
+        - >-
+          Fark **pozitifse** vadeli spotun üstündedir (prim); vadeli tarafta alış istekli. **Negatifse**
+          vadeli spotun altındadır (iskonto); vadeli tarafta satış ağır basıyor ya da spot daha güçlü.
+          Süresiz kontratlarda fonlama oranı bu farkı sıfıra doğru çeker.
+    - type: scenarios
+      id: readings
+      title: Nasıl okunur?
+      intro: Fark kimin acele ettiğini anlatır; tek başına yön göstermez.
+      items:
+        - title: Prim büyüyor
+          tone: down
+          text: Vadeli spottan hızla uzaklaşıyor; hareketi kaldıraçlı alışlar taşıyor olabilir. Bu tür hareketler pozisyon kapanınca hızla sönebilir.
+        - title: Fark sıfır civarında
+          tone: neutral
+          text: Spot ve vadeli birlikte hareket ediyor; belirgin bir dengesizlik yok.
+        - title: Fiyat yükselirken iskonto
+          tone: up
+          text: Fiyat yükselirken vadeli spotun altında kalıyor; yükselişi spot alışlar taşıyor olabilir.
+    - type: limits
+      shows:
+        - Vadeli piyasanın spota göre primli mi iskontolu mu olduğunu
+        - Talebin daha çok hangi piyasadan geldiğini
+      not_proves:
+        - Fiyatın yönünü; prim ve iskonto uzun süre kalabilir
+        - Tek bir borsanın dışını; fark izlenen borsanın spot ve vadeli fiyatından hesaplanır
+        - Kalıcı bir farkın anlamını; iki farklı borsa karşılaştırılırsa aradaki sabit fark da sayıya girer
+    - type: zones
+      paragraphs:
+        - >-
+          Analiz grafiğinde **Göstergeler → Spot-vadeli fark**, her mumun Binance vadeli kapanışını aynı
+          mumun Binance spot kapanışıyla karşılaştırır (Binance vadeliye erişilemeyen yerde Bybit vadeli
+          kullanılır; o zaman iki borsa arasındaki küçük sabit fark da sayıya girer). Pozitif çubuklar
+          yeşil, negatifler kırmızıdır. Bir Kritik Bölgedeki hareketin prim büyürken mi, spot önde giderken
+          mi olduğu, hareketin kimin tarafından taşındığını gösterir; sonucunu belirlemez.
+  confusions:
+    - id: funding-rate
+      text: Fonlama, longlar ile shortlar arasındaki dönemsel ödemedir; spot–vadeli fark iki fiyat arasındaki anlık farktır. Fonlama bu farkı kapatmaya çalışır.
+  key_points:
+    - Fark vadeli fiyatın spot fiyattan yüzde sapmasıdır.
+    - Pozitif fark prim, negatif fark iskontodur.
+    - Talebin hangi piyasadan geldiğini anlatır.
+    - Tek başına yön göstermez.
+  svg_labels:
+    zero: "0"
+    premium: Prim (vadeli üstte)
+    discount: İskonto (vadeli altta)
+  svg_alt: "Spot–vadeli fark çizimi: sıfır çizgisinin üstünde büyüyen yeşil çubuklar (prim), sonra sıfırın altında kırmızı çubuklar (iskonto)"
+  svg_caption: Her çubuk bir mumun kapanışındaki farktır. Sıfırın üstü vadelinin primli, altı iskontolu olduğu mumlardır.
+
+en:
+  slug: spot-perp-basis
+  name: Spot–perp basis
+  summary: >-
+    The spot–perp basis is how far, in percent, the futures price is above or below the spot price. It shows
+    whether demand comes more from the futures market or from the spot market.
+  sections:
+    - type: text
+      id: definition
+      title: What is the basis?
+      paragraphs:
+        - >-
+          The same asset trades both on the spot market and as a futures contract. The two prices are very
+          close but not equal. **Basis = futures price / spot price − 1**, in percent.
+        - >-
+          A **positive** basis means futures trade above spot (a premium); buyers are eager on the futures
+          side. A **negative** basis means futures trade below spot (a discount); selling weighs on futures
+          or spot is stronger. On perpetual contracts, funding pulls the basis back toward zero.
+    - type: scenarios
+      id: readings
+      title: How to read it
+      intro: The basis tells who is in a hurry; alone it does not show direction.
+      items:
+        - title: Premium growing
+          tone: down
+          text: Futures pull away from spot fast; leveraged buying may be carrying the move. Such moves can fade quickly once positions close.
+        - title: Basis around zero
+          tone: neutral
+          text: Spot and futures move together; no clear imbalance.
+        - title: Discount while price rises
+          tone: up
+          text: Price rises while futures stay below spot; spot buying may be carrying the rise.
+    - type: limits
+      shows:
+        - Whether futures trade at a premium or a discount to spot
+        - Which market demand comes from more
+      not_proves:
+        - The direction of price; a premium or discount can last a long time
+        - Anything beyond one exchange; the basis is worked out from the watched exchange's spot and futures prices
+        - What a lasting gap means; comparing two exchanges adds their constant price gap to the figure
+    - type: zones
+      paragraphs:
+        - >-
+          On the analysis chart, **Indicators → Spot–perp basis** compares each candle's Binance futures
+          close with the same candle's Binance spot close (where Binance futures cannot be reached, Bybit's
+          perpetual is used; the small constant gap between the two exchanges then joins the figure). Positive
+          bars are green, negative red. Whether a move in a Critical Zone comes with a growing premium or with
+          spot in the lead shows who carries it; it does not decide its outcome.
+  confusions:
+    - id: funding-rate
+      text: Funding is a periodic payment between longs and shorts; the basis is the gap between two prices at a moment. Funding works to close that gap.
+  key_points:
+    - The basis is the futures price's percentage gap to spot.
+    - A positive basis is a premium, a negative one a discount.
+    - It tells which market demand comes from.
+    - Alone it does not show direction.
+  svg_labels:
+    zero: "0"
+    premium: Premium (futures above)
+    discount: Discount (futures below)
+  svg_alt: "Spot–perp basis drawing: green bars growing above the zero line (premium), then red bars below zero (discount)"
+  svg_caption: Each bar is one candle's gap at its close. Above zero futures trade at a premium, below zero at a discount.

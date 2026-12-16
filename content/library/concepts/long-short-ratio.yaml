@@ -1,0 +1,134 @@
+id: long-short-ratio
+kind: order-flow
+order: 55
+related: [funding-rate, open-interest, liquidations, market-cycle-psychology]
+example: null
+updated: 2026-12-16
+
+tr:
+  slug: long-short-orani
+  name: Long/short oranı
+  alt_name: Long/short ratio
+  summary: >-
+    Long/short oranı, bir vadeli kontratta long pozisyonu olan hesapların short pozisyonu olan hesaplara
+    oranıdır. Kalabalığın hangi tarafta durduğunu gösterir; pozisyonların büyüklüğünü göstermez.
+  sections:
+    - type: text
+      id: definition
+      title: Long/short oranı nedir?
+      paragraphs:
+        - >-
+          Borsa, kontratta açık pozisyonu olan hesapları sayar ve long tarafta olanları short tarafta
+          olanlara böler. Oran **1'in üstündeyse** long hesaplar, **altındaysa** short hesaplar daha çoktur.
+        - >-
+          Oran hesap sayısına dayanır, para miktarına değil. Az sayıda büyük short ile çok sayıda küçük long
+          aynı anda olabilir: oran yüksek görünür ama paranın çoğu short tarafta durabilir.
+    - type: scenarios
+      id: readings
+      title: Nasıl okunur?
+      intro: Oran tek başına yön göstermez; kalabalığın nerede toplandığını anlatır.
+      items:
+        - title: Oran yüksek ve artıyor
+          tone: down
+          text: Hesapların çoğu long. Fiyat düşerse bu pozisyonların kapanması düşüşü hızlandırabilir.
+        - title: Oran 1 civarında
+          tone: neutral
+          text: Hesaplar iki tarafa dengeli dağılmış; belirgin bir kalabalık yok.
+        - title: Oran düşük ve azalıyor
+          tone: up
+          text: Hesapların çoğu short. Fiyat yükselirse short kapanışları yükselişi hızlandırabilir.
+    - type: limits
+      shows:
+        - Hesapların hangi tarafta kalabalıklaştığını
+        - Kalabalığın fiyata göre nasıl değiştiğini
+      not_proves:
+        - Fiyatın yönünü; kalabalık taraf uzun süre haklı da çıkabilir
+        - Pozisyonların büyüklüğünü; oran hesap sayısıdır
+        - Tüm piyasayı; her borsanın oranı kendi hesaplarından çıkar
+    - type: zones
+      paragraphs:
+        - >-
+          Analiz grafiğinde **Göstergeler → Long/short oranı**, paritenin USDT vadeli kontratının hesap
+          oranını (Bybit) son 1000 mum için ayrı bir panelde çizer; 1'de kesik bir çizgi vardır. Fiyat bir
+          Kritik Bölgeye yaklaşırken oranın bir tarafa yığılması, bölgede bir hareket olursa pozisyon
+          kapanışlarının onu hızlandırabileceğine işaret eder.
+  confusions:
+    - id: funding-rate
+      text: Fonlama oranı pozisyon taşımanın maliyetidir ve paranın ağırlığını yansıtır; long/short oranı yalnızca hesap sayısını karşılaştırır.
+    - id: open-interest
+      text: Açık pozisyon toplam pozisyon büyüklüğünü gösterir; long/short oranı bu pozisyonların hesaplara göre hangi tarafta olduğunu.
+  key_points:
+    - Long/short oranı long hesapların short hesaplara oranıdır.
+    - 1'in üstü daha çok long hesap, altı daha çok short hesap demektir.
+    - Hesap sayısıdır, para miktarı değildir.
+    - Uç değerler kalabalığa işaret eder, yöne değil.
+  svg_labels:
+    one: "1"
+    ratio: Long/short oranı
+    crowded: Long kalabalığı
+  svg_alt: "Long/short oranı çizimi: 1 seviyesinde kesik yatay bir çizgi; oran çizgisi önce 1 civarında, sonra belirgin biçimde yükseliyor ve tepe long kalabalığı olarak işaretli"
+  svg_caption: Oran 1'in üstüne çıktıkça long tarafta daha çok hesap toplanır. Bu bir kalabalık okumasıdır, yön tahmini değildir.
+
+en:
+  slug: long-short-ratio
+  name: Long/short ratio
+  summary: >-
+    The long/short ratio is the number of accounts holding a long position on a futures contract divided by
+    the number holding a short one. It shows which side the crowd stands on; it does not show how large the
+    positions are.
+  sections:
+    - type: text
+      id: definition
+      title: What is the long/short ratio?
+      paragraphs:
+        - >-
+          The exchange counts the accounts with an open position on the contract and divides those on the
+          long side by those on the short side. **Above 1** more accounts are long, **below 1** more are short.
+        - >-
+          The ratio is based on the number of accounts, not on money. A few large shorts and many small longs
+          can exist at once: the ratio looks high while most of the money is on the short side.
+    - type: scenarios
+      id: readings
+      title: How to read it
+      intro: The ratio alone does not show direction; it tells where the crowd gathers.
+      items:
+        - title: High and rising
+          tone: down
+          text: Most accounts are long. If price falls, these positions closing can speed the fall up.
+        - title: Around 1
+          tone: neutral
+          text: Accounts are spread evenly over both sides; no clear crowd.
+        - title: Low and falling
+          tone: up
+          text: Most accounts are short. If price rises, shorts closing can speed the rise up.
+    - type: limits
+      shows:
+        - Which side accounts are crowding on
+        - How the crowd changes with price
+      not_proves:
+        - The direction of price; the crowded side can be right for a long time
+        - The size of positions; the ratio counts accounts
+        - The whole market; each exchange's ratio comes from its own accounts
+    - type: zones
+      paragraphs:
+        - >-
+          On the analysis chart, **Indicators → Long/short ratio** draws the account ratio of the pair's USDT
+          perpetual (Bybit) for the last 1000 candles in its own pane, with a dashed line at 1. The ratio piling
+          up on one side as price nears a Critical Zone suggests that, if the zone produces a move, positions
+          closing could speed it up.
+  confusions:
+    - id: funding-rate
+      text: Funding is the cost of holding a position and reflects the weight of money; the long/short ratio only compares numbers of accounts.
+    - id: open-interest
+      text: Open interest shows the total size of positions; the long/short ratio shows which side those positions are on, by account.
+  key_points:
+    - The long/short ratio is long accounts divided by short accounts.
+    - Above 1 means more long accounts, below 1 more short accounts.
+    - It counts accounts, not money.
+    - Extremes point to crowding, not to direction.
+  svg_labels:
+    one: "1"
+    ratio: Long/short ratio
+    crowded: Crowded longs
+  svg_alt: "Long/short ratio drawing: a dashed horizontal line at 1; the ratio line moves around 1, then rises clearly, its peak marked as crowded longs"
+  svg_caption: As the ratio climbs above 1, more accounts gather on the long side. This reads crowding, not direction.

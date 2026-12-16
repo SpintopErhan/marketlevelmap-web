@@ -1,0 +1,177 @@
+id: footprint
+kind: order-flow
+order: 25
+related: [cvd, volume-profile, order-book, liquidity-sweep]
+example: null
+updated: 2026-12-16
+
+tr:
+  slug: footprint-grafik
+  name: Footprint (fiyata göre alış ve satış)
+  alt_name: Footprint chart
+  summary: >-
+    Footprint, bir mumun içindeki hacmi fiyat seviyelerine böler ve her seviyede agresif satışı ve agresif
+    alışı yan yana gösterir. Mumun yalnızca nereden nereye gittiğini değil, hangi fiyatlarda kimin işlem
+    yaptığını okumayı sağlar.
+  sections:
+    - type: text
+      id: definition
+      title: Footprint nedir?
+      paragraphs:
+        - >-
+          Normal bir mum dört fiyat ve bir hacim gösterir. Footprint aynı mumu **fiyat satırlarına** ayırır.
+          Her satırda o fiyatta piyasa emriyle satılan hacim (solda) ve piyasa emriyle alınan hacim (sağda)
+          yazar.
+        - >-
+          Bir satırdaki alış ile satış arasındaki fark o satırın **deltasıdır**. Bütün satırların deltası
+          toplanınca mumun deltası, mumların deltası toplanınca CVD çıkar. Footprint bu toplamın mumun
+          içinde nereden geldiğini gösterir.
+    - type: steps
+      id: how-to-read
+      title: Nasıl okunur?
+      items:
+        - title: En yoğun satırı bul.
+          text: Mumun en çok hacim gören satırı mumun POC'sudur. Hacmin mumun ucunda mı ortasında mı yoğunlaştığı, hareketin nerede karşılandığını anlatır.
+        - title: Uçlara bak.
+          text: Bir tepede çok büyük agresif alış olup fiyat daha yükseğe gidemiyorsa, alışlar orada pasif satıcılarca karşılanmıştır.
+        - title: Seviyeyle birlikte oku.
+          text: Bir destek ya da direnç bölgesindeki mumda hangi tarafın baskın olduğu ve fiyatın buna nasıl tepki verdiği birlikte değerlendirilir.
+    - type: scenarios
+      id: readings
+      title: Sık görülen okumalar
+      intro: Her biri bir okumadır, sonuç değildir.
+      items:
+        - title: Tepede karşılanan alış
+          tone: down
+          text: Mumun üst satırlarında yoğun agresif alış var ama mum aşağıda kapanıyor. Alışlar yukarıda emilmiş olabilir.
+        - title: Dipte karşılanan satış
+          tone: up
+          text: Alt satırlarda yoğun agresif satış var ama mum yukarıda kapanıyor. Satışlar aşağıda emilmiş olabilir.
+        - title: Dengeli mum
+          tone: neutral
+          text: Alış ve satış satırlara dengeli dağılmış, POC ortada. Belirgin bir taraf yok.
+    - type: limits
+      shows:
+        - Bir mumun hacminin hangi fiyatlarda yoğunlaştığını
+        - Her fiyatta agresif alış ile satışın dengesini
+        - Bir seviyede agresif emirlerin karşılanıp karşılanmadığını
+      not_proves:
+        - Fiyatın yönünü; emilme tek başına dönüş anlamına gelmez
+        - Bekleyen (limit) emirlerin niyetini; yalnızca gerçekleşen işlemler sayılır
+        - Tüm piyasayı; footprint izlenen borsanın işlemlerinden çıkar
+    - type: zones
+      paragraphs:
+        - >-
+          Analiz grafiğinde **Göstergeler → Footprint**, son 40 mumu Binance spot verisiyle çizer: satışlar
+          mumun solunda, alışlar sağında, en yoğun satır altın çerçeveli. Grafik açılınca son mumlara yaklaşır;
+          daha da yaklaşınca her satırın satış ve alış rakamları çıkar. Bir Kritik Bölgedeki mumun
+          satırlarına bakmak, bölgede hangi tarafın karşılandığını gösterir; bölgenin tutacağını garanti etmez.
+    - type: box
+      title: Bu sitedeki footprint bir yaklaşıktır
+      text: >-
+        Tam footprint her işlemi tek tek sayar. Bu kadar çok işlemi tarayıcıdan çekmek pratik olmadığı için
+        grafik daha küçük mumları kullanır (1H grafikte 1 dakikalık, 4H'te 5 dakikalık, 1D'de 30 dakikalık,
+        1W'de 4 saatlik) ve her küçük mumun hacmini kendi en düşük–en yüksek aralığına eşit dağıtır. Genel
+        resim doğrudur, tek tek satırlardaki sayılar yaklaşıktır.
+  confusions:
+    - id: volume-profile
+      text: Hacim profili uzun bir dönemin hacmini fiyata göre toplar; footprint bunu tek tek mumlar için yapar ve alışı satıştan ayırır.
+    - id: cvd
+      text: CVD agresif alış ve satışın zaman içindeki toplamıdır; footprint aynı farkı bir mumun içinde fiyata göre gösterir.
+  key_points:
+    - Footprint bir mumun hacmini fiyat satırlarına böler.
+    - Her satırda agresif satış ve agresif alış yan yana yazar.
+    - En yoğun satır mumun POC'sudur.
+    - Uçlarda karşılanan agresif emirler emilmeye işaret edebilir.
+  svg_labels:
+    sells: Satış
+    buys: Alış
+    poc: POC
+    absorbed: Tepede karşılanan alış
+  svg_alt: "Footprint çizimi: iki mum; her mumun solunda kırmızı satış çubukları, sağında yeşil alış çubukları, en uzun satır POC olarak işaretli; ikinci mumun tepesinde büyük alış çubukları var ama mum aşağıda kapanıyor"
+  svg_caption: Her satır bir fiyat aralığıdır. İkinci mumda tepede yoğun agresif alış var ama mum aşağıda kapanıyor; alışlar orada karşılanmış olabilir.
+
+en:
+  slug: footprint-chart
+  name: Footprint (buying and selling by price)
+  summary: >-
+    A footprint splits a candle's volume into price rows and shows aggressive selling and aggressive buying
+    side by side at each one. It shows not only where a candle went but at which prices each side traded.
+  sections:
+    - type: text
+      id: definition
+      title: What is a footprint?
+      paragraphs:
+        - >-
+          A normal candle shows four prices and one volume. A footprint splits the same candle into **price
+          rows**. Each row shows the volume sold with market orders at that price (left) and the volume bought
+          with market orders (right).
+        - >-
+          The difference between buying and selling in a row is that row's **delta**. All rows' deltas add up
+          to the candle's delta, and the candles' deltas add up to CVD. A footprint shows where inside the
+          candle that total came from.
+    - type: steps
+      id: how-to-read
+      title: How to read it
+      items:
+        - title: Find the busiest row.
+          text: The row with the most volume is the candle's POC. Whether volume gathers at the candle's end or its middle tells where the move was met.
+        - title: Look at the ends.
+          text: If a high shows very large aggressive buying but price cannot go higher, the buying was absorbed there by passive sellers.
+        - title: Read it with the level.
+          text: In a candle at a support or resistance zone, which side dominates and how price responds are weighed together.
+    - type: scenarios
+      id: readings
+      title: Common readings
+      intro: Each is a reading, not an outcome.
+      items:
+        - title: Buying absorbed at the top
+          tone: down
+          text: Heavy aggressive buying in the upper rows, but the candle closes low. The buying may have been absorbed above.
+        - title: Selling absorbed at the bottom
+          tone: up
+          text: Heavy aggressive selling in the lower rows, but the candle closes high. The selling may have been absorbed below.
+        - title: Balanced candle
+          tone: neutral
+          text: Buying and selling spread evenly over the rows, POC in the middle. No clear side.
+    - type: limits
+      shows:
+        - At which prices a candle's volume gathered
+        - The balance of aggressive buying and selling at each price
+        - Whether aggressive orders were absorbed at a level
+      not_proves:
+        - The direction of price; absorption alone does not mean a reversal
+        - The intent of resting (limit) orders; only executed trades are counted
+        - The whole market; a footprint comes from the trades of the exchange watched
+    - type: zones
+      paragraphs:
+        - >-
+          On the analysis chart, **Indicators → Footprint** draws the last 40 candles from Binance spot data:
+          selling to the left of each candle, buying to the right, the busiest row outlined in gold. Turning it
+          on zooms to the latest candles; zooming in further shows each row's sell and buy figures. Looking at
+          the rows of a candle in a Critical Zone shows which side was absorbed there; it does not guarantee
+          that the zone holds.
+    - type: box
+      title: The footprint on this site is an approximation
+      text: >-
+        A full footprint counts every trade. Fetching that many trades in a browser is not practical, so the
+        chart uses smaller candles (1-minute on a 1H chart, 5-minute on 4H, 30-minute on 1D, 4-hour on 1W) and
+        spreads each small candle's volume evenly over its own low–high. The overall picture is right; the
+        figures in single rows are approximate.
+  confusions:
+    - id: volume-profile
+      text: A volume profile adds up a long period's volume by price; a footprint does it for single candles and separates buying from selling.
+    - id: cvd
+      text: CVD is aggressive buying minus selling added up over time; a footprint shows the same difference inside one candle, by price.
+  key_points:
+    - A footprint splits a candle's volume into price rows.
+    - Each row shows aggressive selling and buying side by side.
+    - The busiest row is the candle's POC.
+    - Aggressive orders met at the ends can point to absorption.
+  svg_labels:
+    sells: Sells
+    buys: Buys
+    poc: POC
+    absorbed: Buying absorbed at the top
+  svg_alt: "Footprint drawing: two candles; red sell bars to the left of each and green buy bars to the right, the longest row marked POC; the second candle has large buy bars at its top but closes low"
+  svg_caption: Each row is a price range. In the second candle heavy aggressive buying sits at the top, yet the candle closes low; the buying may have been absorbed there.
