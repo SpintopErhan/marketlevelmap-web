@@ -1,9 +1,9 @@
 id: liquidations
 kind: order-flow
 order: 60
-related: [liquidation-map, funding-rate, open-interest, liquidity-sweep, after-sharp-moves]
+related: [liquidation-map, funding-rate, open-interest, liquidity-sweep, after-sharp-moves, long-short-ratio]
 example: null
-updated: 2026-11-13
+updated: 2026-12-16
 
 tr:
   slug: likidasyonlar
@@ -65,6 +65,11 @@ tr:
           pozisyonların zorla kapanmasıyla hızlandığını gösterir. Zincir bittikten sonra fiyatın bölgeye
           geri dönüp dönmediği ayrıca izlenir. Canlı akış sayfasının vadeli modunda likidasyonlar ısı
           haritasında kare olarak ve ayrı bir panelde listelenir.
+        - >-
+          Analiz grafiğinde **Göstergeler → Likidasyonlar (Gate)**, her mumdaki gerçekleşmiş likidasyonları
+          dolar olarak çizer: long likidasyonları sıfırın altında, short likidasyonları üstünde. Veri yalnızca
+          Gate borsasınındır; piyasanın tamamı değil bir örnektir, yine de büyük likidasyon dalgalarının
+          zamanını gösterir.
   confusions:
     - id: liquidity-sweep
       text: Likidite süpürmesi stop emirlerinin tetiklenmesidir; likidasyon kaldıraçlı pozisyonların borsa tarafından kapatılmasıdır. İkisi çoğu zaman aynı hareketin içinde görülür.
@@ -140,6 +145,10 @@ en:
           positions closing by force. Whether price returns to the zone after the chain ends is watched
           separately. In the live flow's futures mode liquidations are drawn as squares on the heatmap and
           listed in their own panel.
+        - >-
+          On the analysis chart, **Indicators → Liquidations (Gate)** draws the realized liquidations of each
+          candle in dollars: long liquidations below zero, short liquidations above. The data is Gate's alone,
+          a sample rather than the whole market, yet it shows when large waves of liquidations happened.
   confusions:
     - id: liquidity-sweep
       text: A liquidity sweep is stop orders being triggered; a liquidation is the exchange closing leveraged positions. Both often appear within the same move.

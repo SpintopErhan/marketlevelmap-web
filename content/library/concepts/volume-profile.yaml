@@ -1,9 +1,9 @@
 id: volume-profile
 kind: volume-volatility
 order: 40
-related: [volume, support-and-resistance, range-and-consolidation, vwap]
+related: [volume, support-and-resistance, range-and-consolidation, vwap, tpo-profile, footprint]
 example: null
-updated: 2026-10-23
+updated: 2026-12-16
 
 tr:
   slug: hacim-profili

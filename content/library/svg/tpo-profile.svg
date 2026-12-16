@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <rect class="f-point" x="96" y="110" width="250" height="122" opacity="0.10"/>
+  <text class="t-label t-mono" x="110" y="50" font-size="14">A</text>
+  <text class="t-label t-mono" x="110" y="70" font-size="14">A</text>
+  <text class="t-label t-mono" x="110" y="90" font-size="14">A</text>
+  <text class="t-label t-mono" x="136" y="90" font-size="14">B</text>
+  <text class="t-label t-mono" x="110" y="110" font-size="14">A</text>
+  <text class="t-label t-mono" x="136" y="110" font-size="14">B</text>
+  <text class="t-label t-mono" x="162" y="110" font-size="14">C</text>
+  <text class="t-label t-mono" x="110" y="130" font-size="14">B</text>
+  <text class="t-label t-mono" x="136" y="130" font-size="14">C</text>
+  <text class="t-label t-mono" x="162" y="130" font-size="14">D</text>
+  <text class="t-label t-mono" x="188" y="130" font-size="14">E</text>
+  <text class="t-label t-mono" x="110" y="150" font-size="14">B</text>
+  <text class="t-label t-mono" x="136" y="150" font-size="14">C</text>
+  <text class="t-label t-mono" x="162" y="150" font-size="14">D</text>
+  <text class="t-label t-mono" x="188" y="150" font-size="14">E</text>
+  <text class="t-label t-mono" x="214" y="150" font-size="14">F</text>
+  <text class="t-label t-mono" x="240" y="150" font-size="14">G</text>
+  <text class="t-accent t-mono" x="110" y="170" font-size="14">C</text>
+  <text class="t-accent t-mono" x="136" y="170" font-size="14">D</text>
+  <text class="t-accent t-mono" x="162" y="170" font-size="14">E</text>
+  <text class="t-accent t-mono" x="188" y="170" font-size="14">F</text>
+  <text class="t-accent t-mono" x="214" y="170" font-size="14">G</text>
+  <text class="t-accent t-mono" x="240" y="170" font-size="14">H</text>
+  <text class="t-label t-mono" x="110" y="190" font-size="14">D</text>
+  <text class="t-label t-mono" x="136" y="190" font-size="14">E</text>
+  <text class="t-label t-mono" x="162" y="190" font-size="14">F</text>
+  <text class="t-label t-mono" x="188" y="190" font-size="14">G</text>
+  <text class="t-label t-mono" x="214" y="190" font-size="14">H</text>
+  <text class="t-label t-mono" x="110" y="210" font-size="14">E</text>
+  <text class="t-label t-mono" x="136" y="210" font-size="14">F</text>
+  <text class="t-label t-mono" x="162" y="210" font-size="14">G</text>
+  <text class="t-label t-mono" x="188" y="210" font-size="14">H</text>
+  <text class="t-label t-mono" x="110" y="230" font-size="14">F</text>
+  <text class="t-label t-mono" x="136" y="230" font-size="14">G</text>
+  <text class="t-label t-mono" x="162" y="230" font-size="14">H</text>
+  <text class="t-label t-mono" x="110" y="250" font-size="14">G</text>
+  <text class="t-label t-mono" x="136" y="250" font-size="14">H</text>
+  <text class="t-label t-mono" x="110" y="270" font-size="14">H</text>
+  <line class="s-accent" x1="96" y1="175" x2="330" y2="175" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text class="t-accent" x="350" y="180" font-size="12">{{poc}}</text>
+  <text class="t-label" x="350" y="130" font-size="12">{{value_area}}</text>
+  <text class="t-label" x="200" y="56" font-size="12">{{single}}</text>
+  <line class="s-guide" x1="140" y1="52" x2="194" y2="52" stroke-width="1"/>
+</svg>

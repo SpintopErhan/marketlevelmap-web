@@ -1590,6 +1590,12 @@ The generated pages are committed, so Pages still has no build step: after chang
 (schema, SVG colour classes, URLs) are in `content/library/README.md`. Each language has its own URL so search
 engines index both; the other pages link to the library in the visitor's language.
 
+**Library links from the chart** (16 Dec 2026): in the analysis chart's Indicators menu every indicator with a
+library page has a small book icon at the end of its row (`IND_LIB` in `bulletin.html`); it opens the page in the
+visitor's language in a new tab, so the chart stays as it is. New pages for the indicators added that day: Footprint
+(`footprint`), TPO profile (`tpo-profile`), Long/short ratio (`long-short-ratio`) and Spot–perp basis
+(`spot-perp-basis`); the CVD, open interest, funding, liquidations pages describe their analysis chart panes.
+
 Weekly events link to the library: a concept with `event_keywords` (and optional `event_countries`) is listed in
 the generated `assets/library-events.json`; `assets/event-links.js` adds a small book icon after an event title on
 the weekly events page and the market page when a keyword appears in the title at the start of a word (case-insensitive, so Turkish suffixes match) and

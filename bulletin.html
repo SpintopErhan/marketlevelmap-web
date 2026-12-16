@@ -419,6 +419,7 @@ table{font-size:14px}
 .ind-menu label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer}
 .ind-menu label:hover{background:var(--panel-2)}
 .ind-menu input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+.ind-menu label{white-space:nowrap}.ind-menu .ind-lib{margin-left:auto;display:inline-flex;width:auto;flex:none;padding:3px;border-radius:4px;color:var(--muted);opacity:.7}.ind-menu .ind-lib:hover,.ind-menu .ind-lib:focus-visible{color:var(--accent);opacity:1;background:none}.ind-menu .ind-lib svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #cmp-menu{width:250px;padding:8px}#cmp-menu .cmp-note{margin:6px 6px 2px;color:var(--muted);font-size:11.5px;line-height:1.45}
 #cmp-menu .cmp-search{width:100%;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:13px}
 #cmp-menu .cmp-search:focus{outline:none;border-color:var(--accent)}
@@ -1224,6 +1225,15 @@ zoomDialog.addEventListener("close",function(){zoomGesture=null;zoomImage.remove
     document.addEventListener("click",closePaMenu);
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){closePaMenu();btn.focus()}});})();
   indMenu.querySelector("input[data-fib]").addEventListener("change",function(e){setFibOn(e.target.checked)});
+  // A book icon after each indicator that has a library page (README "Library links from the chart"); it opens the page in the
+  // visitor's language in a new tab, so the chart stays as it is.
+  var IND_LIB={ema:["hareketli-ortalamalar","moving-averages"],bb:["bollinger-bantlari","bollinger-bands"],st:["supertrend","supertrend"],psar:["parabolic-sar","parabolic-sar"],ichi:["ichimoku","ichimoku"],vwap:["vwap","vwap"],rsi:["rsi","rsi"],srsi:["stokastik-rsi","stochastic-rsi"],macd:["macd","macd"],obv:["obv","obv"],cvd:["cvd-kumulatif-hacim-farki","cvd"],oi:["acik-pozisyon","open-interest"],fund:["fonlama-orani","funding-rate"],lsr:["long-short-orani","long-short-ratio"],basis:["spot-vadeli-fark","spot-perp-basis"],liq:["likidasyonlar","liquidations"],fp:["footprint-grafik","footprint-chart"],tpo:["tpo-profili","tpo-profile"]};
+  function indLibHref(k){var tr=document.getElementById("lang").value==="tr";return(tr?"/tr/kutuphane/":"/en/library/")+IND_LIB[k][tr?0:1]+"/"}
+  function indLibLinks(){indMenu.querySelectorAll("a.ind-lib").forEach(function(a){var tr=document.getElementById("lang").value==="tr";a.href=indLibHref(a.dataset.k);a.title=tr?"Kütüphanede aç":"Open in the library";a.setAttribute("aria-label",a.parentNode.textContent.trim()+" · "+a.title)})}
+  indMenu.querySelectorAll("input[data-ind]").forEach(function(box){var k=box.dataset.ind;if(!IND_LIB[k])return;var a=document.createElement("a");a.className="ind-lib";a.dataset.k=k;a.target="_blank";a.rel="noopener";
+    a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H19"></path><path d="M8 7h7"></path></svg>';
+    a.addEventListener("click",function(e){e.stopPropagation();a.href=indLibHref(k)});box.parentNode.appendChild(a)});
+  indLibLinks();document.getElementById("lang").addEventListener("change",indLibLinks);
   indMenu.querySelectorAll("input[data-ind]").forEach(function(box){box.addEventListener("change",function(){indPrefs[box.dataset.ind]=box.checked;try{localStorage.setItem(IND_KEY,JSON.stringify(indPrefs))}catch(e){}applyIndicators()})});
   document.addEventListener("click",function(){if(!indMenu.hidden)closeIndMenu()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!indMenu.hidden){closeIndMenu();indBtn.focus()}});

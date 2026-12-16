@@ -1,9 +1,9 @@
 id: open-interest
 kind: order-flow
 order: 50
-related: [funding-rate, liquidations, volume, cvd]
+related: [funding-rate, liquidations, volume, cvd, long-short-ratio, spot-perp-basis]
 example: null
-updated: 2026-11-13
+updated: 2026-12-16
 
 tr:
   slug: acik-pozisyon
@@ -57,6 +57,10 @@ tr:
           dönüş olursa çok sayıda pozisyonun etkileneceğini gösterir. Canlı akış sayfasının vadeli
           modunda açık pozisyon fiyatla birlikte çizilir ve son 5 dakikanın birleşimi tek satırla
           tarif edilir; tarayıcının vadeli modunda tüm varlıkların 1 saatlik değişimi görünür.
+        - >-
+          Analiz grafiğinde **Göstergeler → Açık pozisyon**, paritenin USDT vadeli kontratındaki açık
+          pozisyonu (Bybit) dolar olarak son 1000 mum için ayrı bir panelde çizer; böylece bir bölgeye gelişte
+          pozisyonların birikip birikmediği geçmiş mumlarda da okunur.
   confusions:
     - id: volume
       text: Hacim yapılan işlemleri, açık pozisyon açık kalan sözleşmeleri sayar.
@@ -130,6 +134,10 @@ en:
           if the zone breaks or turns price. In the live flow's futures mode open interest is drawn with
           price and the last 5 minutes' combination is described in one line; the scanner's futures mode
           shows every asset's 1-hour change.
+        - >-
+          On the analysis chart, **Indicators → Open interest** draws the open interest of the pair's USDT
+          perpetual (Bybit) in dollars for the last 1000 candles in its own pane, so whether positions built
+          up on the way into a zone can be read on past candles too.
   confusions:
     - id: volume
       text: Volume counts trades made; open interest counts contracts left open.

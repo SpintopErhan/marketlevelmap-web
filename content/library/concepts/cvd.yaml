@@ -1,9 +1,9 @@
 id: cvd
 kind: order-flow
 order: 20
-related: [order-book, divergence, volume, liquidity-heatmap]
+related: [order-book, divergence, volume, liquidity-heatmap, footprint, spot-perp-basis]
 example: null
-updated: 2026-11-13
+updated: 2026-12-16
 
 tr:
   slug: cvd-kumulatif-hacim-farki
@@ -68,6 +68,11 @@ tr:
           itibaren o bölgedeki alış, satış ve CVD'yi ayrıca sayar. Örneğin bir destek bandında CVD
           düşerken fiyat düşmüyorsa satışlar bant içinde karşılanıyordur; bu, bölgenin tuttuğunu
           düşündürür ama garanti değildir.
+        - >-
+          Analiz grafiğinde **Göstergeler → Delta / CVD** iki panel açar: mum başına delta çubukları ve CVD.
+          Spot taraf Binance spot mumlarından, vadeli taraf Binance vadeli mumlarından (erişilemezse OKX)
+          gelir ve turuncu çizgiyle kendi ölçeğinde çizilir. İki CVD'nin ayrıştığı yerlerde spot ve vadeli
+          piyasa farklı yöne bakıyordur. CVD yüklenen ilk mumdan başlar; mutlak değeri değil yönü önemlidir.
     - type: box
       title: Başlangıç noktası
       text: >-
@@ -152,6 +157,12 @@ en:
           Critical Zone from the moment price enters it. For example, if CVD falls in a support band while
           price does not, the selling is being absorbed inside the band; this suggests the zone holds, but
           it is no guarantee.
+        - >-
+          On the analysis chart, **Indicators → Delta / CVD** opens two panes: per-candle delta bars and CVD.
+          The spot side comes from Binance spot candles, the futures side from Binance futures candles (OKX
+          where those cannot be reached) and is drawn as an orange line on its own scale. Where the two CVDs
+          part, the spot and futures markets lean different ways. CVD starts at the first candle loaded; its
+          direction matters, not its level.
     - type: box
       title: Starting point
       text: >-

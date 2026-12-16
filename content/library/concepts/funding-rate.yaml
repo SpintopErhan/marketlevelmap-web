@@ -1,9 +1,9 @@
 id: funding-rate
 kind: order-flow
 order: 40
-related: [open-interest, liquidations, market-cycle-psychology]
+related: [open-interest, liquidations, market-cycle-psychology, spot-perp-basis, long-short-ratio]
 example: null
-updated: 2026-11-13
+updated: 2026-12-16
 
 tr:
   slug: fonlama-orani
@@ -65,6 +65,10 @@ tr:
           bir hareket olursa pozisyon kapanışlarının hareketi hızlandırabileceğine işaret eder. Canlı
           akış sayfasının vadeli modunda fonlama borsa bazında ve ortalama olarak, tarayıcının vadeli
           modunda tüm varlıklar için görünür.
+        - >-
+          Analiz grafiğinde **Göstergeler → Fonlama oranı**, her mumda o mum içinde ödenen fonlamaların
+          ortalamasını (Binance vadeli, erişilemezse Bybit) son 1000 mum için çubuk olarak çizer: pozitif
+          yeşil, negatif kırmızı.
   confusions:
     - id: open-interest
       text: Fonlama pozisyonların hangi tarafa yaslandığını, açık pozisyon ise ne kadar pozisyon açık olduğunu gösterir.
@@ -138,6 +142,10 @@ en:
           Funding reaching extremes on one side as price nears a Critical Zone suggests that, if the zone
           produces a move, positions closing could speed it up. In the live flow's futures mode funding
           shows per venue and on average; in the scanner's futures mode for every asset.
+        - >-
+          On the analysis chart, **Indicators → Funding rate** draws, for each candle, the mean of the
+          fundings paid within it (Binance futures, Bybit where that cannot be reached) as bars for the last
+          1000 candles: positive green, negative red.
   confusions:
     - id: open-interest
       text: Funding shows which way positions lean; open interest shows how many positions are open.
