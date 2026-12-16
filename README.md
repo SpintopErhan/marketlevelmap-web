@@ -173,6 +173,13 @@ One list, in this order (priority set on 20 Nov 2026). Nothing here is built yet
    chart, for the whole history. Uses the same taker buy volume as 2. Candles the chart completes itself already have
    it; for older candles the local program (owner's repository) adds the field to the uploaded candle files — a small
    change the owner makes there, best together with the tokenized-stock work.
+   **Trial (16 Dec 2026):** Indicators → "Delta / CVD (trial)" (`cvd` in `mlm-indicators-v1`): two panes under the
+   chart. Spot: Binance klines fetched in the browser (taker buy quote volume, field 10, against the quote volume,
+   field 7; 5 × 1000 candles back), delta bars and CVD from the first loaded candle. Perpetuals: OKX's USDT swap taker
+   volume in USD through `/api/taker-volume` (`functions/api/taker-volume.js`; OKX gives browsers no CORS there; at most
+   1440 candles; history cached 6 h per location, newest page refetched after a minute; a cold call takes ~11 s),
+   as an orange line in each pane on a scale of its own so the shapes compare. Binance futures is not reachable from
+   every network; Bybit klines carry no taker split. Nothing for the tokenized stocks. Keep or drop after use.
 5. **Play Store app (TWA)** — once notifications work (after 3).
 6. **Replay** — wind the analysis chart back to a date and step the candles forward one by one, to see how a zone
    worked. Entirely in the browser.

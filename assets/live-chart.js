@@ -814,7 +814,7 @@ var LiveChart = (function () {
         { text: "marketlevelmap.com", color: pal().watermark2, fontSize: Math.round(big * 0.4), fontFamily: WATERMARK_FONT, fontStyle: "" }
       ] });
     }
-    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, ichi: false, vwap: false }, indSeries = {};
+    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, ichi: false, vwap: false }, indSeries = {};
     function sizePanes() {
       var panes = chart.panes(), height = container.clientHeight;
       // Stretch factors are relative, so each pane gets its height in pixels and the price pane the rest.
@@ -1154,7 +1154,83 @@ var LiveChart = (function () {
       vwapLine.set(vw);
       if (indSeries.srsiK) { indSeries.srsiK.setData(points(x.srsiK, warm)); indSeries.srsiD.setData(points(x.srsiD, warm)); }
       if (indSeries.obv) indSeries.obv.setData(points(x.obv, 1));
+      if (indSeries.delta) drawFlow(rows);
       drawCompare(rows);
+    }
+    // ---- Candle delta and CVD (trial, README roadmap "Candle delta and CVD") ----
+    // Delta = taker buy minus taker sell volume of a candle in USD (Binance klines: quote volume field 7, taker buy
+    // quote volume field 10); CVD = its running sum from the first candle loaded (its level is arbitrary, its slope
+    // is the point). Fetched in the browser for the pair and timeframe on screen: FLOW_PAGES x 1000 candles back from
+    // now; the last page again every minute. Nothing for the tokenized stocks (not on Binance).
+    // Perpetuals: OKX's taker volume of the USDT swap in USD (functions/api/taker-volume.js: OKX does not let browsers
+    // call it), at most 1440 candles back. Binance futures is not reachable from every network and Bybit's klines carry
+    // no taker split. The perp lines have scales of their own (no axis; their last value is labelled), so the shapes
+    // compare: where the two CVDs part, spot and perps disagree.
+    var FLOW_PAGES = 5, flowData = { key: null, map: {}, fut: {}, loading: false, first: null }, flowTimer = null;
+    var FUT_TF = { "1h": 1, "4h": 1, "1d": 1, "1w": 1 };
+    function futFetch() {
+      return fetch("/api/taker-volume?pair=" + state.pair + "&tf=" + state.tf, { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    }
+    function futTake(data, doc) { (doc && doc.rows || []).forEach(function (x) { data.fut[x[0]] = x[1] - x[2]; }); }
+    function loadFut(data) {
+      if (!FUT_TF[state.tf] || !/USDT$/.test(state.pair)) return Promise.resolve();
+      return futFetch().then(function (doc) { if (flowData === data) futTake(data, doc); }).catch(function () { /* no perp: its lines stay empty */ });
+    }
+    function flowKey() { return state.pair + "|" + state.tf; }
+    function flowPage(endMs) {
+      var url = BINANCE_REST + "?symbol=" + state.pair + "&interval=" + state.tf + "&limit=" + KLINE_LIMIT + (endMs ? "&endTime=" + endMs : "");
+      return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    }
+    function flowTake(data, klines) {
+      klines.forEach(function (k) {
+        var t = Math.floor(Number(k[0]) / 1000), total = Number(k[7]) || 0, buy = Number(k[10]) || 0;
+        data.map[t] = buy - (total - buy);
+        if (data.first === null || t < data.first) data.first = t;
+      });
+    }
+    function loadFlow() {
+      var key = flowKey();
+      if (onchain() || (flowData.key === key && (flowData.loading || flowData.first !== null))) return;
+      var data = flowData = { key: key, map: {}, fut: {}, loading: true, first: null }, pages = 0;
+      function next(endMs) {
+        return flowPage(endMs).then(function (klines) {
+          if (flowData !== data || !Array.isArray(klines) || !klines.length) return;
+          flowTake(data, klines); pages++;
+          if (klines.length === KLINE_LIMIT && pages < FLOW_PAGES) return next(Number(klines[0][0]) - 1);
+        });
+      }
+      Promise.all([next(null).catch(function () { /* no data: the panes stay empty */ }), loadFut(data)]).then(function () {
+        if (flowData !== data || destroyed) return;
+        data.loading = false; drawIndicators();
+      });
+      clearInterval(flowTimer);
+      flowTimer = setInterval(function () {
+        if (destroyed || !indPrefs.cvd || flowData.key !== flowKey() || flowData.loading) return;
+        var current = flowData;
+        flowPage(null).then(function (klines) { if (flowData === current && Array.isArray(klines)) { flowTake(current, klines.slice(-3)); drawIndicators(); } }).catch(function () {});
+        if (FUT_TF[state.tf]) futFetch().then(function (doc) { if (flowData === current) { futTake(current, { rows: (doc.rows || []).slice(-3) }); drawIndicators(); } }).catch(function () {});
+      }, 60000);
+    }
+    function drawFlow(rows) {
+      if (flowData.key !== flowKey()) { ["delta", "deltaFut", "cvd", "cvdFut"].forEach(function (k) { indSeries[k].setData([]); }); loadFlow(); return; }
+      var bars = [], line = [], futBars = [], futLine = [], sum = 0, futSum = null, P = pal();
+      for (var i = 0; i < rows.length; i++) {
+        var t = rows[i][0], d = flowData.map[t], f = flowData.fut[t];
+        if (replayAt !== null && t > replayAt) continue;
+        if (d != null) {
+          sum += d;
+          bars.push({ time: t, value: d, color: rgba(d >= 0 ? P.upRgb : P.downRgb, 0.6) });
+          line.push({ time: t, value: sum });
+        }
+        if (f != null) {
+          futSum = (futSum === null ? 0 : futSum) + f;
+          futBars.push({ time: t, value: f });
+          futLine.push({ time: t, value: futSum });
+        }
+      }
+      indSeries.delta.setData(bars); indSeries.cvd.setData(line);
+      indSeries.deltaFut.setData(futBars); indSeries.cvdFut.setData(futLine);
     }
     function layoutIndicators() {
       Object.keys(indSeries).forEach(function (key) { chart.removeSeries(indSeries[key]); });
@@ -1190,6 +1266,18 @@ var LiveChart = (function () {
         pane++;
       }
       if (indPrefs.obv) indSeries.obv = chart.addSeries(LC.LineSeries, line(pal().sand, { lineWidth: 1.5, lastValueVisible: true, title: "OBV", priceFormat: { type: "volume" } }), pane++);
+      if (indPrefs.cvd) {
+        var usd = { type: "custom", minMove: 1, formatter: function (v) {
+          var a = Math.abs(v), sign = v < 0 ? "-" : "";
+          return sign + (a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M" : a >= 1e3 ? (a / 1e3).toFixed(0) + "K" : a.toFixed(0));
+        } };
+        var fut = document.documentElement.lang === "tr" ? "vadeli" : "perp";
+        indSeries.delta = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: "Delta spot", priceFormat: usd }, pane);
+        // The perp series sit on scales of their own (perp volume is several times spot's), so each line keeps its shape.
+        indSeries.deltaFut = chart.addSeries(LC.LineSeries, line(pal().orange, { lineWidth: 1.5, lastValueVisible: true, title: "Delta " + fut, priceFormat: usd, priceScaleId: "perpDelta" }), pane++);
+        indSeries.cvd = chart.addSeries(LC.LineSeries, line(pal().cyan, { lineWidth: 1.5, lastValueVisible: true, title: "CVD spot", priceFormat: usd }), pane);
+        indSeries.cvdFut = chart.addSeries(LC.LineSeries, line(pal().orange, { lineWidth: 1.5, lastValueVisible: true, title: "CVD " + fut, priceFormat: usd, priceScaleId: "perpCvd" }), pane++);
+      }
       if (cmp) {
         indSeries.cmpLine = chart.addSeries(LC.LineSeries, line(pal().cmp, Object.assign({ lineWidth: 1.5, autoscaleInfoProvider: function () { return null; } }, priceFormat ? { priceFormat: priceFormat } : {})), 0);
         indSeries.ratio = chart.addSeries(LC.LineSeries, line(pal().cmp, { lineWidth: 1.5, lastValueVisible: true }), pane++);
