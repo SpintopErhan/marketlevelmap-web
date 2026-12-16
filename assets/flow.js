@@ -922,6 +922,26 @@
   function backEst() { return selected().filter(function (id) { var bars = back.bars[id]; return bars && bars.some(function (b) { return b.est; }); }).map(function (id) { return NAME[id]; }); }
   function backNoSplit() { return selected().filter(function (id) { var bars = back.bars[id]; return bars && bars.length && !bars.some(function (b) { return b.b != null; }); }).map(function (id) { return NAME[id]; }); }
 
+  // ─── Pointer crosshair ───────────────────────────────────────────────────
+  // On the liquidity heatmap and the liquidation map (user 2026-12-16): a dashed line from the pointer to the price
+  // axis, and the price under the pointer in a box on the axis. Redraws are folded into one per frame.
+  var hover = {};
+  function trackHover(c, redraw) {
+    var queued = false;
+    function again() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; redraw(); }); }
+    c.addEventListener("mousemove", function (e) { var r = c.getBoundingClientRect(); hover[c.id] = { x: e.clientX - r.left, y: e.clientY - r.top }; again(); });
+    c.addEventListener("mouseleave", function () { hover[c.id] = null; again(); });
+  }
+  function drawCross(g, id, axX, axW, H, priceAt, d) {
+    var h = hover[id]; if (!h || h.y < 2 || h.y > H - 2 || h.x > axX + axW) return;
+    var y = Math.round(h.y) + 0.5, x0 = Math.min(h.x, axX);
+    g.save(); g.strokeStyle = cssVar("--fg"); g.globalAlpha = 0.75; g.lineWidth = 1; g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(axX, y); g.stroke(); g.restore();
+    g.fillStyle = cssVar("--muted"); g.fillRect(axX, h.y - 8, axW, 16);
+    g.fillStyle = cssVar("--bg"); g.font = "bold 11px ui-monospace, Menlo, monospace"; g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText(fmtPrice(priceAt(h.y), d), axX + 4, h.y);
+  }
+
   // ─── Liquidation map (estimate) ──────────────────────────────────────────
   // Where open positions would be liquidated (user 2026-12-16), estimated the way the usual liquidation heatmaps are:
   // no exchange publishes positions. A rise in open interest over a bar is new positions, as many long as short,
@@ -1042,12 +1062,16 @@
       lm.grid = { R: Rr, img: img, prof: prof, top: top, bot: bot, theme: rampSet };
     }
     var G = lm.grid; top = G.top; bot = G.bot;
+    // The live price (the page's last trade, else its book) carries the line to the right edge and sits on the axis.
+    var bsL = heat.length ? null : bookState(), live = heat.length ? heat[heat.length - 1].l : bsL ? bsL.mid : 0;
+    if (live > 0) cur = live;
     function Y(p) { return (top - p) / (top - bot) * H; }
     g.fillStyle = cssVar("--panel-2"); g.fillRect(0, 0, W, H);
     g.imageSmoothingEnabled = true; g.drawImage(G.img, 0, 0, W, H);
     // Price.
     g.beginPath(); g.strokeStyle = cssVar("--fg"); g.lineWidth = 1.4;
-    m.px.forEach(function (p, j) { var x = (j + 0.5) / N * W, y = Y(p); if (j) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+    m.px.forEach(function (p, j) { var x = (j + 0.5) / N * W, y = Y(p); if (j) g.lineTo(x, y); else g.moveTo(x, y); });
+    if (live > 0) g.lineTo(W, Y(live)); g.stroke();
     // Profile of what is still open: long liquidations (below the price) and short ones (above).
     var pm = 0, rh = H / G.R; for (var r = 0; r < G.R; r++) pm = Math.max(pm, G.prof.l[r], G.prof.s[r]);
     var best = { l: [0, 0], s: [0, 0] };
@@ -1070,6 +1094,7 @@
     var span2 = N * m.sec; g.textAlign = "left"; g.fillText(bgDate(m.t0 / 1000, span2), 2, cv.h - 3);
     g.textAlign = "center"; g.fillText(bgDate((m.t0 + N / 2 * m.sec * 1000) / 1000, span2), W / 2, cv.h - 3);
     g.textAlign = "right"; g.fillText(t.lmNow, W, cv.h - 3);
+    drawCross(g, "fl-lmap", ax, AX, H, function (y) { return top - y / H * (top - bot); }, d);
     var lev = LM_LEV.map(function (x) { return x[0] + "× " + pctText(x[1], 0); }).join(", ");
     note.textContent = fill(t.lmNote, { src: lm.src.join(" + "), lev: lev }) +
       (best.s[1] > 0 ? " " + fill(t.lmAbove, { p: fmtPrice(best.s[0], d), q: fmtSize(best.s[1]) + " " + base }) : "") +
@@ -1083,10 +1108,10 @@
       try { localStorage.setItem("mlm-flow-lmap", String(lm.days)); } catch (_) {}
       this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); lm.res = null; lmLoad();
     });
-    lmLoad();
+    lmLoad(); trackHover($("fl-lmap"), drawLmap);
     // New bars every five minutes; redraws on resize and theme changes come from the shared timer.
     setInterval(function () { if (!document.hidden && Date.now() - lm.at > 300000) lmLoad(); }, 30000);
-    setInterval(function () { if (lm.grid && lm.grid.theme !== (lightTheme() ? RAMP_L : RAMP)) lm.grid = null; drawLmap(); }, 2000);
+    setInterval(function () { if (lm.grid && lm.grid.theme !== (lightTheme() ? RAMP_L : RAMP)) lm.grid = null; drawLmap(); }, 1000);
   }
 
   // ─── Liquidity heatmap ───────────────────────────────────────────────────
@@ -1400,6 +1425,7 @@
     g.fillStyle = cssVar("--muted"); g.font = "11px Inter, system-ui, sans-serif"; g.textBaseline = "alphabetic";
     g.textAlign = "left"; var wm = win / 60000, mt = function (m) { return fill(t.heatMin, { m: m >= 10 ? Math.round(m) : nf(m, 1) }); };
     g.fillText(mt(wm), 2, cv.h - 3); g.textAlign = "center"; g.fillText(mt(wm / 2), W / 2, cv.h - 3); g.textAlign = "right"; g.fillText(t.heatNow, W - 2, cv.h - 3);
+    drawCross(g, "fl-heat", AX, axisW, H, function (y) { return top - y / H * (top - bot); }, d2);
   }
   function setupHeat() {
     var card = $("c-heat");
@@ -1428,6 +1454,7 @@
     document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && card.classList.contains("fs")) setFull(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && card.classList.contains("fs") && !document.fullscreenElement) setFull(false); });
     setInterval(function () { pulse(); drawHeat(); }, 1000);
+    trackHover($("fl-heat"), drawHeat);
   }
 
 
