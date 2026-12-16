@@ -1,7 +1,7 @@
 id: liquidity-heatmap
 kind: order-flow
 order: 30
-related: [order-book, cvd, liquidity-sweep, support-and-resistance]
+related: [order-book, cvd, liquidity-sweep, support-and-resistance, liquidation-map]
 example: null
 updated: 2026-11-13
 
@@ -87,6 +87,8 @@ tr:
       text: Hacim profili gerçekleşmiş işlemleri, ısı haritası henüz gerçekleşmemiş bekleyen emirleri gösterir.
     - id: liquidity-sweep
       text: Likidite süpürmesi fiyatın stop emirlerinin bulunduğu seviyeyi hızla geçip geri dönmesidir; ısı haritası ise defterde bekleyen emirleri gösterir.
+    - id: liquidation-map
+      text: Isı haritası defterde gerçekten bekleyen emirleri gösterir; likidasyon haritası fiyat oraya giderse zorla kapanacak pozisyonları tahmin eder. Duvarlar fiyatı durdurmaya çalışır, likidasyon kümeleri hareketi hızlandırabilir.
   key_points:
     - Isı haritası emir defterinin zaman içindeki halidir.
     - Parlak yatay şeritler uzun süre bekleyen büyük emirlerdir.
@@ -182,6 +184,8 @@ en:
       text: A volume profile shows trades that happened; the heatmap shows resting orders that have not traded yet.
     - id: liquidity-sweep
       text: A liquidity sweep is price running quickly through a level where stops rest and coming back; the heatmap shows orders resting in the book.
+    - id: liquidation-map
+      text: The heatmap shows orders really resting in the book; the liquidation map estimates positions that would be closed by force if price got there. Walls try to stop price, liquidation clusters can speed a move up.
   key_points:
     - The heatmap is the order book over time.
     - Bright horizontal lines are large orders resting for a long time.
