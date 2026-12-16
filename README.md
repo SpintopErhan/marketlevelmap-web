@@ -325,15 +325,11 @@ page in its own unminimised window.
   aggTrade, OKX swap trades × ctVal, Bybit publicTrade), open only while the button is on; its pre-open minutes come
   from Binance klines. The sentence under the chart compares each side's net share of its own volume over the bars
   shown with the price move (spot-led / perp-led).
-- **Liquidation map** (futures, 2026-12-16; panel `lmap`, 1D/7D/30D kept in `mlm-flow-lmap`): an estimate, as such
-  maps are. Bars of 5 min / 30 min / 1 h with Bybit's open-interest history (`/v5/market/open-interest`, paged by
-  cursor), Gate's (`/futures/usdt/contract_stats` × the contract's `quanto_multiplier`, with its candlesticks) and
-  Binance's (`/futures/data/openInterestHist`, 30 days) where reachable; OKX's statistics refuse browser requests and
-  Bitget gives only the current value. Each rise in open interest over a bar is as many longs as shorts at the bar's (high+low+close)/3, split
-  5×10%, 10×30%, 25×30%, 50×20%, 100×10%; liquidation price = entry × (1 ∓ 1/leverage ± 0.5%). A level lives until a
-  later bar trades through it; falls in open interest shrink all open levels in proportion. Drawn as a heatmap with
-  the price, a profile of what is still open (long liquidations below, short above) and the largest level each side.
-  Reloaded every 5 minutes; the price line runs on to the live price (the page's last trade), which sits on the axis.
+- **Liquidation map** (futures, 2026-12-16; panel `lmap`, 1D/7D/30D kept in `mlm-flow-lmap`): a probability
+  estimate of where open positions would be liquidated, worked out in the browser from the open-interest history and
+  candles of Bybit, Gate and (where reachable) Binance. The page says only that it is an algorithm's estimate, not
+  exchange data; the model itself is not described on the site (user 2026-12-16). Drawn as a heatmap with the live
+  price, a profile of the levels still open and the largest level each side; reloaded every 5 minutes.
 - **Pointer crosshair** (2026-12-16): on the liquidity heatmap and the liquidation map a dashed line runs from the
   pointer to the price axis, with the price under the pointer boxed on the axis (`trackHover`/`drawCross`).
 - **History before the page opened** (2026-12-16): no exchange serves past order books, so the heatmap still fills

@@ -1,7 +1,7 @@
 id: liquidations
 kind: order-flow
 order: 60
-related: [funding-rate, open-interest, liquidity-sweep, after-sharp-moves]
+related: [liquidation-map, funding-rate, open-interest, liquidity-sweep, after-sharp-moves]
 example: null
 updated: 2026-11-13
 
@@ -68,6 +68,8 @@ tr:
   confusions:
     - id: liquidity-sweep
       text: Likidite süpürmesi stop emirlerinin tetiklenmesidir; likidasyon kaldıraçlı pozisyonların borsa tarafından kapatılmasıdır. İkisi çoğu zaman aynı hareketin içinde görülür.
+    - id: liquidation-map
+      text: Bu sayfa gerçekleşmiş likidasyonları anlatır; likidasyon haritası henüz gerçekleşmemiş, bekleyen likidasyon seviyelerinin tahminidir.
   key_points:
     - Likidasyon, teminatı yetmeyen pozisyonun zorla kapatılmasıdır.
     - Long likidasyonu zorla satış, short likidasyonu zorla alıştır.
@@ -141,6 +143,8 @@ en:
   confusions:
     - id: liquidity-sweep
       text: A liquidity sweep is stop orders being triggered; a liquidation is the exchange closing leveraged positions. Both often appear within the same move.
+    - id: liquidation-map
+      text: This page covers liquidations that happened; the liquidation map estimates pending liquidation levels that have not happened yet.
   key_points:
     - A liquidation is a position closed by force when its margin runs out.
     - A long liquidation is a forced sell, a short liquidation a forced buy.

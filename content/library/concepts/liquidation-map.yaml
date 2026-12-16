@@ -1,0 +1,227 @@
+id: liquidation-map
+kind: order-flow
+order: 65
+related: [liquidations, liquidity-heatmap, open-interest, funding-rate]
+example: null
+updated: 2026-12-16
+
+tr:
+  slug: likidasyon-haritasi
+  name: Likidasyon haritası
+  alt_name: Liquidation map (liquidation heatmap)
+  summary: >-
+    Likidasyon haritası, açık kaldıraçlı pozisyonların hangi fiyatlarda zorla kapatılacağının tahminidir.
+    Borsalar pozisyonları yayınlamadığı için bir algoritmayla olasılık olarak hesaplanır; kesin seviyeler
+    değil, yoğunlukların kaba bir resmidir.
+  sections:
+    - type: text
+      id: definition
+      title: Likidasyon haritası nedir?
+      paragraphs:
+        - >-
+          Kaldıraçlı her pozisyonun, teminatı bittiğinde borsanın onu kapatacağı bir **likidasyon fiyatı**
+          vardır. Long pozisyonların likidasyon fiyatı girişin altında, short pozisyonlarınki üstündedir.
+          Likidasyon haritası bu fiyatların nerelerde yoğunlaştığını gösterir.
+        - >-
+          Hiçbir borsa açık pozisyonları ve kaldıraçlarını yayınlamaz. Bu yüzden harita her zaman bir
+          **tahmindir**: aynı veriden farklı varsayımlarla farklı haritalar çıkar.
+    - type: text
+      id: building
+      title: Harita nasıl oluşur?
+      paragraphs:
+        - >-
+          Harita bir **olasılık hesabıdır**. Bir algoritma, borsaların yayınladığı açık pozisyon (open
+          interest) ve fiyat değişimlerinden pozisyonların hangi fiyatlarda açılmış olabileceğini ve
+          kaldıraçlarına göre nerede likide olabileceğini hesaplar. Bant ne kadar parlaksa orada likide
+          olabilecek pozisyon o kadar fazladır.
+        - >-
+          Kaldıraç ne kadar yüksekse likidasyon fiyatı girişe o kadar yakındır: çok yüksek kaldıraçlı
+          pozisyonlar girişin hemen yakınında, düşük kaldıraçlılar daha uzakta likide olur. Fiyat bir seviyeye
+          ulaştığında o pozisyonlar likide olmuş sayılır ve seviye haritadan silinir.
+    - type: bullets
+      id: reading
+      title: Harita nasıl okunur?
+      items:
+        - text: "**Parlak yatay bantlar** çok sayıda pozisyonun likide olacağı fiyatlardır. Bant, oluştuğu andan fiyat ona ulaşana kadar uzanır."
+          marker: accent
+        - text: "**Fiyatın altındaki bantlar** long likidasyonlarıdır: fiyat oraya inerse zorunlu satış başlar."
+          marker: down
+        - text: "**Fiyatın üstündeki bantlar** short likidasyonlarıdır: fiyat oraya çıkarsa zorunlu alış başlar."
+          marker: up
+        - text: "**Sağdaki profil** şu an hâlâ açık olan seviyelerin toplamıdır; fiyata en yakın büyük küme çoğu zaman ilk bakılan yerdir."
+          marker: neutral
+      note: Bir bant fiyat ona ulaştığında biter. Bu yüzden haritada fiyatın geçtiği yerler boşalır, geçmediği yerler zamanla birikir.
+    - type: scenarios
+      id: readings
+      title: Bantlar fiyatı nasıl etkileyebilir?
+      items:
+        - title: Fiyata yakın büyük bir long kümesi
+          tone: down
+          text: Fiyat kümeye inerse zorunlu satışlar düşüşü hızlandırabilir (zincirleme likidasyon). Küme temizlendikten sonra satış baskısı çoğu zaman azalır.
+        - title: Fiyata yakın büyük bir short kümesi
+          tone: up
+          text: Fiyat kümeye çıkarsa zorunlu alışlar yükselişi hızlandırabilir (short squeeze). Küme temizlendikten sonra alış baskısı çoğu zaman azalır.
+        - title: Fiyatın yakınında küme yok
+          tone: neutral
+          text: Yakın vadede hareketi büyütecek zorunlu işlem beklenmez; fiyatı emir defteri ve gerçek alım satım belirler.
+    - type: text
+      id: heatmap-difference
+      title: Likidite ısı haritasından farkı
+      paragraphs:
+        - >-
+          **Likidite ısı haritası** emir defterinde gerçekten bekleyen limit emirleri gösterir: kimin hangi
+          fiyattan almak ya da satmak için beklediğini. Veri gerçektir, ama emirler her an eklenip geri
+          çekilebilir. Duvarlar fiyatı **durdurmaya** çalışır: alıcı duvarı düşüşü, satıcı duvarı yükselişi
+          karşılar.
+        - >-
+          **Likidasyon haritası** fiyat oraya giderse zorla kapanacak pozisyonları tahmin eder. Veri bir
+          modeldir, ama seviye fiyat ona ulaşana kadar yerinde durur. Bu seviyeler fiyatı **çekebilir ve
+          hareketi hızlandırabilir**: ulaşılınca zorunlu alış ya da satış başlar.
+        - >-
+          İkisi birlikte okunur. Aynı fiyatta hem kalın bir alıcı duvarı hem yoğun long likidasyonları varsa,
+          zorunlu satışlar duvara çarpar: duvar dayanırsa sert bir sekme, dayanmazsa sert bir kırılma görülebilir.
+          Önünde duvar olmayan bir likidasyon kümesine fiyat daha kolay ulaşır.
+    - type: limits
+      shows:
+        - Kaldıraçlı pozisyonların hangi fiyatlarda yoğunlaştığının kaba bir resmini
+        - Fiyata yakın, hareketi hızlandırabilecek likidasyon kümelerini
+        - Fiyatın geçtiği ve temizlediği bölgeleri
+      not_proves:
+        - Gerçek pozisyonları ve kaldıraçları; harita bir olasılık hesabıdır
+        - Fiyatın bir kümeye gideceğini; kümeler hedef değildir
+        - Bütün piyasayı; yalnızca geçmişini veren borsaların açık pozisyonu kullanılır
+    - type: zones
+      paragraphs:
+        - >-
+          Bir Kritik Bölgenin hemen ötesinde büyük bir likidasyon kümesi varsa, bölgenin kırılması o kümeyi
+          tetikleyip hareketi hızlandırabilir. Bölgenin içinde ya da önünde kalın emir duvarları varsa
+          kırılım daha zordur. Canlı akış sayfasının vadeli modunda likidasyon haritası ayrı bir panelde
+          (1 gün, 7 gün, 30 gün) gösterilir.
+  confusions:
+    - id: liquidations
+      text: Likidasyonlar sayfası gerçekleşmiş likidasyonları anlatır; likidasyon haritası henüz gerçekleşmemiş, bekleyen likidasyon seviyelerinin tahminidir.
+    - id: liquidity-heatmap
+      text: Isı haritası defterde gerçekten bekleyen emirleri gösterir; likidasyon haritası zorla kapanacak pozisyonları tahmin eder.
+  key_points:
+    - Likidasyon haritası bekleyen likidasyon seviyelerinin olasılık hesabıdır; seviyeleri borsalar yayınlamaz.
+    - Long likidasyonları fiyatın altında, short likidasyonları üstündedir.
+    - Bir seviye fiyat ona ulaşınca biter; fiyatın geçmediği yerlerde seviyeler birikir.
+    - Kümeler hareketi hızlandırabilir, ama fiyatın oraya gideceğini göstermez.
+  svg_labels:
+    short_levels: Short likidasyon seviyeleri
+    long_levels: Long likidasyon seviyeleri
+    hit: Fiyat ulaştı, seviye bitti
+    open_now: Şu an açık
+    time: Zaman
+    now: şimdi
+  svg_alt: "Likidasyon haritası çizimi: zaman içinde ilerleyen fiyat çizgisinin üstünde yeşil short likidasyon bantları, altında kırmızı long likidasyon bantları; fiyatın ulaştığı bantlar orada bitiyor, sağda hâlâ açık seviyelerin profili"
+  svg_caption: Fiyatın üstünde short, altında long likidasyon seviyeleri birikir. Fiyat bir seviyeye ulaşınca o seviye biter; sağdaki çubuklar şu an hâlâ açık olanlardır.
+
+en:
+  slug: liquidation-map
+  name: Liquidation map
+  summary: >-
+    A liquidation map estimates the prices at which open leveraged positions would be closed by force.
+    Exchanges do not publish positions, so an algorithm works it out as a probability; it is a rough
+    picture of where they cluster, not exact levels.
+  sections:
+    - type: text
+      id: definition
+      title: What is a liquidation map?
+      paragraphs:
+        - >-
+          Every leveraged position has a **liquidation price** at which the exchange closes it when its
+          margin runs out. A long's liquidation price is below its entry, a short's above. A liquidation map
+          shows where these prices cluster.
+        - >-
+          No exchange publishes open positions and their leverage. So the map is always an **estimate**: the
+          same data with other assumptions gives another map.
+    - type: text
+      id: building
+      title: How does the map come about?
+      paragraphs:
+        - >-
+          The map is a **probability estimate**. An algorithm works out, from the open interest and price
+          changes the exchanges publish, at which prices positions were probably opened and, given their
+          leverage, where they would probably be liquidated. The brighter a band, the more positions are likely
+          to be liquidated there.
+        - >-
+          The higher the leverage, the closer the liquidation price is to the entry: highly leveraged positions
+          are liquidated just next to their entry, lightly leveraged ones further away. When price reaches a
+          level, those positions count as liquidated and the level leaves the map.
+    - type: bullets
+      id: reading
+      title: How to read the map
+      items:
+        - text: "**Bright horizontal bands** are prices where many positions would be liquidated. A band runs from when it formed until price reaches it."
+          marker: accent
+        - text: "**Bands below the price** are long liquidations: if price falls there, forced selling starts."
+          marker: down
+        - text: "**Bands above the price** are short liquidations: if price rises there, forced buying starts."
+          marker: up
+        - text: "**The profile on the right** adds up the levels still open now; the largest cluster near the price is often the first place to look."
+          marker: neutral
+      note: A band ends when price reaches it. So the map empties where price has passed and builds up over time where it has not.
+    - type: scenarios
+      id: readings
+      title: How can the bands affect price?
+      items:
+        - title: A large long cluster near the price
+          tone: down
+          text: If price falls into it, forced selling can speed the fall up (a liquidation cascade). Once the cluster is cleared, the selling pressure often eases.
+        - title: A large short cluster near the price
+          tone: up
+          text: If price rises into it, forced buying can speed the rise up (a short squeeze). Once the cluster is cleared, the buying pressure often eases.
+        - title: No cluster near the price
+          tone: neutral
+          text: No forced trades are lined up to enlarge a move soon; the order book and real buying and selling set the price.
+    - type: text
+      id: heatmap-difference
+      title: How it differs from the liquidity heatmap
+      paragraphs:
+        - >-
+          The **liquidity heatmap** shows limit orders really resting in the order book: who waits to buy or
+          sell at which price. The data is real, but orders can be added or pulled at any moment. Walls try
+          to **stop** price: a bid wall meets a fall, an ask wall meets a rise.
+        - >-
+          The **liquidation map** estimates the positions that would be closed by force if price got there.
+          The data is a model, but a level stays until price reaches it. These levels can **draw price in and
+          speed a move up**: reaching them sets off forced buying or selling.
+        - >-
+          The two are read together. If a thick bid wall and dense long liquidations sit at the same price,
+          the forced selling hits the wall: if the wall holds, a sharp bounce can follow; if not, a sharp break.
+          Price reaches a liquidation cluster more easily when no wall stands in front of it.
+    - type: limits
+      shows:
+        - A rough picture of the prices where leveraged positions cluster
+        - Liquidation clusters near the price that could speed a move up
+        - The areas price has passed through and cleared
+      not_proves:
+        - The real positions and their leverage; the map is a probability estimate
+        - That price will go to a cluster; clusters are not targets
+        - The whole market; only exchanges that give their open-interest history are used
+    - type: zones
+      paragraphs:
+        - >-
+          When a large liquidation cluster sits just beyond a Critical Zone, a break of the zone can set it
+          off and speed the move up. Thick order walls inside or in front of the zone make the break harder.
+          In the live flow's futures mode the liquidation map has its own panel (1 day, 7 days, 30 days).
+  confusions:
+    - id: liquidations
+      text: The liquidations page covers liquidations that happened; the liquidation map estimates pending liquidation levels that have not happened yet.
+    - id: liquidity-heatmap
+      text: The heatmap shows orders really resting in the book; the liquidation map estimates positions that would be closed by force.
+  key_points:
+    - A liquidation map is a probability estimate of pending liquidation levels; exchanges do not publish them.
+    - Long liquidations sit below the price, short liquidations above.
+    - A level ends when price reaches it; levels build up where price has not been.
+    - Clusters can speed a move up, but do not show that price will go there.
+  svg_labels:
+    short_levels: Short liquidation levels
+    long_levels: Long liquidation levels
+    hit: Price reached it, level ends
+    open_now: Open now
+    time: Time
+    now: now
+  svg_alt: "Liquidation map drawing: a price line moving through time with green short-liquidation bands above and red long-liquidation bands below; bands end where price reaches them, and a profile of the levels still open sits on the right"
+  svg_caption: Short liquidation levels build up above the price, long ones below. When price reaches a level, it ends; the bars on the right are the levels still open now.
