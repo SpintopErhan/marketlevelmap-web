@@ -327,8 +327,9 @@ page in its own unminimised window.
   shown with the price move (spot-led / perp-led).
 - **Liquidation map** (futures, 2026-12-16; panel `lmap`, 1D/7D/30D kept in `mlm-flow-lmap`): an estimate, as such
   maps are. Bars of 5 min / 30 min / 1 h with Bybit's open-interest history (`/v5/market/open-interest`, paged by
-  cursor) and Binance's (`/futures/data/openInterestHist`, 30 days) where reachable; OKX's statistics refuse browser
-  requests. Each rise in open interest over a bar is as many longs as shorts at the bar's (high+low+close)/3, split
+  cursor), Gate's (`/futures/usdt/contract_stats` × the contract's `quanto_multiplier`, with its candlesticks) and
+  Binance's (`/futures/data/openInterestHist`, 30 days) where reachable; OKX's statistics refuse browser requests and
+  Bitget gives only the current value. Each rise in open interest over a bar is as many longs as shorts at the bar's (high+low+close)/3, split
   5×10%, 10×30%, 25×30%, 50×20%, 100×10%; liquidation price = entry × (1 ∓ 1/leverage ± 0.5%). A level lives until a
   later bar trades through it; falls in open interest shrink all open levels in proportion. Drawn as a heatmap with
   the price, a profile of what is still open (long liquidations below, short above) and the largest level each side.
@@ -338,7 +339,9 @@ page in its own unminimised window.
   60 one-minute candles (`backfill`; minutes closed before the page opened): Binance spot `/api/v3/klines` (with
   `data-api.binance.vision` as the fallback) and futures `/fapi/v1/klines`, OKX `/api/v5/market/candles`, Coinbase
   `/products/<PID>/candles?granularity=60`, Bybit `/v5/market/kline`. Only Binance carries the taker-buy volume, so
-  only its minutes enter the CVD and the 5/15-minute buy/sell shares; the others add price and volume (OKX's taker
+  only its minutes enter the CVD and the 5/15-minute buy/sell shares (on futures, the OKX and Bybit minutes get the
+  split of Bitget's 5-minute perpetual taker volume, `/api/v2/mix/market/taker-buy-sell`, an estimate; the spot vs perp
+  comparison's perpetual side uses Bybit candles with that split when Binance futures cannot be reached); the others add price and volume (OKX's taker
   statistics refuse browser requests). Each minute is one record before the live seconds; its volume is spread evenly
   between its low and high in the profile. The heatmap draws those closes as a dashed price line joined to the live
   one, its window reaching back to them; the note under the map and the profile's subtitle say so.
