@@ -1,0 +1,157 @@
+id: options-data
+kind: order-flow
+order: 60
+related: [open-interest, long-short-ratio, volatility, liquidation-map]
+example: null
+updated: 2026-12-17
+
+tr:
+  slug: opsiyon-verisi
+  name: Opsiyon verisi (max pain, put/call, örtük oynaklık)
+  alt_name: Options data
+  summary: >-
+    Opsiyon verisi, BTC ve ETH opsiyonlarında hangi kullanım fiyatlarında ne kadar açık pozisyon biriktiğini,
+    put ile call dengesini ve piyasanın beklediği oynaklığı gösterir. Büyük opsiyon yığınlarının bulunduğu
+    fiyatlar, vade yaklaştıkça fiyatın davranışını etkileyebilir.
+  sections:
+    - type: text
+      id: definition
+      title: Opsiyon verisi nedir?
+      paragraphs:
+        - >-
+          Bir **call** opsiyonu, belli bir tarihte (vade) belli bir fiyattan (kullanım fiyatı) alma hakkı;
+          bir **put** opsiyonu satma hakkıdır. Her kullanım fiyatında açık kalan opsiyon miktarına o fiyatın
+          **açık pozisyonu** denir.
+        - >-
+          **Max pain**, vadede opsiyon alıcılarının toplamda en çok kaybedeceği fiyattır. **Put/call oranı**
+          put açık pozisyonunun call açık pozisyonuna oranıdır. **Örtük oynaklık (IV)**, opsiyon fiyatlarından
+          çıkan, piyasanın o vade için beklediği yıllık oynaklıktır.
+        - >-
+          Fiyatın üstündeki en büyük call yığınına **call duvarı**, altındaki en büyük put yığınına **put
+          duvarı** denir. Opsiyon satıcılarının riskten korunma işlemleri bu seviyelerde fiyatı yavaşlatabilir.
+    - type: scenarios
+      id: readings
+      title: Nasıl okunur?
+      intro: Opsiyon verisi yön söylemez; büyük pozisyonların nerede durduğunu ve piyasanın ne beklediğini anlatır.
+      items:
+        - title: Put/call oranı 1'in üstünde
+          tone: down
+          text: Düşüşe karşı korunma ağır basıyor. Piyasa aşağı yönlü riske karşı sigorta alıyor.
+        - title: Fiyat max pain'e yakın, vade yaklaşıyor
+          tone: neutral
+          text: Vade öncesi fiyatın bu bölgede sıkışması sık görülür; ama bu bir kural değildir.
+        - title: Örtük oynaklık düşük
+          tone: up
+          text: Piyasa sakin bir dönem bekliyor. Düşük oynaklık dönemleri çoğu zaman sert bir hareketle biter.
+    - type: limits
+      shows:
+        - Opsiyon pozisyonlarının hangi kullanım fiyatlarında yoğunlaştığını
+        - Korunma talebinin düşüş mü yükseliş tarafında olduğunu
+        - Piyasanın beklediği oynaklığı
+      not_proves:
+        - Fiyatın max pain'e gideceğini
+        - Pozisyonların alıcısının mı satıcısının mı yönlü işlem yaptığını
+        - Tüm piyasayı; yalnız okunabilen borsaların opsiyonlarını içerir
+    - type: zones
+      paragraphs:
+        - >-
+          **Canlı akış → Opsiyonlar** paneli BTC ve ETH için Deribit ve Bybit opsiyonlarını dakikada bir okur:
+          fiyatın ±%25'i içinde kullanım fiyatına göre açık pozisyon (solda put, sağda call), max pain,
+          put/call oranları, ATM örtük oynaklık ve call/put duvarları. Bir Kritik Bölge ile büyük bir opsiyon
+          yığını aynı fiyattaysa, o seviye iki ayrı nedenden önem taşır. Deribit Türkiye'den yalnız VPN ile
+          açıldığından, panel hangi borsaların okunduğunu başlığında yazar.
+  confusions:
+    - id: open-interest
+      text: Vadeli açık pozisyon kontrat sayısıdır ve fiyata göre dağılmaz; opsiyon açık pozisyonu her kullanım fiyatında ayrı ayrı okunur.
+    - id: volatility
+      text: Gerçekleşen oynaklık fiyatın geçmişte ne kadar oynadığını ölçer; örtük oynaklık opsiyon fiyatlarından çıkan, ileriye dönük beklentidir.
+  key_points:
+    - Call alma, put satma hakkıdır; her kullanım fiyatının kendi açık pozisyonu vardır.
+    - Max pain, vadede opsiyon alıcılarının en çok kaybedeceği fiyattır.
+    - Put/call oranının 1'in üstü düşüşe karşı korunmanın ağır bastığını gösterir.
+    - Call ve put duvarları fiyatın yavaşlayabileceği seviyelerdir, kesin sınır değildir.
+  svg_labels:
+    oi: Kullanım fiyatına göre açık pozisyon
+    price: Fiyat
+    max_pain: Max pain
+    call_wall: Call duvarı
+    put_wall: Put duvarı
+    puts: Put
+    calls: Call
+  svg_alt: "Opsiyon açık pozisyonu çizimi: dikey bir eksenin solunda kırmızı put çubukları, sağında yeşil call çubukları; fiyatın üstünde en uzun call çubuğu call duvarı, altında en uzun put çubuğu put duvarı; fiyat ve max pain kesik yatay çizgilerle işaretli"
+  svg_caption: Call yığınları çoğunlukla fiyatın üstünde, put yığınları altında birikir. Max pain ve duvarlar seviyelerdir, yön tahmini değildir.
+
+en:
+  slug: options-data
+  name: Options data (max pain, put/call, implied volatility)
+  summary: >-
+    Options data shows how much open interest has built up at which strikes in BTC and ETH options, the balance
+    between puts and calls, and the volatility the market expects. Prices with large option piles can shape how
+    price behaves as expiry nears.
+  sections:
+    - type: text
+      id: definition
+      title: What is options data?
+      paragraphs:
+        - >-
+          A **call** option is the right to buy at a set price (the strike) on a set date (the expiry); a
+          **put** is the right to sell. The amount of options still open at a strike is that strike's **open
+          interest**.
+        - >-
+          **Max pain** is the expiry price at which option buyers would lose the most in total. The **put/call
+          ratio** is put open interest divided by call open interest. **Implied volatility (IV)** is the yearly
+          volatility the market prices for that expiry, read from option prices.
+        - >-
+          The largest call pile above the price is the **call wall**, the largest put pile below it the **put
+          wall**. Option sellers' hedging can slow the price at these levels.
+    - type: scenarios
+      id: readings
+      title: How to read it
+      intro: Options data does not tell direction; it shows where large positions sit and what the market expects.
+      items:
+        - title: Put/call ratio above 1
+          tone: down
+          text: Protection against a fall dominates. The market is buying insurance against downside risk.
+        - title: Price near max pain, expiry close
+          tone: neutral
+          text: Price often stalls around this area before expiry; but that is not a rule.
+        - title: Low implied volatility
+          tone: up
+          text: The market expects a quiet period. Low-volatility periods often end with a sharp move.
+    - type: limits
+      shows:
+        - At which strikes option positions are concentrated
+        - Whether demand for protection is on the downside or the upside
+        - The volatility the market expects
+      not_proves:
+        - That price will go to max pain
+        - Whether the buyers or the sellers of those positions are trading for direction
+        - The whole market; it covers only the exchanges that can be read
+    - type: zones
+      paragraphs:
+        - >-
+          The **Live flow → Options** panel reads Deribit and Bybit options for BTC and ETH every minute: open
+          interest by strike within ±25 % of the price (puts left, calls right), max pain, put/call ratios, ATM
+          implied volatility and the call and put walls. When a Critical Zone and a large option pile sit at the
+          same price, that level matters for two separate reasons. Deribit opens from Turkey only with a VPN,
+          so the panel names the exchanges it read in its header.
+  confusions:
+    - id: open-interest
+      text: Futures open interest is a number of contracts and is not split by price; options open interest is read strike by strike.
+    - id: volatility
+      text: Realised volatility measures how much price has moved; implied volatility is the forward-looking expectation read from option prices.
+  key_points:
+    - A call is the right to buy, a put the right to sell; each strike has its own open interest.
+    - Max pain is the expiry price at which option buyers would lose the most.
+    - A put/call ratio above 1 shows protection against a fall dominating.
+    - Call and put walls are levels where price may slow, not hard limits.
+  svg_labels:
+    oi: Open interest by strike
+    price: Price
+    max_pain: Max pain
+    call_wall: Call wall
+    put_wall: Put wall
+    puts: Puts
+    calls: Calls
+  svg_alt: "Options open interest drawing: red put bars to the left of a vertical axis, green call bars to the right; above the price the longest call bar is the call wall, below it the longest put bar the put wall; price and max pain marked by dashed horizontal lines"
+  svg_caption: Call piles mostly build above the price and put piles below it. Max pain and the walls are levels, not a forecast.

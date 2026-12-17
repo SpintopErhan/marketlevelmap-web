@@ -1,7 +1,7 @@
 id: crypto-events
 kind: macro
 order: 100
-related: [priced-in, economic-calendar, volatility, volume]
+related: [priced-in, economic-calendar, volatility, volume, etf-flows]
 example: null
 updated: 2026-10-23
 event_keywords: [unlock, "kilit açıl", "token unlock", halving, ETF, "hard fork", upgrade, "güncelleme"]

@@ -1,0 +1,135 @@
+id: coinbase-premium
+kind: order-flow
+order: 65
+related: [etf-flows, spot-perp-basis, cvd, order-book]
+example: null
+updated: 2026-12-17
+
+tr:
+  slug: coinbase-primi
+  name: Coinbase primi
+  alt_name: Coinbase premium
+  summary: >-
+    Coinbase primi, bir coinin Coinbase'teki dolar fiyatının Binance'teki USDT fiyatından ne kadar yüksek ya da
+    düşük olduğudur. ABD'deki spot alıcıların ve satıcıların o anki baskısını gösteren anlık bir göstergedir.
+  sections:
+    - type: text
+      id: definition
+      title: Coinbase primi nedir?
+      paragraphs:
+        - >-
+          Coinbase, ABD'li bireysel ve kurumsal yatırımcıların en çok kullandığı borsadır ve fiyatları dolar
+          cinsindendir. Binance ise dünya genelinde USDT ile işlem yapılan en büyük borsadır.
+        - >-
+          İki fiyat arasındaki fark yüzde olarak **prim** diye okunur. Pozitif prim Coinbase'te fiyatın daha
+          yüksek, yani ABD'li alıcıların daha istekli olduğunu; negatif prim (indirim) ABD tarafında satış
+          baskısını gösterir.
+    - type: scenarios
+      id: readings
+      title: Nasıl okunur?
+      intro: Prim küçük bir sayıdır; önemli olan yönü ve fiyatla birlikte değişimidir.
+      items:
+        - title: Prim pozitif ve artıyor
+          tone: up
+          text: ABD'deki spot alıcılar daha yüksek fiyat ödemeye istekli; yükselişi spot talep taşıyor olabilir.
+        - title: Prim sıfır civarında
+          tone: neutral
+          text: İki borsada fiyat aynı; ABD tarafında belirgin bir baskı yok.
+        - title: Prim negatif ve derinleşiyor
+          tone: down
+          text: Coinbase'te fiyat daha düşük; ABD'deki satıcılar baskın.
+    - type: limits
+      shows:
+        - ABD'deki spot alıcı ve satıcının o anki baskısını
+        - Hareketi hangi bölgenin yatırımcısının taşıdığına dair ipucu
+      not_proves:
+        - Fiyatın yönünü
+        - Farkın tamamının talepten geldiğini; USDT'nin dolara göre küçük sapmaları da farkı etkiler
+        - Diğer borsalardaki ve vadeli piyasadaki baskıyı
+    - type: zones
+      paragraphs:
+        - >-
+          **Canlı akış**, spot modda Coinbase primini sayfanın üstünde anlık gösterir: Coinbase'in dolar orta
+          fiyatının Binance'in USDT orta fiyatına farkı (Binance'e erişilemezse OKX). Fiyat bir destek
+          bölgesindeyken primin pozitife dönmesi, bölgedeki alımın ABD spot tarafından geldiğine işaret
+          edebilir.
+  confusions:
+    - id: spot-perp-basis
+      text: Spot-vadeli fark aynı coinin vadeli ve spot fiyatı arasındadır; Coinbase primi iki farklı spot borsa arasındadır.
+    - id: etf-flows
+      text: ETF akışları ABD talebini gün sonunda fonların parasıyla gösterir; Coinbase primi aynı talebi anlık olarak fiyat farkıyla gösterir.
+  key_points:
+    - Prim, Coinbase dolar fiyatının Binance USDT fiyatından farkıdır.
+    - Pozitif prim ABD'de alım, negatif prim satış baskısı demektir.
+    - Yönü ve fiyatla birlikte değişimi tek bir değerden daha anlamlıdır.
+    - USDT'nin dolardan küçük sapmaları farka karışabilir.
+  svg_labels:
+    premium: Coinbase primi
+    us_buying: ABD'de alım baskısı
+    us_selling: ABD'de satış baskısı
+  svg_alt: "Coinbase primi çizimi: sıfırda kesik bir çizgi; prim çizgisi önce yeşil olarak sıfırın üstüne çıkıyor, sonra kırmızı olarak sıfırın altına iniyor"
+  svg_caption: Sıfırın üstü ABD'de alım baskısını, altı satış baskısını gösterir.
+
+en:
+  slug: coinbase-premium
+  name: Coinbase premium
+  summary: >-
+    The Coinbase premium is how much higher or lower a coin's dollar price on Coinbase is than its USDT price on
+    Binance. It is a live gauge of the pressure from US spot buyers and sellers.
+  sections:
+    - type: text
+      id: definition
+      title: What is the Coinbase premium?
+      paragraphs:
+        - >-
+          Coinbase is the exchange most used by US retail and institutional investors, and its prices are in
+          dollars. Binance is the largest exchange trading against USDT worldwide.
+        - >-
+          The gap between the two prices, as a percentage, reads as the **premium**. A positive premium means
+          the price is higher on Coinbase, so US buyers are keener; a negative premium (a discount) shows
+          selling pressure on the US side.
+    - type: scenarios
+      id: readings
+      title: How to read it
+      intro: The premium is a small number; what matters is its direction and how it moves with price.
+      items:
+        - title: Positive and rising
+          tone: up
+          text: US spot buyers are willing to pay more; spot demand may be carrying the rise.
+        - title: Around zero
+          tone: neutral
+          text: The price is the same on both exchanges; no clear pressure from the US side.
+        - title: Negative and deepening
+          tone: down
+          text: The price is lower on Coinbase; US sellers dominate.
+    - type: limits
+      shows:
+        - The current pressure from US spot buyers and sellers
+        - A hint at which region's investors are carrying a move
+      not_proves:
+        - The direction of price
+        - That all of the gap comes from demand; small swings of USDT against the dollar affect it too
+        - Pressure on other exchanges and in futures
+    - type: zones
+      paragraphs:
+        - >-
+          The **Live flow** shows the Coinbase premium live at the top of the page in spot mode: Coinbase's
+          dollar mid against Binance's USDT mid (OKX when Binance cannot be reached). The premium turning
+          positive while price is in a support zone can suggest that the buying in the zone comes from the US
+          spot side.
+  confusions:
+    - id: spot-perp-basis
+      text: The spot–perp basis is between the futures and spot price of the same coin; the Coinbase premium is between two spot exchanges.
+    - id: etf-flows
+      text: ETF flows show US demand at the end of the day, as the funds' money; the Coinbase premium shows the same demand live, as a price gap.
+  key_points:
+    - The premium is the gap between Coinbase's dollar price and Binance's USDT price.
+    - Positive means buying pressure in the US, negative selling pressure.
+    - Its direction and how it moves with price mean more than a single value.
+    - Small swings of USDT against the dollar can mix into the gap.
+  svg_labels:
+    premium: Coinbase premium
+    us_buying: US buying pressure
+    us_selling: US selling pressure
+  svg_alt: "Coinbase premium drawing: a dashed line at zero; the premium line first rises above zero in green, then falls below zero in red"
+  svg_caption: Above zero shows buying pressure in the US, below zero selling pressure.

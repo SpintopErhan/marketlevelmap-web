@@ -1,7 +1,7 @@
 id: spot-perp-basis
 kind: order-flow
 order: 45
-related: [funding-rate, open-interest, cvd, long-short-ratio]
+related: [funding-rate, open-interest, cvd, long-short-ratio, coinbase-premium]
 example: null
 updated: 2026-12-16
 
