@@ -18,8 +18,8 @@ export async function onRequestGet({ request }) {
   const hit = await cache.match(key);
   if (hit) return hit;
   try {
-    const r = await fetch(`${DERIBIT}?currency=${currency}&kind=option`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`deribit ${r.status}`);
+    const r = await fetch(`${DERIBIT}?currency=${currency}&kind=option`, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; MarketLevelMap/1.0; +https://marketlevelmap.com)" }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) { const text = (await r.text()).slice(0, 300); throw new Error(`deribit ${r.status}: ${text}`); }
     const body = await r.json();
     if (!body || !Array.isArray(body.result)) throw new Error("deribit shape");
     const rows = body.result.filter((x) => x && typeof x.instrument_name === "string")
@@ -28,6 +28,7 @@ export async function onRequestGet({ request }) {
     await cache.put(key, res.clone());
     return res;
   } catch (e) {
-    return json({ error: "deribit unavailable" }, 502);
+    // 200 with the reason: Cloudflare replaces a function's 502 with its own page. The panel falls back without rows.
+    return json({ error: "deribit unavailable", detail: String(e && e.message || e).slice(0, 400) });
   }
 }
