@@ -196,6 +196,12 @@ Open interest and long/short stay on Bybit (Binance keeps 30 days of them); Bina
 Weeks come from days. A page that fails ends the walk with what came before it. OKX's statistics are not open to
 browsers; nothing for the tokenized stocks. The live flow page keeps its own live derivatives panels.
 
+**Members-only indicators** (17 Dec 2026; `IND_PRO` in bulletin.html): Delta / CVD, open interest, funding,
+long/short, spot–perp basis, liquidations, footprint and TPO. Others see them greyed out and locked in the menu with a
+note and a sign-in (guests) or "complete your membership" link; `effIndPrefs()` switches them off for the chart and
+the download's indicator list, while the saved choice in `mlm-indicators-v1` is kept for when the visitor becomes a
+member. A page gate only: the data comes from public exchange APIs, as on the live flow page.
+
 **Footprint and TPO** (16 Dec 2026, kept; `assets/live-chart.js`, "Footprint and TPO"; `fp` and `tpo` in
 `mlm-indicators-v1`; also on the live flow page, see there): drawn on the price pane from Binance spot klines of a smaller interval
 fetched in the browser, refreshed every minute; nothing for the tokenized stocks.
