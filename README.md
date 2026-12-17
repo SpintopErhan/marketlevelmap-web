@@ -374,6 +374,14 @@ page in its own unminimised window.
   / short share, L/S, the 4-hour change in percentage points and a sparkline. Under it the basis (perpetual mid against
   the first venue's index price, in bp) sampled with the open interest every 5 s, the hour before the page opened from
   Binance's 1-minute `premiumIndexKlines` (dashed). Help entry `lsb`.
+- **Options** (trial, 2026-12-17; panel `opt`, default 2x1, spot and futures; BTC and ETH only): Deribit and Bybit
+  option book summaries, every minute, summed over the venues read (named in the panel head). Deribit is blocked on
+  Turkish networks, so it comes through `functions/api/options.js` (`/api/options?currency=BTC`: the book summary
+  cut to [instrument, OI, 24 h volume, mark IV %, underlying], cached a minute per location), then directly; Bybit
+  `v5/market/tickers?category=option` from the browser. Open interest by strike within ±25 % of the price (puts left,
+  calls right, widened to show max pain), max pain, put/call by OI and 24 h volume, ATM IV, call and put walls; an
+  expiry picker (default: the largest expiry within 45 days; with "all", max pain and IV use the nearest ≥ 7 days).
+  Help entry `opt`. To be removed if the function does not bring Deribit in.
 - **Liquidation map** (futures, 2026-12-16; panel `lmap`, 1D/7D/30D kept in `mlm-flow-lmap`): a probability
   estimate of where open positions would be liquidated, worked out in the browser from the open-interest history and
   candles of Bybit, Gate and (where reachable) Binance. The page says only that it is an algorithm's estimate, not
