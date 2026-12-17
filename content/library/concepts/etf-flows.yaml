@@ -1,0 +1,135 @@
+id: etf-flows
+kind: macro
+order: 95
+related: [crypto-events, coinbase-premium, equity-indices-risk-appetite, volume]
+example: null
+updated: 2026-12-17
+
+tr:
+  slug: etf-akislari
+  name: Kripto ETF akışları
+  alt_name: ETF flows
+  summary: >-
+    ETF akışları, ABD'deki spot kripto ETF'lerine bir günde giren ya da çıkan net parayı gösterir. Kurumsal ve
+    geleneksel yatırımcının kripto talebini izlemenin en doğrudan yollarından biridir.
+  sections:
+    - type: text
+      id: definition
+      title: ETF akışı nedir?
+      paragraphs:
+        - >-
+          Spot ETF, borsada hisse gibi alınıp satılan ve arkasında gerçek BTC ya da ETH tutan bir fondur.
+          Yatırımcılar fon payı aldığında fon yeni pay çıkarır ve karşılığında coin satın alır; pay
+          geri verildiğinde coin satılır.
+        - >-
+          Bir günün **net akışı**, o gün fonlara giren paradan çıkan paranın düşülmesidir. Pozitif değer
+          **giriş**, negatif değer **çıkış** demektir. Akışların günler boyunca toplamı **kümülatif net
+          girişi** verir.
+    - type: scenarios
+      id: readings
+      title: Nasıl okunur?
+      intro: Tek bir gün değil, birkaç günlük seri ve fiyatla ilişkisi anlamlıdır.
+      items:
+        - title: Art arda giriş günleri
+          tone: up
+          text: Fonlar coin alıyor; spot tarafta istikrarlı bir talep var.
+        - title: Giriş var ama fiyat yükselmiyor
+          tone: neutral
+          text: ETF alımları başka yerlerdeki satışlarca karşılanıyor olabilir.
+        - title: Art arda çıkış günleri
+          tone: down
+          text: Fon payları geri veriliyor, fonlar coin satıyor; talep zayıflıyor.
+    - type: limits
+      shows:
+        - ABD spot ETF'lerine giren ve çıkan net parayı
+        - Talebin günler boyunca nasıl değiştiğini
+      not_proves:
+        - Fiyatın yönünü; ETF'ler piyasanın yalnız bir parçasıdır
+        - Gün içi hareketi; veriler işlem günü kapandıktan sonra yayımlanır
+        - ABD dışındaki fonları ve borsalardaki diğer alıcıları
+    - type: zones
+      paragraphs:
+        - >-
+          **ETF akışları** sayfası BTC, ETH ve diğer varlıkların ABD spot ETF'lerinin günlük, haftalık ve
+          aylık net akışlarını, toplam varlıkları ve fon fon son günü gösterir; grafikte varlığın fiyatı da
+          çizilidir. Fiyat bir Kritik Bölgedeyken gelen güçlü giriş ya da çıkış serileri, bölgedeki tepkinin
+          arkasındaki spot talebi hakkında fikir verir.
+  confusions:
+    - id: coinbase-premium
+      text: Coinbase primi ABD'deki spot talebi anlık olarak fiyat farkıyla gösterir; ETF akışı aynı talebi gün sonunda fonların net parasıyla gösterir.
+  key_points:
+    - Net akış, o gün ETF'lere giren paradan çıkan paranın düşülmesidir.
+    - Pozitif giriş, negatif çıkış demektir.
+    - Seriler tek günlerden daha anlamlıdır.
+    - Veriler gün sonunda yayımlanır; gün içini göstermez.
+  svg_labels:
+    daily: Günlük net akış
+    cumulative: Kümülatif net giriş
+    inflow: Giriş
+    outflow: Çıkış
+  svg_alt: "ETF akışı çizimi: sıfır çizgisinin üstünde yeşil giriş, altında kırmızı çıkış çubukları; üstte turuncu kümülatif net giriş çizgisi çıkış günlerinde düşüp girişlerle yeniden yükseliyor"
+  svg_caption: Yeşil çubuklar giriş, kırmızı çubuklar çıkış günleridir. Kümülatif çizgi akışların toplamını izler.
+
+en:
+  slug: etf-flows
+  name: Crypto ETF flows
+  summary: >-
+    ETF flows show the net money that went into or out of the US spot crypto ETFs on a day. They are one of the
+    most direct ways to follow institutional and traditional investors' demand for crypto.
+  sections:
+    - type: text
+      id: definition
+      title: What are ETF flows?
+      paragraphs:
+        - >-
+          A spot ETF is a fund traded on a stock exchange like a share and backed by real BTC or ETH. When
+          investors buy shares, the fund creates new shares and buys coins for them; when shares are redeemed,
+          coins are sold.
+        - >-
+          A day's **net flow** is the money that went into the funds minus the money that left. A positive
+          value is an **inflow**, a negative one an **outflow**. Adding the flows up over the days gives the
+          **cumulative net inflow**.
+    - type: scenarios
+      id: readings
+      title: How to read them
+      intro: A run of days and how it relates to price means more than a single day.
+      items:
+        - title: Inflows day after day
+          tone: up
+          text: The funds are buying coins; there is steady demand on the spot side.
+        - title: Inflows but price not rising
+          tone: neutral
+          text: ETF buying may be met by selling elsewhere.
+        - title: Outflows day after day
+          tone: down
+          text: Shares are being redeemed and the funds are selling coins; demand is weakening.
+    - type: limits
+      shows:
+        - The net money going into and out of US spot ETFs
+        - How demand changes over days
+      not_proves:
+        - The direction of price; ETFs are only one part of the market
+        - Intraday moves; the figures come out after the trading day closes
+        - Funds outside the US and other buyers on exchanges
+    - type: zones
+      paragraphs:
+        - >-
+          The **ETF flows** page shows the daily, weekly and monthly net flows of the US spot ETFs of BTC, ETH
+          and other assets, their total assets and each fund's latest day; the asset's price is drawn on the
+          chart too. Strong runs of inflows or outflows while price is in a Critical Zone say something about
+          the spot demand behind the zone's reaction.
+  confusions:
+    - id: coinbase-premium
+      text: The Coinbase premium shows US spot demand live, as a price gap; ETF flows show the same demand at the end of the day, as the funds' net money.
+  key_points:
+    - A net flow is the day's money into the ETFs minus the money out.
+    - Positive is an inflow, negative an outflow.
+    - Runs of days mean more than single days.
+    - The figures come out at the end of the day; they do not show intraday moves.
+  svg_labels:
+    daily: Daily net flow
+    cumulative: Cumulative net inflow
+    inflow: Inflow
+    outflow: Outflow
+  svg_alt: "ETF flows drawing: green inflow bars above a zero line and red outflow bars below it; an orange cumulative net inflow line on top dips on outflow days and climbs again with inflows"
+  svg_caption: Green bars are inflow days, red bars outflow days. The cumulative line follows the sum of the flows.

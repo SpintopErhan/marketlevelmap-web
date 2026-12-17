@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <text class="t-label" x="24" y="28" font-size="12">{{daily}}</text>
+  <line class="s-guide" x1="40" y1="180" x2="530" y2="180" stroke-width="1"/>
+  <text class="t-label t-mono" x="24" y="184" font-size="12">0</text>
+  <rect class="f-up" x="60" y="150" width="28" height="30"/>
+  <rect class="f-up" x="100" y="120" width="28" height="60"/>
+  <rect class="f-down" x="140" y="180" width="28" height="22"/>
+  <rect class="f-up" x="180" y="100" width="28" height="80"/>
+  <rect class="f-up" x="220" y="140" width="28" height="40"/>
+  <rect class="f-down" x="260" y="180" width="28" height="50"/>
+  <rect class="f-down" x="300" y="180" width="28" height="80"/>
+  <rect class="f-down" x="340" y="180" width="28" height="35"/>
+  <rect class="f-up" x="380" y="160" width="28" height="20"/>
+  <rect class="f-up" x="420" y="130" width="28" height="50"/>
+  <rect class="f-up" x="460" y="110" width="28" height="70"/>
+  <polyline class="s-accent" points="74,160 114,130 154,136 194,104 234,92 274,104 314,126 354,134 394,128 434,112 474,92" fill="none" stroke-width="2.2"/>
+  <text class="t-accent" x="420" y="80" font-size="12">{{cumulative}}</text>
+  <text class="t-up" x="60" y="300" font-size="12">{{inflow}}</text>
+  <text class="t-down" x="260" y="300" font-size="12">{{outflow}}</text>
+</svg>
