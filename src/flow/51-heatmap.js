@@ -180,7 +180,7 @@
   }
   try { showZones = localStorage.getItem("mlm-flow-heatzones") !== "0"; } catch (e) {}
   function drawHeat() {
-    var c = $("fl-heat"); if (!c || document.hidden || !visible("heat")) return;
+    var c = $("fl-heat"); if (!c || idle() || !visible("heat")) return;
     var cv = sizeCanvas(c), g = cv.g, t = w(), now = Date.now(), win = heatWin * 60000;
     // A young session fills the width: the window is the session's age (at least 30 s) up to the chosen one.
     var bline = backLine(), first = bline.length ? bline[0].t : heat.length ? heat[0].t : 0;

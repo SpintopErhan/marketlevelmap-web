@@ -16,12 +16,15 @@ export function boardProblem(data) {
     if (b.mobile) mobile++;
     if (!Array.isArray(b.items) || b.items.length > BOARD_MAX_ITEMS) return "items";
     let heat = 0;
+    const here = new Set();
     for (const it of b.items) {
       if (!it || !BOARD_ID.test(String(it.id)) || !BOARD_TYPES[it.type] || !BOARD_SIZE.test(String(it.size)) || typeof it.cfg !== "object" || !it.cfg) return "item";
       if (it.type === "heat" && ++heat > 1) return "heat";
       if (it.type === "flow") {
         const asset = String(it.cfg.asset || ""), market = it.cfg.market === "futures" ? "futures" : "spot";
         if (!/^[A-Z0-9]{2,20}$/.test(asset)) return "item";
+        if (here.has(asset + ":" + market)) return "flow_twice";
+        here.add(asset + ":" + market);
         flows.add(asset + ":" + market);
       }
     }

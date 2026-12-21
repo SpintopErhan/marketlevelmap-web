@@ -12,7 +12,22 @@
   // with a one-row heatmap gets the second row once, and keeps whatever the visitor chooses after.
   var LAYOUT_V = 2;
   function defaultLayout() { return { v: LAYOUT_V, items: DEFAULTS[MARKET].map(function (x) { return { k: x[0], s: x[1] }; }), hidden: [] }; }
+  // Inside a personal board the panels come from the board (the URL's panels=, then its messages), not from here.
+  var embedWant = (new URLSearchParams(location.search).get("panels") || "").split(",");
+  function embedLayout() {
+    var keys = panelKeys(), want = embedWant.filter(function (k, i, a) { return keys.indexOf(k) > -1 && a.indexOf(k) === i; });
+    if (!want.length) want = ["cvd"];
+    return { v: LAYOUT_V, items: want.map(function (k) { return { k: k, s: defSize(k) }; }), hidden: keys.filter(function (k) { return want.indexOf(k) < 0; }) };
+  }
+  if (EMBED) window.addEventListener("message", function (e) {
+    var d = e.data; if (e.origin !== location.origin || !d || d.type !== "mlm-flow") return;
+    if (Array.isArray(d.panels)) { embedWant = d.panels.map(String); if (layout) { layout = embedLayout(); applyLayout(); } }
+    if (typeof d.shown === "boolean") { offStage = !d.shown; if (!offStage && ladder) { dirty = true; render(); drawHeat(); if (typeof drawLmap === "function") drawLmap(); } }
+    if (d.lang === "tr" || d.lang === "en") { var s = $("lang"); if (s && s.value !== d.lang) { s.value = d.lang; s.dispatchEvent(new Event("change")); } }
+    if (d.theme === "light" || d.theme === "dark") document.documentElement.dataset.theme = d.theme; else if (d.theme === "") delete document.documentElement.dataset.theme;
+  });
   function loadLayout() {
+    if (EMBED) return embedLayout();
     var l = null; try { l = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
     var keys = panelKeys(), seen = {}, out = { v: LAYOUT_V, items: [], hidden: [] };
     if (l && Array.isArray(l.items)) {
@@ -24,7 +39,7 @@
     return out;
   }
   function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANEL[k].sizes[0]; }
-  function saveLayout() { try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
+  function saveLayout() { if (EMBED) return; try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
   function boardCols() { return matchMedia("(min-width: 1101px)").matches ? 4 : matchMedia("(min-width: 641px)").matches ? 2 : 1; }
   function applyLayout() {
     var board = $("fl-board"), cols = boardCols();

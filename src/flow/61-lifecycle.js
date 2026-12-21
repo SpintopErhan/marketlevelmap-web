@@ -8,10 +8,19 @@
     if (cvdX) xStart();
   }
   function stop() { ORDER.forEach(function (id) { if (venues[id]) venues[id].stop(); }); xStop(); }
-  var hideTimer = null;
-  // The flow keeps running in a background tab (no pause): coming back just redraws.
+  // The flow keeps running in a background tab (no pause): coming back just redraws. Inside a personal board the
+  // connections close after SUSPEND_MS in the background (a phone locked, the app in the background) and open again,
+  // with the history loaded anew, on coming back; a page the system froze meanwhile is restarted the same way.
+  var SUSPEND_MS = 3 * 60000, hiddenAt = 0, hideTimer = null, suspended = false;
   document.addEventListener("visibilitychange", function () {
-    if (!ladder || document.hidden) return;
+    if (!ladder) return;
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      if (EMBED && !hideTimer) hideTimer = setTimeout(function () { hideTimer = null; stop(); suspended = true; }, SUSPEND_MS);
+      return;
+    }
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (EMBED && (suspended || (hiddenAt && Date.now() - hiddenAt > SUSPEND_MS))) { suspended = false; stop(); start(); }
     dirty = true; render(); drawHeat();
   });
   window.addEventListener("pagehide", stop);
@@ -144,7 +153,7 @@
     var q = new URLSearchParams(location.search), asset = String(q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
     var m = /^([A-Z0-9]{2,15})USDT$/.exec(asset);
     base = m ? m[1] : "";
-    if (base) try { localStorage.setItem("mlm-flow-last", JSON.stringify({ asset: asset, market: MARKET })); } catch (e) {}
+    if (base && !EMBED) try { localStorage.setItem("mlm-flow-last", JSON.stringify({ asset: asset, market: MARKET })); } catch (e) {}
     $("fl-asset").textContent = base || asset;
     $("lang").addEventListener("change", function () { setTimeout(applyWords, 0); });
     applyWords();

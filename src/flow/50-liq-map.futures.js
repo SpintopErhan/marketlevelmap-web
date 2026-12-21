@@ -92,7 +92,7 @@
     });
   }
   function drawLmap() {
-    var c = $("fl-lmap"), card = $("c-lmap"); if (!c || !card || document.hidden || !visible("lmap")) return;
+    var c = $("fl-lmap"), card = $("c-lmap"); if (!c || !card || idle() || !visible("lmap")) return;
     var t = w(), cv = sizeCanvas(c), g = cv.g, note = $("fl-lmap-note"), m = lm.res;
     $("fl-lmap-src").textContent = lm.src.length ? lm.src.join(" · ") : "";
     if (!m) {
