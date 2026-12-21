@@ -190,3 +190,90 @@ button,select,input{font:inherit}button{color:inherit}
 .lib-featured span{color:var(--muted);line-height:1.55}
 .lib-featured .lib-featured-tag{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .lib-featured .lib-featured-cta{color:var(--accent);font-weight:600}
+/* Site pages (content/library/site, the reading guide): their own figures, cards and tables. */
+.doc-body{font-size:15px;margin-top:30px}
+.doc-body h2{margin:0 0 14px}
+.doc-body>section{margin:0 0 42px}
+.doc-body [id]{scroll-margin-top:20px}
+.doc-body a{color:var(--accent)}
+.doc-body h3{margin:26px 0 6px;font-size:15px;font-weight:700}
+.doc-body h3+p{margin-top:0}
+.doc-body p,.doc-body li,.doc-body dd{line-height:1.6;color:var(--fg)}
+.doc-body .card h3{margin-top:0}
+.doc-body .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.doc-body .steps li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+.doc-body .steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--accent)}
+.doc-body .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.doc-body .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 6px}
+.doc-body .card.cz{border-top:3px solid var(--cz)}
+.doc-body .card.pa{border-top:3px solid var(--pa)}
+.doc-body .card.cz h3{color:var(--cz)}
+.doc-body .card.pa h3{color:var(--pa)}
+.doc-body .card .q{font-style:italic;color:var(--muted);margin-top:0}
+.doc-body .about-fig{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.doc-body .about-fig svg{display:block;width:100%;height:auto}
+.doc-body .about-fig figcaption{color:var(--muted);font-size:14px;line-height:1.55;margin-top:8px}
+.doc-body .defs dt{font-weight:700;margin-top:14px;color:var(--fg)}
+.doc-body .defs dd{margin:4px 0 0}
+.doc-body .levels{width:100%;border-collapse:collapse}
+.doc-body .levels th,.doc-body .levels td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.doc-body .levels th{color:var(--muted);font-weight:600;font-size:13px}
+.doc-body .levels td:first-child{white-space:nowrap;color:var(--accent)}
+.doc-body .tf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.doc-body .tf div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.doc-body .tf b{display:block;font-size:22px;color:var(--accent);margin-bottom:4px}
+.doc-body .tf span{color:var(--muted);font-size:14px;line-height:1.5}
+@media(max-width:720px){.doc-body .two{grid-template-columns:1fr}.doc-body .tf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.doc-body .about-fig text{font-family:inherit;font-size:13px}
+.doc-body .about-fig .t-head{fill:var(--fg);font-weight:600;font-size:14px}
+.doc-body .about-fig .s-up{stroke:var(--up)}
+.doc-body .about-fig .s-down{stroke:var(--down)}
+.doc-body .about-fig .f-up{fill:var(--up)}
+.doc-body .about-fig .f-down{fill:var(--down)}
+.doc-body .about-fig .s-cz{stroke:var(--cz)}
+.doc-body .about-fig .f-cz{fill:var(--cz)}
+.doc-body .about-fig .t-cz{fill:var(--cz)}
+.doc-body .about-fig .s-pa{stroke:var(--pa)}
+.doc-body .about-fig .f-pa{fill:var(--pa)}
+.doc-body .about-fig .t-pa{fill:var(--pa)}
+.doc-body .about-fig .s-guide{stroke:var(--line)}
+.doc-body .about-fig .t-label{fill:var(--muted)}
+.doc-body .about-fig .t-up{fill:var(--up)}
+.doc-body .about-fig .t-down{fill:var(--down)}
+.doc-body .about-fig .s-fg{stroke:var(--fg)}
+.doc-body .about-fig .t-fg{fill:var(--fg)}
+.doc-body .about-fig .f-fg{fill:var(--fg)}
+.doc-body .about-fig .s-avwap{stroke:var(--fg);opacity:.85}
+.doc-body .about-fig .t-avwap{fill:var(--fg)}
+.doc-body .about-fig .s-bos{stroke:#a99cf0}
+.doc-body .about-fig .t-bos{fill:#a99cf0}
+.doc-body .about-fig .s-choch{stroke:#e27bd0}
+.doc-body .about-fig .t-choch{fill:#e27bd0}
+.doc-body .about-fig .f-badge{fill:var(--fg)}
+.doc-body .about-fig .t-badge{fill:var(--bg);font-weight:700;font-size:12px}
+.doc-body .checklist{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;counter-reset:step}
+.doc-body .checklist li{counter-increment:step;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.6}
+.doc-body .checklist li:before{content:counter(step);flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.doc-body .checklist li>div{flex:1}
+.doc-body .tag{flex:0 0 auto;font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.doc-body .tag.pa{border-color:color-mix(in srgb,var(--pa) 60%,transparent);color:var(--pa)}
+.doc-body .tag.cz{border-color:color-mix(in srgb,var(--cz) 60%,transparent);color:var(--cz)}
+.doc-body .example{margin:40px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+.doc-body .example h3{font-size:20px;margin:0 0 6px}
+.doc-body .shot{margin:14px 0}
+.doc-body .shot-box{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.doc-body .shot-box img{display:block;width:100%;height:auto}
+.doc-body .shot-box svg{position:absolute;inset:0;width:100%;height:100%}
+.doc-body .n-dot{fill:#f2f4f8;stroke:#101820;stroke-width:2}
+.doc-body .n-txt{fill:#101820;font:700 15px Inter,system-ui,sans-serif}
+.doc-body .mistakes{padding-left:20px}
+.doc-body .mistakes li{margin:8px 0}
+.doc-body .glossary td:first-child{white-space:nowrap}
+@media(max-width:720px){.doc-body .checklist li{flex-wrap:wrap}.doc-body .tag{order:3;margin-left:44px}}
+.doc-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:36px 0 0}
+.doc-steps a{display:grid;gap:3px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--fg)}
+.doc-steps a:hover{border-color:var(--accent)}
+.doc-steps span{color:var(--muted);font-size:12px}
+.doc-steps .doc-next{text-align:right;grid-column:2}
+.side-card strong[aria-current]{color:var(--fg);font-weight:600}
+@media(max-width:600px){.doc-steps{grid-template-columns:1fr}.doc-steps .doc-next{grid-column:auto}}

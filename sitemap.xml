@@ -9,11 +9,10 @@
   <url><loc>https://marketlevelmap.com/weekly-events</loc></url>
   <url><loc>https://marketlevelmap.com/en/about/</loc></url>
   <url><loc>https://marketlevelmap.com/tr/hakkinda/</loc></url>
-  <url><loc>https://marketlevelmap.com/en/guide/</loc></url>
-  <url><loc>https://marketlevelmap.com/tr/rehber/</loc></url>
   <url><loc>https://marketlevelmap.com/en/privacy/</loc></url>
   <url><loc>https://marketlevelmap.com/tr/gizlilik/</loc></url>
-  <url><loc>https://marketlevelmap.com/tr/kutuphane/</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/siteyi-okumak/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/grafik-okumanin-temelleri/</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/piyasa-yapisi-ve-trend/</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/destek-direnc-ve-fiyat-bolgeleri/</loc><lastmod>2026-11-07</lastmod></url>
@@ -24,6 +23,12 @@
   <url><loc>https://marketlevelmap.com/tr/kutuphane/emir-akisi/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/makroekonomi-ve-olaylar/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/altin-ve-gumus/</loc><lastmod>2026-10-23</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/analiz-grafigi-iki-gorunum/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/bolgeler-nasil-okunur/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/anahtar-seviyeler-ve-zaman-dilimleri/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/bes-adimda-bir-grafik/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/gercek-ornekler/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/tr/kutuphane/kisa-sozluk/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/mum-grafigi-nasil-okunur/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/zaman-dilimleri/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/mum-kapanisi/</loc><lastmod>2026-10-23</lastmod></url>
@@ -137,7 +142,8 @@
   <url><loc>https://marketlevelmap.com/tr/kutuphane/altin-gumus-orani/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/reel-faiz-ve-dolar/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://marketlevelmap.com/tr/kutuphane/kripto-borsalarinda-altin-ve-gumus/</loc><lastmod>2026-10-23</lastmod></url>
-  <url><loc>https://marketlevelmap.com/en/library/</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/reading-the-site/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/chart-reading-basics/</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/market-structure-and-trend/</loc><lastmod>2026-11-07</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/support-resistance-and-price-zones/</loc><lastmod>2026-11-07</lastmod></url>
@@ -148,6 +154,12 @@
   <url><loc>https://marketlevelmap.com/en/library/order-flow/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/macroeconomics-and-events/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/gold-and-silver/</loc><lastmod>2026-10-23</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/analysis-chart-two-views/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/how-to-read-a-zone/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/key-levels-and-timeframes/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/a-chart-in-five-steps/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/real-examples/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://marketlevelmap.com/en/library/short-glossary/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/how-to-read-a-candlestick-chart/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/timeframes/</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://marketlevelmap.com/en/library/why-the-candle-close-matters/</loc><lastmod>2026-10-23</lastmod></url>

@@ -1,6 +1,20 @@
 # Library categories. `kind` in a pattern or concept file picks its category; `order` sorts the categories
 # within their `section` (sections.yaml). `cover` is the pattern or concept whose drawing represents the
 # category on the library home page. Categories with no pages yet are not shown.
+- kind: site
+  section: start
+  order: 10
+  cover: reading-zones
+  tr:
+    slug: siteyi-okumak
+    name: Siteyi okumak
+    singular: Site rehberi
+    summary: Sitedeki grafiklerde ne gördüğünüz ve onu hangi sırayla okuyacağınız; iki görünüm, bölgeler, anahtar seviyeler, beş adımlık kontrol listesi, gerçek örnekler ve kısa sözlük.
+  en:
+    slug: reading-the-site
+    name: Reading the site
+    singular: Site guide
+    summary: What you see on the site's charts and in which order to read it; the two views, zones, key levels, a five-step checklist, real examples and a short glossary.
 - kind: basics
   section: reading
   order: 10

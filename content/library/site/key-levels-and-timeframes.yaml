@@ -1,0 +1,12 @@
+id: key-levels-and-timeframes
+kind: site
+order: 30
+updated: 2026-12-21
+tr:
+  slug: anahtar-seviyeler-ve-zaman-dilimleri
+  name: "Anahtar seviyeler ve zaman dilimleri"
+  summary: "Takvimden gelen anahtar seviyeler (günlük, haftalık, aylık ve yıllık açılışlar, Pazartesi aralığı) ve analizlerin neden 1H, 4H, 1D ve 1W zaman dilimlerinde yapıldığı."
+en:
+  slug: key-levels-and-timeframes
+  name: "Key levels and timeframes"
+  summary: "The key levels that come from the calendar (daily, weekly, monthly and yearly opens, the Monday range) and why the analyses are made on the 1H, 4H, 1D and 1W timeframes."

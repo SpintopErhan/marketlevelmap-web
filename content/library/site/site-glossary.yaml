@@ -1,0 +1,12 @@
+id: site-glossary
+kind: site
+order: 60
+updated: 2026-12-21
+tr:
+  slug: kisa-sozluk
+  name: "Kısa sözlük"
+  summary: "Grafiklerde ve analizlerde geçen kısaltmalar ve terimler, kısa tanımlarıyla."
+en:
+  slug: short-glossary
+  name: "Short glossary"
+  summary: "The abbreviations and terms used on the charts and in the analyses, with short definitions."

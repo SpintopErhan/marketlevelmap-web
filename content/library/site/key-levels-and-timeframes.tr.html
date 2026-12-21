@@ -1,0 +1,33 @@
+<section id="anahtar-seviyeler">
+  <h2>Anahtar seviyeler</h2>
+  <p>Bölgeler yapıdan gelir; anahtar seviyeler ise takvimden. Herkesin aynı şekilde hesapladığı, piyasanın dönem
+  başlarında nerede olduğunu gösteren referanslardır. Fiyatın bu seviyelerin üstünde ya da altında olması günün,
+  haftanın, ayın ve yılın genel havasını tek bakışta özetler. Saatler UTC'dir.</p>
+  <div class="table-wrap"><table class="levels">
+    <thead><tr><th>Kod</th><th>Seviye</th><th>Neyi anlatır?</th></tr></thead>
+    <tbody>
+      <tr><td><b>DO</b></td><td>Günlük açılış</td><td>Bugünün 00:00 UTC açılışı. Gün içinde alıcı mı satıcı mı önde, ilk bakılacak yer.</td></tr>
+      <tr><td><b>WO</b></td><td>Haftalık açılış</td><td>Pazartesi 00:00 UTC açılışı. Haftanın yönü için referans.</td></tr>
+      <tr><td><b>PWO</b></td><td>Önceki haftalık açılış</td><td>Geçen haftanın açılışı. Bu haftayı bir öncekine göre konumlar.</td></tr>
+      <tr><td><b>MO</b></td><td>Aylık açılış</td><td>Ayın ilk gününün açılışı. Aylık mumun yeşil mi kırmızı mı kapanacağının çizgisi.</td></tr>
+      <tr><td><b>YO</b></td><td>Yıllık açılış</td><td>Yılın ilk gününün açılışı. Yıl başından beri kazanç mı kayıp mı.</td></tr>
+      <tr><td><b>MH · MM · ML</b></td><td>Pazartesi aralığı</td><td>Haftanın ilk gününün tepesi, ortası ve dibi. Haftanın ilk tepkileri çoğu zaman bu aralıkta şekillenir.</td></tr>
+      <tr><td><b>ATH</b></td><td>Tüm zamanların en yükseği</td><td>Analizde kullanılan mum geçmişindeki en yüksek fiyat (kripto varlıklarda Binance spot). Başka borsalardaki ATH'den biraz farklı olabilir.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">DO, WO ve MO canlı fiyat akışından gelir; diğer seviyeler analiz tarihine aittir.</p>
+</section>
+<section id="zaman-dilimleri">
+  <h2>Zaman dilimleri: neden 1H, 4H, 1D ve 1W?</h2>
+  <p>Her zaman dilimi aynı piyasanın farklı bir süresini anlatır. Analizler dört zaman diliminde yapılır:</p>
+  <div class="tf">
+    <div><b>1H</b><span>Günler içindeki kısa vadeli yapı.</span></div>
+    <div><b>4H</b><span>Birkaç güne ve haftaya yayılan hareketler.</span></div>
+    <div><b>1D</b><span>Haftalara ve aylara yayılan trendler.</span></div>
+    <div><b>1W</b><span>Uzun vadeli bağlam; en geniş bölgeler ve büyük döngüler.</span></div>
+  </div>
+  <p>1H'nin altına inildikçe mum sayısı hızla artar ve tepkilerin çoğu anlık gürültüden ibaret kalır; yapı güvenilir
+  biçimde okunamaz. Bu yüzden 15 dakika ve altı yoktur. Hiçbir zaman dilimi diğerinden “daha doğru” değildir. 1D'de destek
+  üzerinde duran bir fiyat 1H'de direnç altında olabilir; ikisi de doğrudur. Ayrıntı:
+  <a href="/tr/kutuphane/zaman-dilimi-celiskileri/">Zaman dilimleri arasında görünen çelişkiler</a>.</p>
+</section>

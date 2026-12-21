@@ -1,0 +1,12 @@
+id: real-examples
+kind: site
+order: 50
+updated: 2026-12-21
+tr:
+  slug: gercek-ornekler
+  name: "Gerçek örnekler"
+  summary: "Sitedeki grafiklerden alınmış dört örnek: her birinde grafikte ne okunduğu ve neyin söylenemeyeceği."
+en:
+  slug: real-examples
+  name: "Real examples"
+  summary: "Four examples taken from the site's charts: what each one reads and what it does not say."
