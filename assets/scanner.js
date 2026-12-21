@@ -447,7 +447,10 @@
     document.addEventListener("click", function (e) { if (menu && !menu.contains(e.target)) closeMenu(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
     $("sc-mult").addEventListener("click", function (e) { var b = e.target.closest("button[data-x]"); if (!b) return; bigMult = +b.dataset.x; this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); bigDirty = true; renderBig(); });
-    setInterval(function () { if (document.hidden) return; render(); renderBig(); }, 500);
+    // A panel off screen (more than 200 px outside the viewport) or hidden is not redrawn; it catches up on the next
+    // tick once it is back.
+    function onScreen(id) { var c = document.getElementById(id); if (!c) return true; if (c.hidden) return false; var r = c.getBoundingClientRect(); return r.bottom > -200 && r.top < innerHeight + 200; }
+    setInterval(function () { if (document.hidden) return; if (onScreen("c-scan")) render(); if (onScreen("c-big")) renderBig(); }, 500);
     // Every crypto asset with candles is listed (README "Zone scanner", 29 Nov 2026); the zones come from the analysed
     // ones. Tokenized stocks are left out (no exchange stream).
     var pub = fetch("/api/publication", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
