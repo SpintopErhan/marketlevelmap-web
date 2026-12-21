@@ -24,7 +24,7 @@
     en: {
       loading: "Loading…", gateGuest: "My board is for members. Sign in to apply.", gatePending: "My board opens once your membership is approved.",
       signIn: "Sign in", profile: "Your profile", newBoard: "New board", addTool: "Add tool", tools: "Tools", done: "Done", settings: "Board settings",
-      toolsHint: "Press + to add a tool to this board: it appears at once. Move a card by ⠿ (or ← →) and choose its size on the card.",
+      toolsHint: "Press + to add a tool to this board: it appears at once. Move a card by ⠿ (or ← →) and choose its size on the card.", toolsHintOne: "Press + to add a tool to this board: it appears at once. Move a card up or down with ↑ ↓ on the card.",
       siteTools: "Site tools", flowTools: "Live flow panels", addThis: "Add to the board", onBoardRemove: "On the board: press to remove", panel: "Panel",
       boardN: "Board {n}", firstBoard: "My board", mobileMark: "Mobile", pcMark: "PC",
       chart: "Analysis chart", chartDesc: "Candles with the zones of the asset's Critical Zones analysis and the live price.",
@@ -43,8 +43,14 @@
       events: "Weekly events", eventsDesc: "This week's and next week's economic events (UTC).",
       returns: "Monthly returns", returnsDesc: "Every month's change, year by year: a crypto asset, an index or a commodity.",
       widgetFail: "This tool could not be loaded.",
-      open: "Open on its page", toolSettings: "Tool settings", remove: "Remove", left: "Move left", right: "Move right", size: "Size", drag: "Drag to move",
-      asset: "Asset", tf: "Timeframe", group: "Assets", groupCrypto: "Crypto", groupStocks: "Tokenized stocks", groupAll: "All", segStocks: "Stocks", rows: "Rows", rowsAll: "All",
+      presets: "Templates", presetHint: "A template adds its tools to this board; tools already on it are kept.",
+      pOverview: "Market overview", pOverviewDesc: "Market table, heat map, market context and ETF flows.",
+      pMacro: "Macro and calendar", pMacroDesc: "Weekly events, Fed and inflation, stablecoins, ETF flows and market context.",
+      pAsset: "One asset", pAssetDesc: "Analysis chart, CVD, order book, Time & Sales and monthly returns of one asset.",
+      presetDone: "Added: {n}.", presetSkip: "Already on the board: {n}.", presetFlow: "The live flow panels were left out: {why}", presetNone: "Every tool of this template is already on the board.",
+      addTitle: "Add to my board", addTo: "Board", addBtn: "Add", addThere: "This board already has this tool.", addBad: "This link does not name a tool that can be added.",
+      open: "Open on its page", toolSettings: "Tool settings", remove: "Remove", left: "Move left", right: "Move right", up: "Move up", down: "Move down", size: "Size", drag: "Drag to move",
+      asset: "Asset", tf: "Timeframe", group: "Assets", groupCrypto: "Crypto", groupStocks: "Tokenized stocks", groupAll: "All", segStocks: "Stocks",
       noAnalysis: "no analysis", chartFail: "The chart could not be loaded.", noQuotes: "Waiting for live prices…",
       colAsset: "Asset", colPrice: "Price", col24h: "24h", colWeek: "Week", colMonth: "Month", colAth: "From ATH",
       name: "Name", pcLabel: "Show on computers (PC)", mobileLabel: "Show on phones and tablets (Mobile)",
@@ -58,7 +64,7 @@
     tr: {
       loading: "Yükleniyor…", gateGuest: "Panom üyelere özeldir. Başvurmak için giriş yapın.", gatePending: "Panom, üyeliğiniz onaylandığında açılır.",
       signIn: "Giriş yap", profile: "Profiliniz", newBoard: "Yeni pano", addTool: "Araç ekle", tools: "Araçlar", done: "Bitti", settings: "Pano ayarları",
-      toolsHint: "+ ile aracı bu panoya ekleyin; hemen görünür. Kartı ⠿ ile (ya da ← →) taşıyın, boyutunu kartın üstünden seçin.",
+      toolsHint: "+ ile aracı bu panoya ekleyin; hemen görünür. Kartı ⠿ ile (ya da ← →) taşıyın, boyutunu kartın üstünden seçin.", toolsHintOne: "+ ile aracı bu panoya ekleyin; hemen görünür. Kartı üstündeki ↑ ↓ ile yukarı ya da aşağı taşıyın.",
       siteTools: "Site araçları", flowTools: "Canlı akış panelleri", addThis: "Panoya ekle", onBoardRemove: "Panoda: kaldırmak için basın", panel: "Panel",
       boardN: "Pano {n}", firstBoard: "Panom", mobileMark: "Mobil", pcMark: "PC",
       chart: "Analiz grafiği", chartDesc: "Varlığın Kritik Bölgeler analizinin bölgeleriyle mumlar ve canlı fiyat.",
@@ -77,8 +83,14 @@
       events: "Haftalık olaylar", eventsDesc: "Bu haftanın ve gelecek haftanın ekonomik olayları (UTC).",
       returns: "Aylık getiriler", returnsDesc: "Her ayın değişimi, yıl yıl: bir kripto varlık, endeks ya da emtia.",
       widgetFail: "Bu araç yüklenemedi.",
-      open: "Kendi sayfasında aç", toolSettings: "Araç ayarları", remove: "Kaldır", left: "Sola taşı", right: "Sağa taşı", size: "Boyut", drag: "Taşımak için sürükleyin",
-      asset: "Varlık", tf: "Zaman dilimi", group: "Varlıklar", groupCrypto: "Kripto", groupStocks: "Tokenize hisseler", groupAll: "Tümü", segStocks: "Hisseler", rows: "Satır", rowsAll: "Tümü",
+      presets: "Şablonlar", presetHint: "Şablon, araçlarını bu panoya ekler; panoda olan araçlar yerinde kalır.",
+      pOverview: "Piyasa özeti", pOverviewDesc: "Piyasa tablosu, ısı haritası, piyasa bağlamı ve ETF akışları.",
+      pMacro: "Makro ve takvim", pMacroDesc: "Haftalık olaylar, Fed ve enflasyon, stabilcoinler, ETF akışları ve piyasa bağlamı.",
+      pAsset: "Tek varlık", pAssetDesc: "Bir varlığın analiz grafiği, CVD, emir defteri, gerçekleşen işlemler ve aylık getirileri.",
+      presetDone: "Eklendi: {n}.", presetSkip: "Zaten panoda: {n}.", presetFlow: "Canlı akış panelleri eklenmedi: {why}", presetNone: "Bu şablonun bütün araçları zaten panoda.",
+      addTitle: "Panoma ekle", addTo: "Pano", addBtn: "Ekle", addThere: "Bu panoda bu araç zaten var.", addBad: "Bu bağlantı eklenebilecek bir araç göstermiyor.",
+      open: "Kendi sayfasında aç", toolSettings: "Araç ayarları", remove: "Kaldır", left: "Sola taşı", right: "Sağa taşı", up: "Yukarı taşı", down: "Aşağı taşı", size: "Boyut", drag: "Taşımak için sürükleyin",
+      asset: "Varlık", tf: "Zaman dilimi", group: "Varlıklar", groupCrypto: "Kripto", groupStocks: "Tokenize hisseler", groupAll: "Tümü", segStocks: "Hisseler",
       noAnalysis: "analiz yok", chartFail: "Grafik yüklenemedi.", noQuotes: "Canlı fiyatlar bekleniyor…",
       colAsset: "Varlık", colPrice: "Fiyat", col24h: "24s", colWeek: "Hafta", colMonth: "Ay", colAth: "Zirveden",
       name: "Ad", pcLabel: "Bilgisayarda göster (PC)", mobileLabel: "Telefon ve tablette göster (Mobil)",
@@ -136,7 +148,7 @@
   // ---- Tools -----------------------------------------------------------------------------------------------------
   var TOOLS = {
     chart: { sizes: ["1x1", "2x1", "2x2", "3x2", "4x1", "4x2"], size: "2x2", cfg: function () { return { asset: "BTCUSDT", tf: "4h" }; }, mount: mountChart, href: function (c) { return "bulletin?asset=" + encodeURIComponent(c.asset) + "&tf=" + c.tf; } },
-    table: { sizes: ["1x1", "1x2", "2x1", "2x2", "4x1"], size: "2x1", single: true, cfg: function () { return { group: "crypto", rows: 10 }; }, mount: mountTable, href: function () { return "index.html"; } },
+    table: { sizes: ["1x1", "1x2", "2x1", "2x2", "4x1"], size: "2x1", single: true, cfg: function () { return { group: "crypto" }; }, mount: mountTable, href: function () { return "index.html"; } },
     heat: { sizes: ["2x1", "2x2", "3x2", "4x1", "4x2"], size: "2x2", single: true, cfg: function () { return {}; }, mount: mountHeat, href: function () { return "market-map"; } },
     flow: { sizes: ["1x1", "1x2", "1x3", "2x1", "2x2", "2x3", "3x1", "3x2", "3x3", "4x1", "4x2", "4x3"], size: "2x1", cfg: function () { return { asset: "BTCUSDT", market: "spot", panel: "cvd" }; }, mount: mountFlow, href: function (c) { return "flow?asset=" + encodeURIComponent(c.asset) + (c.market === "futures" ? "&market=futures" : ""); } }
   };
@@ -151,7 +163,7 @@
   widget("events", ["1x2", "2x1", "2x2", "2x3", "3x2", "4x2"], "2x2", function () { return "weekly-events"; });
   widget("returns", ["2x1", "2x2", "3x2", "4x1", "4x2"], "4x2", function (c) { return "returns?asset=" + encodeURIComponent(c.asset); },
     { single: false, gear: true, cfg: function () { return { asset: "BTCUSDT" }; } });
-  TOOLS.chart.gear = TOOLS.table.gear = TOOLS.flow.gear = true;
+  TOOLS.chart.gear = TOOLS.flow.gear = true;
   var TOOL_ORDER = ["chart", "table", "heat", "mctx", "etf", "stable", "fed", "events", "returns"];
   // The live flow page's panels (src/flow, panel()) a board can hold: key → [en, tr, size]; the last four are futures
   // only. The scanner and big trades are left out (assets/scanner.js draws them, one per page).
@@ -222,7 +234,8 @@
   }
 
   // Market table: the asset group is chosen on the card (Crypto / Stocks / All, as the chart's timeframes); "All" lists
-  // both groups under their own heading, each up to the rows setting (the gear).
+  // both groups under their own heading. Every asset of the group is listed (no row limit, no settings): the card
+  // scrolls inside.
   function mountTable(card, item) {
     var c = item.cfg, wrap = el("div", "bd-table-wrap"), table = el("table", "bd-table"), thead = el("thead"), tbody = el("tbody");
     table.appendChild(thead); table.appendChild(tbody); wrap.appendChild(table); card.body.appendChild(wrap);
@@ -233,7 +246,7 @@
     function list(group) {
       var order = window.MLMQuotes ? MLMQuotes.order : [];
       var out = order.filter(function (s) { return (group === "stocks") === MarketUI.isTokenized(s) && quote(s); });
-      return c.rows ? out.slice(0, c.rows) : out;
+      return out;
     }
     function segment() {
       var t = w(); seg.textContent = "";
@@ -407,7 +420,7 @@
     var t = w();
     return { v: 1, boards: [{ id: uid(), name: t.firstBoard, pc: true, mobile: true, items: [
       { id: uid(), type: "chart", size: "2x2", cfg: { asset: "BTCUSDT", tf: "4h" } },
-      { id: uid(), type: "table", size: "2x1", cfg: { group: "crypto", rows: 10 } },
+      { id: uid(), type: "table", size: "2x1", cfg: { group: "crypto" } },
       { id: uid(), type: "heat", size: "2x2", cfg: {} }
     ] }], updatedAt: new Date().toISOString() };
   }
@@ -425,6 +438,7 @@
       var items = list.filter(function (it) {
         if (!it || !TOOLS[it.type]) return false;
         if (TOOLS[it.type].single) { if (once[it.type]) return false; once[it.type] = true; }
+        if (it.type === "table" && it.cfg) delete it.cfg.rows; // the row setting was removed: every asset is listed
         if (it.type === "returns" && !/^[A-Za-z0-9]{2,20}$/.test(String((it.cfg || {}).asset))) it.cfg = {};
         if (it.type === "flow") {
           var fc = it.cfg || {}, market = fc.market === "futures" ? "futures" : "spot";
@@ -525,12 +539,15 @@
       var wh = it.size.split("x");
       m.card.root.style.gridColumn = "span " + Math.min(+wh[0], n); m.card.root.style.gridRow = n === 1 ? "auto" : "span " + wh[1];
       m.card.sizeSel.value = it.size; m.card.left.disabled = i === 0; m.card.right.disabled = i === b.items.length - 1;
+      // One column (phones): the cards move up and down.
+      m.card.left.textContent = n === 1 ? "↑" : "←"; m.card.right.textContent = n === 1 ? "↓" : "→";
+      m.card.left.title = n === 1 ? w().up : w().left; m.card.right.title = n === 1 ? w().down : w().right;
       m.card.title.textContent = toolTitle(it);
     });
     g.querySelectorAll(".bd-fp").forEach(function (h) { h.classList.toggle("one", n === 1); });
     var add = $("bd-add-card");
     if (!editing && !b.items.length) { g.appendChild(add); add.hidden = false; add.textContent = "+ " + w().addTool; } else add.hidden = true;
-    if (fresh && mounted[fresh]) { var nc = mounted[fresh].card.root; nc.classList.add("bd-fresh"); nc.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(function () { nc.classList.remove("bd-fresh"); }, 1600); }
+    if (fresh && mounted[fresh]) { var nc = mounted[fresh].card.root; nc.classList.add("bd-fresh"); nc.scrollIntoView({ block: n === 1 ? "start" : "nearest", behavior: "smooth" }); setTimeout(function () { nc.classList.remove("bd-fresh"); }, 1600); }
     fresh = null;
     if (editing) drawTools();
   }
@@ -602,11 +619,61 @@
   // is open the cards show their edit controls.
   var toolAsset = null, toolMarket = "spot", toolErr = "";
   function setTools(on) {
-    editing = !!on; toolErr = "";
+    editing = !!on; toolErr = ""; toolInfo = "";
     $("bd-tools").hidden = !editing; $("bd-wrap").classList.toggle("tools-open", editing);
   }
-  function addItem(it) { board().items.push(it); fresh = it.id; toolErr = ""; changed(); grid(); syncFlows(); }
-  function removeItem(it) { var items = board().items, i = items.indexOf(it); if (i < 0) return; items.splice(i, 1); toolErr = ""; changed(); grid(); syncFlows(); }
+  function addItem(it) { board().items.push(it); fresh = it.id; toolErr = toolInfo = ""; changed(); grid(); syncFlows(); }
+  function removeItem(it) { var items = board().items, i = items.indexOf(it); if (i < 0) return; items.splice(i, 1); toolErr = toolInfo = ""; changed(); grid(); syncFlows(); }
+  // ---- Templates: ready sets of tools a member starts from and changes freely. Applying one adds its tools to the
+  // open board with the same checks as "+" (24 cards, tools held once, a flow's panel once, 3 flows in the account);
+  // what is already there or does not fit is named, not added.
+  var PRESETS = [
+    { key: "pOverview", items: function () { return [["table", "2x2", { group: "crypto" }], ["heat", "2x2"], ["mctx", "2x2"], ["etf", "2x1"]]; } },
+    { key: "pMacro", items: function () { return [["events", "2x2"], ["fed", "2x2"], ["stable", "2x2"], ["etf", "2x1"], ["mctx", "2x1"]]; } },
+    { key: "pAsset", asset: true, items: function (a) { return [["chart", "2x2", { asset: a, tf: "4h" }], ["flow", "2x1", { asset: a, market: "spot", panel: "cvd" }], ["flow", "1x2", { asset: a, market: "spot", panel: "book" }], ["flow", "1x2", { asset: a, market: "spot", panel: "tape" }], ["returns", "2x2", { asset: a }]]; } }
+  ];
+  var presetAsset = "BTCUSDT", toolInfo = "";
+  // Why item it cannot go on board b ("" when it can): the rules of the "+" buttons, for templates and links.
+  function blockedOn(b, it) {
+    var t = w();
+    if (b.items.length >= MAX_ITEMS) return t.full;
+    if (TOOLS[it.type].single && b.items.some(function (x) { return x.type === it.type; })) return t.addThere;
+    if (it.type === "flow") {
+      var key = flowKey(it.cfg), used = flowsUsed();
+      if (onBoard(b, key, it.cfg.panel)) return t.flowDup;
+      if (!used[key] && Object.keys(used).length >= 3) return limitText(used);
+    }
+    return "";
+  }
+  function applyPreset(p) {
+    var t = w(), b = board(), added = [], skipped = [], flowWhy = "";
+    p.items(presetAsset).forEach(function (x) {
+      var it = { id: uid(), type: x[0], size: x[1], cfg: Object.assign(TOOLS[x[0]].cfg(), x[2] || {}) }, why = blockedOn(b, it), name = toolTitle(it);
+      if (!why) { b.items.push(it); added.push(it); return; }
+      if (it.type === "flow" && why !== t.flowDup) flowWhy = why; else skipped.push(name);
+    });
+    toolErr = flowWhy ? fill(t.presetFlow, { why: flowWhy }) : "";
+    toolInfo = added.length ? fill(t.presetDone, { n: added.map(toolTitle).join(", ") }) + (skipped.length ? " " + fill(t.presetSkip, { n: skipped.join(", ") }) : "") : t.presetNone;
+    if (!added.length) { drawTools(); return; }
+    fresh = added[0].id; changed(); grid(); syncFlows();
+  }
+  function drawPresets(box) {
+    var t = w();
+    box.appendChild(el("h3", "", t.presets));
+    box.appendChild(el("p", "bd-thint", t.presetHint));
+    PRESETS.forEach(function (p) {
+      var row = toolRow(t[p.key], t[p.key + "Desc"], "add", function () { applyPreset(p); });
+      if (p.asset) {
+        var a = select(assets.filter(isFlowAsset).map(function (x) { return [x, MarketUI.baseOf(x)]; }), presetAsset);
+        if (!a.options.length) { var o = el("option", "", MarketUI.baseOf(presetAsset)); o.value = presetAsset; a.appendChild(o); }
+        a.value = presetAsset; a.className = "bd-passet"; a.setAttribute("aria-label", t.asset);
+        a.addEventListener("change", function () { presetAsset = a.value; });
+        row.insertBefore(a, row.lastChild);
+      }
+      box.appendChild(row);
+    });
+    if (toolInfo) box.appendChild(el("p", "bd-tinfo", toolInfo));
+  }
   function toolRow(name, desc, state, onClick, cls) {
     var t = w(), row = el("div", "bd-trow"), text = el("div", "bd-ttext"), btn = el("button", "bd-plus" + (state === "on" ? " on" : ""));
     text.appendChild(el("b", "", name)); if (desc) text.appendChild(el("span", "", desc));
@@ -623,9 +690,10 @@
     var head = el("div", "bd-thead"), close = el("button", "bd-btn", t.done); close.type = "button";
     close.addEventListener("click", function () { setTools(false); render(); });
     head.appendChild(el("h2", "", t.addTool)); head.appendChild(close); box.appendChild(head);
-    box.appendChild(el("p", "bd-thint", t.toolsHint));
+    box.appendChild(el("p", "bd-thint", cols() === 1 ? t.toolsHintOne : t.toolsHint));
     var full = b.items.length >= MAX_ITEMS;
     if (toolErr) box.appendChild(el("p", "bd-err", toolErr));
+    drawPresets(box);
     function blocked(text) { toolErr = text; drawTools(); }
     box.appendChild(el("h3", "", t.siteTools));
     TOOL_ORDER.forEach(function (type) {
@@ -676,10 +744,6 @@
           var tf = select(TFS.map(function (x) { return [x, x.toUpperCase()]; }), it.cfg.tf);
           f.appendChild(labelled(t.asset, a)); f.appendChild(labelled(t.tf, tf));
           get = function () { return { asset: a.value, tf: tf.value }; };
-        } else if (it.type === "table") {
-          var r = select([["10", "10"], ["20", "20"], ["0", t.rowsAll]], it.cfg.rows);
-          f.appendChild(labelled(t.rows, r));
-          get = function () { return { group: it.cfg.group, rows: Number(r.value) }; };
         } else if (it.type === "returns") {
           var RT = window.MLMReturnsTable, ra = el("select"), grp = function (label, list) { var g = el("optgroup"); g.label = label; list.forEach(function (x) { var o = el("option", "", x[1]); o.value = x[0]; g.appendChild(o); }); ra.appendChild(g); };
           grp(t.groupCrypto, assets.filter(function (s) { return !MarketUI.isTokenized(s); }).map(function (s) { return [s, MarketUI.baseOf(s) + " · " + MarketUI.nameOf(s)]; }));
@@ -747,6 +811,58 @@
       }, del);
     });
   }
+  // ---- "Add to my board" links (assets/board-add.js on the site's pages): /board?add=<tool>&asset=&tf=&market=&panel=.
+  // After the account's boards are in, a dialog asks which board (and, for a live flow without a panel, which
+  // panels); the card is added with the rules of "+" and that board opens with the card outlined.
+  function linkAdd() {
+    var q = new URLSearchParams(location.search), type = q.get("add"); if (!type) return;
+    try { var u = new URL(location.href); ["add", "asset", "tf", "market", "panel"].forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(history.state, "", u.toString()); } catch (e) {}
+    var t = w(), cfg = {};
+    ["asset", "tf", "market", "panel"].forEach(function (k) { var v = q.get(k); if (v) cfg[k] = v; });
+    if (cfg.asset && type !== "returns") cfg.asset = cfg.asset.toUpperCase();
+    if (cfg.tf && TFS.indexOf(cfg.tf) < 0) delete cfg.tf;
+    if (type === "table") cfg = { group: "crypto" };
+    var panels = type === "flow" ? (cfg.panel ? [cfg.panel] : null) : [null];
+    // The page's own rule check: an item that clean() keeps is a valid card.
+    function make(panel) {
+      if (!TOOLS[type]) return null;
+      var c = Object.assign({}, cfg); if (type === "flow") c.panel = panel || "cvd";
+      var it = { id: uid(), type: type, size: type === "flow" ? (FLOW_PANELS[c.panel] || [0, 0, ""])[2] : TOOLS[type].size, cfg: c };
+      var d = clean({ v: 1, boards: [{ id: "chk0", name: "x", pc: true, items: [it] }] });
+      return d && d.boards[0].items[0] || null;
+    }
+    var probe = make(panels && panels[0]);
+    dialog(function (f, d) {
+      f.appendChild(el("h2", "", t.addTitle));
+      if (!probe) { f.appendChild(el("p", "bd-err", t.addBad)); var ok = el("div", "row"), c0 = el("button", "bd-btn", t.done); c0.type = "button"; c0.addEventListener("click", function () { d.close(); }); ok.appendChild(c0); f.appendChild(ok); return; }
+      var what = toolTitle(probe) + (probe.cfg.asset ? " · " + (type === "flow" ? flowPill(probe.cfg) : type === "returns" && window.MLMReturnsTable ? MLMReturnsTable.label(probe.cfg.asset) : MarketUI.baseOf(probe.cfg.asset)) : "") + (probe.cfg.tf ? " · " + probe.cfg.tf.toUpperCase() : "");
+      f.appendChild(el("p", "bd-tnote", type === "flow" ? t.flow + " · " + flowPill(probe.cfg) : what));
+      var list = MOBILE ? data.boards.filter(function (b) { return b.mobile; }).concat(data.boards.filter(function (b) { return !b.mobile; })) : data.boards;
+      var bs = select(list.map(function (b) { return [b.id, b.name + (b.mobile ? " · " + t.mobileMark : "")]; }), (board() || list[0]).id);
+      f.appendChild(labelled(t.addTo, bs));
+      var checks = [];
+      if (type === "flow" && !panels) {
+        var fs = el("div", "bd-checks");
+        flowPanels(probe.cfg.market).forEach(function (k) {
+          var l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.value = k; c.checked = k === "cvd";
+          l.appendChild(c); l.appendChild(document.createTextNode(panelName(k))); fs.appendChild(l); checks.push(c);
+        });
+        f.appendChild(labelled(t.panel, fs));
+      }
+      var err = el("p", "bd-err"); err.hidden = true; f.appendChild(err);
+      buttons(f, d, function () {
+        var b = data.boards.filter(function (x) { return x.id === bs.value; })[0], want = checks.length ? checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) : panels;
+        if (!b || !want.length) return false;
+        var items = want.map(make).filter(Boolean), added = [], why = "";
+        items.forEach(function (it) { var no = blockedOn(b, it); if (no) { why = why || no; return; } b.items.push(it); added.push(it); });
+        if (!added.length) { err.textContent = why || t.addBad; err.hidden = false; b.items = b.items.filter(function (x) { return added.indexOf(x) < 0; }); return false; }
+        fresh = added[0].id; changed();
+        if (b.id !== active) open(b.id); else { grid(); syncFlows(); }
+        if (why) setTimeout(function () { alert(why); }, 0);
+      });
+      f.querySelector('button[type=submit]').textContent = t.addBtn;
+    });
+  }
   // Phones and tablets without a Mobile board: choose one.
   function chooser() {
     var t = w(), box = $("bd-choose"); box.hidden = false; $("bd-grid").hidden = true; box.textContent = "";
@@ -774,7 +890,7 @@
   function boot() {
     $("bd-status").hidden = true; $("bd-app").hidden = false;
     data = local() || defaults();
-    render(); pull();
+    render(); pull().then(function () { ready.then(linkAdd); });
     function toggleTools() { setTools(!editing); render(); }
     $("bd-add").addEventListener("click", toggleTools); $("bd-madd").addEventListener("click", toggleTools);
     $("bd-add-card").addEventListener("click", function () { setTools(true); render(); });

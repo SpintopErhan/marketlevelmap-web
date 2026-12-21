@@ -58,7 +58,11 @@ main{padding:0 0 70px}
 .bd-grid.one .bd-table-wrap{position:static;max-height:460px}
 /* Site sections (MLMWidgets): the module draws inside .bd-wg, which scrolls when the card is smaller than its content. */
 .bd-wg{position:absolute;inset:0;overflow:auto;padding:10px 14px 14px;overscroll-behavior:contain}
-.bd-grid.one .bd-wg{position:static;max-height:640px}
+/* Phones: a section card takes its content's height (no scroll inside a scrolling page); wide tables scroll sideways. */
+.bd-grid.one .bd-wg{position:static;max-height:none;overflow:visible}
+.bd-grid.one .bd-card[data-type=etf],.bd-grid.one .bd-card[data-type=mctx],.bd-grid.one .bd-card[data-type=stable],.bd-grid.one .bd-card[data-type=fed],.bd-grid.one .bd-card[data-type=events],.bd-grid.one .bd-card[data-type=returns]{min-height:0}
+/* Phones: sizes do not apply and there is no dragging; the arrows move cards up and down. */
+.bd-grid.one .bd-ed select,.bd-grid.one .bd-ed .grip{display:none}
 .bd-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
 .bd-table th{position:sticky;top:0;z-index:1;padding:7px 10px;background:var(--panel);color:var(--muted);font-size:11px;font-weight:600;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 .bd-table th:first-child,.bd-table td:first-child{text-align:left}
@@ -125,6 +129,8 @@ main{padding:0 0 70px}
 .bd-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .bd-tnote{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
 .bd-tools .bd-err{margin:6px 0}
+.bd-tinfo{margin:8px 0 0;color:var(--up);font-size:12px;line-height:1.5}
+.bd-passet{max-width:96px;min-height:30px;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:600 12px Inter,system-ui,sans-serif}
 @media(max-width:900px){
   .bd-wrap.tools-open{display:block}
   .bd-tools{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;max-height:62vh;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
@@ -153,3 +159,6 @@ main{padding:0 0 70px}
 .bd-choose .bd-tool{justify-content:space-between;align-items:center}
 .table-note{margin:14px 2px 0;color:var(--muted);font-size:12px;max-width:860px}
 @media(max-width:640px){.page-head{margin:22px 0 10px}.page-head h1{font-size:24px}}
+/* "Add to my board" dialog: the panels of a live flow. */
+.bd-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-top:6px;max-height:240px;overflow:auto}
+.bd-checks .chk{font-weight:400}
