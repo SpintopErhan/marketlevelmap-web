@@ -297,7 +297,15 @@ The gate is in the page, because the data never passes through our server: `asse
 public spot WebSockets in the visitor's browser, and nothing is stored or recorded. The session starts when the
 page opens and keeps running in a background tab. Browsers slow background timers (Chrome and Opera to once a
 minute), but WebSocket messages keep arriving, so each message drives a once-a-second tick (heatmap column, the zone
-the price is in, the open-interest series, Binance futures polls); drawing waits until the tab is shown again. A tab
+the price is in, the open-interest series, Binance futures polls); drawing waits until the tab is shown again.
+Drawing is scheduled per panel (21 Dec 2026): a 250 ms loop redraws each panel at its own rate (order book and
+Time & Sales 4× a second, CVD, depth, zone flow, funding and liquidations 2×, profile and footprint 1×, TPO,
+long/short and open interest every 2 s, options every 4 s) and only while its card is shown and within 200 px of the
+screen (`IntersectionObserver`); a card coming back into view is redrawn at once. Live order-book and trade
+messages never force a full redraw; user actions, one-off loads and the language or theme changing do. The heatmap,
+the liquidation map and the scanner panels skip their redraws off screen the same way. Measured in a local preview
+(BTC, desktop, 12 panels): the page's main-thread time fell from 85 ms a second (spot) and 96 ms (futures) to about
+10 ms at the top of the page and 40 ms with the order book, CVD, depth and Time & Sales on screen. A tab
 the browser freezes or discards (memory/energy saver) stops; keep the site active in the browser's settings or the
 page in its own unminimised window.
 

@@ -233,7 +233,7 @@
     var self = this;
     d.b.forEach(function (l) { self.set("b", l[0], l[1]); });
     d.a.forEach(function (l) { self.set("a", l[0], l[1]); });
-    this.prevU = d.u; dirty = true;
+    this.prevU = d.u;
   };
   Binance.prototype.resync = function () {
     var now = Date.now();
@@ -256,7 +256,7 @@
     if (m.arg.channel === "books") {
       if (m.action === "snapshot") { this.clear(); okxDeep(this, 1); }
       m.data.forEach(function (d) { (d.bids || []).forEach(function (l) { self.set("b", l[0], l[1]); }); (d.asks || []).forEach(function (l) { self.set("a", l[0], l[1]); }); });
-      this.ready = true; this.setStatus("live"); dirty = true;
+      if (!this.ready) dirty = true; this.ready = true; this.setStatus("live");
     } else if (m.arg.channel === "trades") {
       m.data.forEach(function (t) { trade(self, +t.px, +t.sz, t.side === "buy"); });
     }
@@ -280,7 +280,7 @@
         if (ev.type === "snapshot") { self.bids.clear(); self.asks.clear(); self.top = null; }
         (ev.updates || []).forEach(function (u) { self.set(u.side === "bid" ? "b" : "a", u.price_level, u.new_quantity); });
       });
-      this.ready = true; this.setStatus("live"); dirty = true;
+      if (!this.ready) dirty = true; this.ready = true; this.setStatus("live");
     } else if (m.channel === "market_trades") {
       (m.events || []).forEach(function (ev) {
         if (ev.type !== "update") return; // the snapshot is past trades: this page has no history
@@ -299,7 +299,7 @@
   // Derivatives figures go to venue.d: oi (open interest, base coin), fr (funding rate), next (next funding, ms),
   // hrs (funding interval), index (index price). Liquidations go to liq().
   function num(x) { var n = Number(x); return isFinite(n) ? n : undefined; }
-  function setD(v, o) { Object.keys(o).forEach(function (k) { if (o[k] !== undefined && !(k !== "fr" && !(o[k] > 0))) v.d[k] = o[k]; }); if (v.d.oi > 0 && v.oi0 == null) v.oi0 = v.d.oi; dirty = true; }
+  function setD(v, o) { Object.keys(o).forEach(function (k) { if (o[k] !== undefined && !(k !== "fr" && !(o[k] > 0))) v.d[k] = o[k]; }); if (v.d.oi > 0 && v.oi0 == null) v.oi0 = v.d.oi; }
 
   // Binance USD-M: aggTrade, markPrice@1s (funding, index) and forceOrder on /market; top-20 depth on /public,
   // with a 1000-level REST snapshot every 5 s beyond it; open interest polled every 10 s.
@@ -354,7 +354,7 @@
       var edge = isBid ? Infinity : 0; live.forEach(function (q, p) { edge = isBid ? Math.min(edge, p) : Math.max(edge, p); });
       var out = new Map(live); deep.forEach(function (q, p) { if (isBid ? p < edge : p > edge) out.set(p, q); }); return out;
     }
-    this.bids = side(this.live.b, this.deep.b, true); this.asks = side(this.live.a, this.deep.a, false); this.top = null; dirty = true;
+    this.bids = side(this.live.b, this.deep.b, true); this.asks = side(this.live.a, this.deep.a, false); this.top = null;
   };
   BinanceF.prototype.onmsg = function (m) {
     // Timers of a background tab are slowed to once a minute; the stream keeps arriving, so it also drives the polls.
@@ -395,7 +395,7 @@
     if (ch === "books") {
       if (m.action === "snapshot") { this.clear(); okxDeep(this, ct); }
       m.data.forEach(function (d) { (d.bids || []).forEach(function (l) { self.set("b", l[0], l[1] * ct); }); (d.asks || []).forEach(function (l) { self.set("a", l[0], l[1] * ct); }); });
-      this.ready = true; this.setStatus("live"); dirty = true;
+      if (!this.ready) dirty = true; this.ready = true; this.setStatus("live");
     } else if (ch === "trades") m.data.forEach(function (t) { trade(self, +t.px, +t.sz * ct, t.side === "buy"); });
     else if (ch === "open-interest") m.data.forEach(function (d) { setD(self, { oi: num(d.oiCcy) }); });
     else if (ch === "funding-rate") m.data.forEach(function (d) { var a = num(d.fundingTime), b = num(d.nextFundingTime); setD(self, { fr: num(d.fundingRate), next: a, hrs: a && b && b > a ? (b - a) / 3600000 : undefined }); });
@@ -425,7 +425,7 @@
       if (m.type === "snapshot") { this.bids.clear(); this.asks.clear(); this.top = null; }
       else if (this.seq && d.u > this.seq + 1) { this.clear(); var ws = this.ws, t = "orderbook.1000." + this.sym; if (ws) { ws.send(JSON.stringify({ op: "unsubscribe", args: [t] })); ws.send(JSON.stringify({ op: "subscribe", args: [t] })); } this.seq = 0; return; }
       (d.b || []).forEach(function (l) { self.set("b", l[0], l[1]); }); (d.a || []).forEach(function (l) { self.set("a", l[0], l[1]); });
-      this.seq = d.u; this.ready = true; this.setStatus("live"); dirty = true;
+      this.seq = d.u; if (!this.ready) dirty = true; this.ready = true; this.setStatus("live");
     } else if (m.topic.indexOf("tickers.") === 0) {
       var x = m.data || {};
       setD(this, { oi: num(x.openInterest), fr: x.fundingRate != null && x.fundingRate !== "" ? num(x.fundingRate) : undefined, next: num(x.nextFundingTime), hrs: num(x.fundingIntervalHour), index: num(x.indexPrice) });
@@ -434,7 +434,7 @@
 
   // ─── Session data ────────────────────────────────────────────────────────
   var venues = {}, trades = [], secs = [], mode = "all", base = "", started = 0, profile = {}, zs = null, liqs = [], oiS = [], heat = [], bigs = [], avgQ = {}, curTrades = {}, tradeRing = [], venueK = {}, wallMarks = [], lastMark = {};
-  function liq(v, side, p, q) { if (!(p > 0 && q > 0)) return; liqs.unshift({ v: v.id, side: side, p: p, q: q, t: Date.now() }); if (liqs.length > 500) liqs.pop(); dirty = true; }
+  function liq(v, side, p, q) { if (!(p > 0 && q > 0)) return; liqs.unshift({ v: v.id, side: side, p: p, q: q, t: Date.now() }); if (liqs.length > 500) liqs.pop(); }
   function trade(v, p, q, buy) {
     if (!(p > 0 && q > 0)) return;
     var now = Date.now();
@@ -456,7 +456,6 @@
     var av = avgQ[v.id] || (avgQ[v.id] = { n: 0, m: 0 });
     if (av.n >= 50 && q >= av.m * 5) { bigs.push({ t: now, p: p, q: q, buy: buy, v: v.id }); if (bigs.length > 3000) bigs.shift(); }
     av.n++; av.m += (q - av.m) / Math.min(av.n, 500);
-    dirty = true;
   }
   function selected() { return (mode === "all" ? ORDER : [mode]).filter(function (id) { return venues[id] && venues[id].status !== "unavailable"; }); }
   function bookVenues() { return selected().filter(function (id) { return venues[id].ready && venues[id].best(); }).map(function (id) { return venues[id]; }); }
@@ -1046,7 +1045,7 @@
     });
   }
   function drawLmap() {
-    var c = $("fl-lmap"), card = $("c-lmap"); if (!c || !card || card.hidden || document.hidden) return;
+    var c = $("fl-lmap"), card = $("c-lmap"); if (!c || !card || document.hidden || !visible("lmap")) return;
     var t = w(), cv = sizeCanvas(c), g = cv.g, note = $("fl-lmap-note"), m = lm.res;
     $("fl-lmap-src").textContent = lm.src.length ? lm.src.join(" · ") : "";
     if (!m) {
@@ -1318,7 +1317,7 @@
   }
   try { showZones = localStorage.getItem("mlm-flow-heatzones") !== "0"; } catch (e) {}
   function drawHeat() {
-    var c = $("fl-heat"); if (!c || document.hidden) return;
+    var c = $("fl-heat"); if (!c || document.hidden || !visible("heat")) return;
     var cv = sizeCanvas(c), g = cv.g, t = w(), now = Date.now(), win = heatWin * 60000;
     // A young session fills the width: the window is the session's age (at least 30 s) up to the chosen one.
     var bline = backLine(), first = bline.length ? bline[0].t : heat.length ? heat[0].t : 0;
@@ -1910,15 +1909,34 @@
     live.lastChild.textContent = paused ? t.paused : any ? t.live : t.connecting;
   }
 
-  var paused = false, frame = 0;
+  // ─── Render scheduler ────────────────────────────────────────────────────
+  // render() runs every 250 ms; each panel redraws at its own rate (ms) and only while its card is shown and on screen
+  // (within 200 px of the viewport). `dirty` means "redraw every shown panel now": set by user actions, by loads that
+  // arrive once (history, candles, options) and when a card scrolls into view, never by the live order-book and trade
+  // messages, which arrive many times a second.
+  var paused = false;
+  var RATE = { book: 250, tape: 250, zf: 500, fund: 500, liq: 500, cvd: 500, depth: 500, vp: 1000, fp: 1000, tpo: 2000, lsb: 2000, oi: 2000, opt: 4000 };
+  var CARD = { book: "c-book", tape: "c-tape", zf: "c-zf", fund: "c-fund", liq: "c-liq", cvd: "c-cvd", depth: "c-depth", vp: "c-vp", fp: "c-fp", tpo: "c-tpo", lsb: "c-lsb", oi: "c-fund", opt: "c-opt", heat: "c-heat", lmap: "c-lmap" };
+  var lastAt = {}, onScreen = {};
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    var back = false;
+    es.forEach(function (e) { if (e.isIntersecting && onScreen[e.target.id] === false) back = true; onScreen[e.target.id] = e.isIntersecting; });
+    if (back && ladder) { dirty = true; render(); drawHeat(); if (typeof drawLmap === "function") drawLmap(); }
+  }, { rootMargin: "200px" }) : null;
+  function watchCards() { if (io) Object.keys(CARD).forEach(function (k) { var c = $(CARD[k]); if (c && !c.dataset.io) { c.dataset.io = "1"; io.observe(c); } }); }
+  function visible(k) { var c = $(CARD[k]); return !!c && !c.hidden && onScreen[CARD[k]] !== false; }
+  function due(k, now) { if (!visible(k)) return false; if (dirty || now - (lastAt[k] || 0) >= RATE[k] - 30) { lastAt[k] = now; return true; } return false; }
   function render() {
     if (document.hidden || !ladder) return;
-    frame++;
-    var bs = renderBook(bookState());
+    var now = Date.now(), bs = bookState();
     if (bs && digits == null) digits = window.MarketUI ? MarketUI.digitsFor(bs.mid) : 2;
-    renderContext(bs); renderTape(); renderStatus(); renderZoneFlow(bs);
-    if (MARKET === "futures") { renderFutures(bs); renderLiq(); if (frame % 4 === 0 || dirty) renderLsb(); } else renderPremium();
-    if (frame % 2 === 0 || dirty) { renderCvd(); renderDepth(bs); renderProfile(bs); renderFootprint(); renderTpo(); if (frame % 8 === 0 || dirty) renderOpt(); if (MARKET === "futures" && frame % 8 === 0) drawOi(); }
+    if (due("book", now)) renderBook(bs);
+    renderContext(bs); renderStatus();
+    if (due("tape", now)) renderTape();
+    if (due("zf", now)) renderZoneFlow(bs);
+    if (MARKET === "futures") { if (due("fund", now)) renderFutures(bs); if (due("liq", now)) renderLiq(); if (due("lsb", now)) renderLsb(); if (due("oi", now)) drawOi(); } else renderPremium();
+    if (due("cvd", now)) renderCvd(); if (due("depth", now)) renderDepth(bs); if (due("vp", now)) renderProfile(bs);
+    if (due("fp", now)) renderFootprint(); if (due("tpo", now)) renderTpo(); if (due("opt", now)) renderOpt();
     dirty = false;
   }
 
@@ -2216,7 +2234,7 @@
       var sel = c.querySelector(".ed select"); if (sel) sel.value = it.s;
     });
     layout.hidden.forEach(function (k) { var c = $(PANELS[k].id); board.appendChild(c); c.hidden = true; });
-    renderEditBar(); dirty = true;
+    renderEditBar(); watchCards(); dirty = true;
     // Hidden panels listen to nothing: the scanner opens its feeds only for the panels shown.
     if (window.MLMScanner && MLMScanner.setActive) MLMScanner.setActive(layout.hidden.indexOf("scan") < 0, layout.hidden.indexOf("big") < 0);
     setTimeout(function () { render(); drawHeat(); if (MARKET === "futures") drawOi(); }, 30);
