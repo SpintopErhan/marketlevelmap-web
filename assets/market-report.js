@@ -59,11 +59,7 @@
       voLow: "calm", voMid: "usual", voHigh: "rough",
       voNote: "Daily: how far the price typically moves up or down in one day (the standard deviation of daily changes). ZEC at ±6% means an ordinary ZEC day moves about 6% up or down; BTC at ±2.4% about 2.4%. 3 months: the same over 90 days, to see whether the swings grew or calmed. Roughest day: the largest single daily change of the last 30 days, with the close before and after. L–H close: how far apart the lowest (L) and highest (H) daily close of the last 30 days are, with their days. The bar compares each asset with itself: where today's usual day stands among its own past year (left = its calmest, right = its roughest), so a coin that always swings hard can read usual. Tokenized stocks (weekdays only) are the on-chain token prices; they follow the real shares closely (checked daily against the official close, SoSoValue); ⚠ marks a token that was more than 1% off its share on one of the last 20 trading days.",
       scTitle: "Stablecoins", scSub: "Dollars waiting on the crypto side · SoSoValue · last day {d}",
-      scTotal: "Total value", sc7: "7 days", sc30: "30 days", sc365: "1 year", scFlow7: "Fiat-backed net inflow, 7 days", scFlow30: "30 days",
-      scChart: "Total stablecoin value", scFlows: "Daily net inflow into fiat-backed stablecoins (last 90 days)",
-      scCoin: "Coin", scCap: "Value", scShare: "Share", scCh30: "30-day change",
       scNote: "Stablecoins are tokens pegged to the dollar (USDT, USDC …). Their total value is read as the dollars standing ready on the crypto side: when it grows, new money is coming in; when it shrinks, money is leaving or being turned back into dollars. Net inflow: new fiat-backed stablecoins issued minus those redeemed in a day (USD-pegged coins worth over $100M). Data: SoSoValue.",
-      scUnavailable: "Stablecoin data could not be loaded.",
       sumSc: "Stablecoins are worth {t} in total; over the last 30 days that is {dir} {v} ({p}).", scUp: "up", scDown: "down",
       sumScFlow: "Fiat-backed stablecoins saw a net {dir} of {v} over the last 7 days.", scIn: "inflow", scOut: "outflow",
       loading: "Loading candles…", none: "Not enough candle data.", gold: "Gold", stocks: "Tokenized stocks", crypto: "Crypto",
@@ -112,11 +108,7 @@
       voLow: "sakin", voMid: "olağan", voHigh: "sert",
       voNote: "Günlük: fiyatın bir günde tipik olarak ne kadar yukarı ya da aşağı gittiği (günlük değişimlerin standart sapması). ZEC için ±%6, sıradan bir ZEC gününde fiyatın yaklaşık %6 yukarı ya da aşağı gittiği anlamına gelir; BTC için ±%2,4 yaklaşık %2,4. 3 ay: aynı ölçü 90 gün için; dalgalanmanın arttığını mı azaldığını mı görmek için. En sert gün: son 30 gündeki en büyük tek günlük değişim, önceki ve sonraki kapanışla. ED–EY kapanış: son 30 gündeki en düşük (ED) ve en yüksek (EY) günlük kapanışın birbirinden ne kadar uzak olduğu, tarihleriyle. Çubuk her varlığı kendisiyle karşılaştırır: bugünkü sıradan günün, o varlığın son bir yılı içindeki yeri (sol = en sakin dönemi, sağ = en sert dönemi); bu yüzden hep sert dalgalanan bir coin «olağan» görünebilir. Tokenize hisselerde (yalnız hafta içi) zincir üstü token fiyatı kullanılır; gerçek hisseyi yakından izler (her gün resmi kapanışla karşılaştırılır, SoSoValue). ⚠ işareti, son 20 işlem gününden birinde gerçek hisseden %1'den fazla ayrışan tokeni gösterir.",
       scTitle: "Stabilcoinler", scSub: "Kripto tarafında bekleyen dolar · SoSoValue · son gün {d}",
-      scTotal: "Toplam değer", sc7: "7 gün", sc30: "30 gün", sc365: "1 yıl", scFlow7: "Fiat destekli net giriş, 7 gün", scFlow30: "30 gün",
-      scChart: "Stabilcoinlerin toplam değeri", scFlows: "Fiat destekli stabilcoinlere günlük net giriş (son 90 gün)",
-      scCoin: "Coin", scCap: "Değer", scShare: "Pay", scCh30: "30 günlük değişim",
       scNote: "Stabilcoinler dolara sabitlenmiş tokenlardır (USDT, USDC …). Toplam değerleri, kripto tarafında harcanmaya hazır bekleyen dolar gibi okunur: artıyorsa piyasaya yeni para giriyor, azalıyorsa para çıkıyor ya da dolara geri çevriliyor demektir. Net giriş: bir günde yeni basılan fiat destekli stabilcoinlerden geri ödenenlerin çıkarılmasıyla bulunur (değeri 100 milyon $'ın üstündeki dolar sabitli coinler). Veri: SoSoValue.",
-      scUnavailable: "Stabilcoin verisi yüklenemedi.",
       sumSc: "Stabilcoinlerin toplam değeri {t}; son 30 günde {v} {dir} ({p}).", scUp: "arttı", scDown: "azaldı",
       sumScFlow: "Fiat destekli stabilcoinlerde son 7 günde net {v} {dir} oldu.", scIn: "giriş", scOut: "çıkış",
       loading: "Mumlar yükleniyor…", none: "Yeterli mum verisi yok.", gold: "Altın", stocks: "Tokenize hisseler", crypto: "Kripto",
@@ -128,9 +120,7 @@
     ".mr-tools a.png-btn{text-decoration:none}.mr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.mr-tools label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}" +
     ".mr-tools select{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--fg);font:600 13px Inter,system-ui,sans-serif}" +
     ".mr-svg{display:block;width:100%;overflow:visible}.mr-svg text{font:11px Inter,system-ui,sans-serif;fill:var(--muted)}.mr-svg .lab{fill:var(--fg);font-weight:600}.mr-svg .q{font-weight:700;font-size:12px;opacity:.7}.mr-svg .dot{cursor:pointer}.mr-svg .wk{font-size:10.5px;font-weight:700}" +
-    ".mr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}.mr-kpi{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.mr-kpi small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}.mr-kpi b{display:block;margin-top:2px;font-size:18px;font-variant-numeric:tabular-nums}.mr-kpi em{display:block;color:var(--muted);font-size:11.5px;font-style:normal;font-variant-numeric:tabular-nums}.mr-kpi .up,.mr-sc .up{color:var(--up)}.mr-kpi .down,.mr-sc .down{color:var(--down)}" +
     ".mr-warn{color:var(--cz);cursor:help}" +
-    ".mr-h3{margin:14px 0 6px;font-size:13.5px;font-weight:600;color:var(--fg)}.mr-sc{margin-top:14px}.mr-sc small{color:var(--muted)}" +
     ".mr-note{margin:10px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}" +
     ".mr-path{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}.mr-path h3{margin:0 0 8px;font-size:14px}.mr-path ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}" +
     ".mr-path li{display:grid;grid-template-columns:170px 112px minmax(0,1fr);gap:10px;align-items:baseline;font-size:13.5px;line-height:1.45}.mr-path li b{font-weight:600}.mr-path li small{color:var(--muted);font-size:12px;white-space:nowrap}" +
@@ -432,60 +422,16 @@
   // ─── Stablecoins ────────────────────────────────────────────────────────
   // /api/stablecoins (SoSoValue): the total value line (all days kept, about 400), headline changes, the daily net
   // inflow into fiat-backed stablecoins (last 90 days) and the coins with their share and 30-day change.
-  var SC_NAMES = { usdt: "USDT", usdc: "USDC", usde: "USDe", dai: "DAI", usds: "USDS", rlusd: "RLUSD", usd1: "USD1", usdg: "USDG", pyusd: "PYUSD", u: "U" };
-  var sc = { state: "loading", days: [], flows: [] };
+  // assets/stable-card.js (MLMStable) loads and draws them; the week summary uses its figures.
+  var ST = window.MLMStable, sc = { state: "loading", days: [], flows: [] };
   function scUpTo() { var lim = S.asOfDay || null; return { days: lim ? sc.days.filter(function (r) { return r[0] <= lim; }) : sc.days, flows: lim ? sc.flows.filter(function (r) { return r[0] <= lim; }) : sc.flows }; }
-  function scAgo(days, n) { var last = days[days.length - 1], want = new Date(Date.parse(last[0] + "T00:00:00Z") - n * DAY * 1000).toISOString().slice(0, 10), best = null; days.forEach(function (r) { if (r[0] <= want) best = r; }); return best; }
-  function sumFlows(flows, n) { var f = flows.slice(-n); return f.length ? f.reduce(function (a, r) { return a + r[1]; }, 0) : null; }
-  function signedMoney(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + money(v); }
-  function drawStable(box) {
-    var t = w();
-    if (sc.state !== "ok") { box.textContent = sc.state === "loading" ? t.loading : t.scUnavailable; return; }
-    var days = sc.days, last = days[days.length - 1], up = cssVar("--up", "#3ccf91"), down = cssVar("--down", "#ef6b73"), acc = cssVar("--accent", "#4fd6c3");
-    var chg = function (n) { var o = scAgo(days, n); return o ? last[1] / o[1] - 1 : null; };
-    var kpi = function (label, val, sub, cls) { return '<div class="mr-kpi"><small>' + esc(label) + '</small><b class="' + (cls || "") + '">' + esc(val) + "</b>" + (sub ? "<em>" + esc(sub) + "</em>" : "") + "</div>"; };
-    var cl = function (v) { return v == null ? "" : v >= 0 ? "up" : "down"; };
-    var f7 = sumFlows(sc.flows, 7), f30 = sumFlows(sc.flows, 30);
-    var h = '<div class="mr-kpis">' + kpi(t.scTotal, money(last[1])) +
-      [[7, t.sc7], [30, t.sc30], [365, t.sc365]].map(function (x) { var v = chg(x[0]), o = scAgo(days, x[0]); return kpi(x[1], pct(v, 1, true), o ? signedMoney(last[1] - o[1]) : "", cl(v)); }).join("") +
-      kpi(t.scFlow7, f7 == null ? "–" : signedMoney(f7), f30 == null ? "" : t.scFlow30 + ": " + signedMoney(f30), cl(f7)) + "</div>";
-    // Total value line with a hover row.
-    var Wd = Math.max(300, box.clientWidth - 40), H = 220, L = 58, R = 8, T = 10, B = 22, vals = days.map(function (r) { return r[1]; });
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.08 || hi * 0.01; lo -= pad; hi += pad;
-    var X = function (i) { return L + (Wd - L - R) * i / Math.max(1, days.length - 1); }, Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
-    var g = "";
-    for (var k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-dasharray="2 4"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + esc(money(v).replace(lang() === "tr" ? " milyar $" : " billion", lang() === "tr" ? " Mr" : "B")) + "</text>"; }
-    var lastM = "", lastX = -99; days.forEach(function (r, i) { var m = r[0].slice(0, 7); if (m !== lastM && r[0].slice(8) <= "03") { lastM = m; if (i > 4 && X(i) - lastX >= 36) { lastX = X(i); g += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(new Date(r[0] + "T00:00:00Z").toLocaleDateString(loc(), { timeZone: "UTC", month: "short" })) + "</text>"; } } });
-    g += '<path d="' + days.map(function (r, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(r[1]).toFixed(1); }).join("") + '" fill="none" stroke="' + acc + '" stroke-width="2"/>';
-    g += '<line class="hv" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--fg)" stroke-dasharray="3 3" opacity="0"/>';
-    h += '<h3 class="mr-h3">' + esc(t.scChart) + '</h3><div class="mr-row" id="mr-sc-row"></div><svg class="mr-svg" id="mr-sc-line" viewBox="0 0 ' + Wd + " " + H + '" height="' + H + '">' + g + "</svg>";
-    // Daily net inflow bars, last 90 days.
-    var fl = sc.flows.slice(-90);
-    if (fl.length) {
-      var FH = 120, fmax = Math.max.apply(null, fl.map(function (r) { return Math.abs(r[1]); })) || 1, bw = (Wd - L - R) / fl.length, mid = 8 + (FH - 26) / 2, fg2 = "";
-      fl.forEach(function (r, i) { var hgt = Math.abs(r[1]) / fmax * (FH - 26) / 2, x = L + i * bw; fg2 += '<rect x="' + (x + bw * 0.15).toFixed(1) + '" y="' + (r[1] >= 0 ? mid - hgt : mid).toFixed(1) + '" width="' + Math.max(1, bw * 0.7).toFixed(1) + '" height="' + Math.max(0.5, hgt).toFixed(1) + '" fill="' + (r[1] >= 0 ? up : down) + '"><title>' + esc(day(Date.parse(r[0] + "T00:00:00Z") / 1000, { year: "numeric" }) + " · " + signedMoney(r[1])) + "</title></rect>"; });
-      fg2 += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + mid + '" y2="' + mid + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (8 + 8) + '" text-anchor="end">+' + esc(money(fmax).replace(" milyon $", " Mn").replace(" million", "M")) + '</text><text x="' + (L - 6) + '" y="' + (FH - 18) + '" text-anchor="end">−' + esc(money(fmax).replace(" milyon $", " Mn").replace(" million", "M")) + "</text>";
-      fg2 += '<text x="' + L + '" y="' + (FH - 4) + '">' + esc(day(Date.parse(fl[0][0] + "T00:00:00Z") / 1000)) + '</text><text x="' + (Wd - R) + '" y="' + (FH - 4) + '" text-anchor="end">' + esc(day(Date.parse(fl[fl.length - 1][0] + "T00:00:00Z") / 1000)) + "</text>";
-      h += '<h3 class="mr-h3">' + esc(t.scFlows) + '</h3><svg class="mr-svg" viewBox="0 0 ' + Wd + " " + FH + '" height="' + FH + '">' + fg2 + "</svg>";
-    }
-    // Coins.
-    var o30 = scAgo(days, 30), coins = Object.keys(last[2]).sort(function (a, b) { return last[2][b] - last[2][a]; });
-    h += '<div class="mr-scroll"><table class="mr-vol mr-sc"><thead><tr><th>' + esc(t.scCoin) + "</th><th>" + esc(t.scCap) + "</th><th>" + esc(t.scShare) + "</th><th>" + esc(t.scCh30) + "</th></tr></thead><tbody>" +
-      coins.map(function (c) { var v = last[2][c], ov = o30 && o30[2][c], ch = ov ? v / ov - 1 : null;
-        return "<tr><td><b>" + esc(SC_NAMES[c] || c.toUpperCase()) + "</b></td><td>" + esc(money(v)) + "</td><td>" + esc(pct(v / last[1], 1)) + '</td><td><span class="' + cl(ch) + '">' + esc(pct(ch, 1, true)) + "</span>" + (ov ? " <small>" + esc(signedMoney(v - ov)) + "</small>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
-    box.innerHTML = h;
-    var svg = box.querySelector("#mr-sc-line"), row = box.querySelector("#mr-sc-row"), hv = svg.querySelector(".hv");
-    function show(i) { var r = days[i]; hv.setAttribute("x1", X(i)); hv.setAttribute("x2", X(i)); hv.setAttribute("opacity", i === days.length - 1 ? 0 : 0.6); row.innerHTML = "<b>" + esc(day(Date.parse(r[0] + "T00:00:00Z") / 1000, { year: "numeric" })) + "</b> · " + esc(t.scTotal) + " <b>" + esc(money(r[1])) + "</b>"; }
-    svg.addEventListener("mousemove", function (ev) { var rc = svg.getBoundingClientRect(), x = (ev.clientX - rc.left) * Wd / rc.width; show(Math.max(0, Math.min(days.length - 1, Math.round((x - L) / (Wd - L - R) * (days.length - 1))))); });
-    svg.addEventListener("mouseleave", function () { show(days.length - 1); });
-    show(days.length - 1);
-  }
+  function drawStable(box) { if (ST) ST.draw(box); else box.textContent = w().none; }
   function stableSentence(t) {
     if (sc.state !== "ok") return null;
     var u = scUpTo(), days = u.days; if (days.length < 31) return null;
-    var last = days[days.length - 1], o = scAgo(days, 30), out = "";
+    var last = days[days.length - 1], o = ST.ago(days, 30), out = "";
     if (o) { var d = last[1] - o[1]; out = fill(t.sumSc, { t: money(last[1]), v: money(d), dir: d >= 0 ? t.scUp : t.scDown, p: pct(last[1] / o[1] - 1, 1, true) }); }
-    var f7 = sumFlows(u.flows, 7);
+    var f7 = ST.sum(u.flows, 7);
     if (f7 != null) out += (out ? " " : "") + fill(t.sumScFlow, { v: money(f7), dir: f7 >= 0 ? t.scIn : t.scOut });
     return out || null;
   }
@@ -571,10 +517,7 @@
     getJson("/api/etf-flows?asset=ETH").then(function (d) { extra.eth = d || {}; render("ozet"); trySave(); });
     getJson("/api/fed").then(function (d) { extra.fed = d || {}; render("ozet"); trySave(); });
     getJson("/api/share-check").then(function (d) { if (d && d.stocks) { shareCheck = d.stocks; render("oynaklik"); } });
-    getJson("/api/stablecoins").then(function (d) {
-      if (d && Array.isArray(d.days) && d.days.length) { sc.days = d.days; sc.flows = Array.isArray(d.flows) ? d.flows : []; sc.state = "ok"; } else sc.state = "none";
-      render("stabil"); render("ozet"); trySave();
-    });
+    if (ST) ST.load().then(function (d) { sc = d; render("stabil"); render("ozet"); trySave(); });
     new MutationObserver(function () { render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
     var rt = null, lastW = window.innerWidth;
     window.addEventListener("resize", function () { if (Math.abs(window.innerWidth - lastW) < 40) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(function () { render("rotasyon"); render("stabil"); }, 250); });

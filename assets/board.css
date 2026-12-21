@@ -56,11 +56,15 @@ main{padding:0 0 70px}
 /* Market table */
 .bd-table-wrap{position:absolute;inset:0;overflow:auto}
 .bd-grid.one .bd-table-wrap{position:static;max-height:460px}
+/* Site sections (MLMWidgets): the module draws inside .bd-wg, which scrolls when the card is smaller than its content. */
+.bd-wg{position:absolute;inset:0;overflow:auto;padding:10px 14px 14px;overscroll-behavior:contain}
+.bd-grid.one .bd-wg{position:static;max-height:640px}
 .bd-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
 .bd-table th{position:sticky;top:0;z-index:1;padding:7px 10px;background:var(--panel);color:var(--muted);font-size:11px;font-weight:600;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 .bd-table th:first-child,.bd-table td:first-child{text-align:left}
 .bd-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .bd-table tbody tr{cursor:pointer}.bd-table tbody tr:hover{background:var(--panel-2)}
+.bd-table tr.bd-gh{cursor:default}.bd-table tr.bd-gh:hover{background:none}.bd-table tr.bd-gh td{padding:10px 10px 5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:left}
 .bd-table td b{font-weight:700}.bd-table td small{margin-left:5px;color:var(--muted);font-size:11px}
 /* Market heat map inside a card */
 .bd-card .hm-card{position:absolute;inset:0;padding:10px 12px;overflow:auto}
@@ -144,8 +148,6 @@ main{padding:0 0 70px}
 .bd-tool:hover:not([aria-disabled=true]){border-color:var(--accent)}
 .bd-tool b{display:block;font-size:13.5px}.bd-tool span{display:block;color:var(--muted);font-size:12px}
 .bd-tool[aria-disabled=true]{opacity:.55;cursor:default}
-.bd-later{margin:12px 0 6px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.bd-later-list{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px}
 .bd-choose{max-width:520px;margin:20px auto;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .bd-choose h2{margin:0 0 6px;font-size:18px}.bd-choose p{margin:0 0 14px;color:var(--muted);font-size:13px}
 .bd-choose .bd-tool{justify-content:space-between;align-items:center}

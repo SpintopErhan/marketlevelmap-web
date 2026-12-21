@@ -658,7 +658,7 @@ SoSoValue's "stablecoin_total_market_cap" (total and per coin) and "fiat_backed_
 (`stablecoins:v1`, the history only grows), refreshed when older than 6 hours. The section: total value and its 7-day,
 30-day and 1-year change, the fiat-backed net inflow of 7 and 30 days, the total value line (hover row), the daily net
 inflow bars of the last 90 days and the coins with value, share and 30-day change; a note explains how to read it,
-credit SoSoValue. The week summary adds a sentence (total value, 30-day change, 7-day net inflow; for an archived
+credit SoSoValue (drawn by `assets/stable-card.js`, "Site section modules"). The week summary adds a sentence (total value, 30-day change, 7-day net inflow; for an archived
 week as of its Sunday).
 Breadth over time and the correlation table were tried on 30 Nov 2026 and removed the same day (breadth told too
 little; performance already shows how assets move against BTC).
@@ -1265,7 +1265,7 @@ chart (that asset and the compared one, else BTC, on the same timeframe).
 `board.html` (`/board`): "My board" (Turkish "Panom"), a member's own page of the site's tools, in the site header
 after "Live flow". **Members only**, with the same cards for guests and for members waiting for approval as the
 multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card a panel with the tools panel (21 Dec
-2026); more tools come in later stages. The page is meant as the member's own page built from independent cards.
+2026); the site sections stage 3 (21 Dec 2026, "Site section modules"). The page is meant as the member's own page built from independent cards.
 
 - **Boards:** up to 5, each with a name and the marks **PC** and **Mobile** (one or both). Computers show the
   boards as tabs (a board marked Mobile only is listed last, with its mark, so it can be edited there). Phones and
@@ -1275,10 +1275,16 @@ multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card
   device, on iPads (MacIntel with touch points) and by the user agent; an app installed on a computer is a computer.
   The Mobile checkbox carries the note on battery and mobile data.
 - **Tools** (`TOOLS` in `assets/board.js`): analysis chart (asset, timeframe, the zones of the asset's Critical
-  Zones report and the live price, as in the multi view), market table (crypto / tokenized stocks / all, 10 / 20 /
-  all rows: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
+  Zones report and the live price, as in the multi view), market table (one a board; Crypto / Stocks / All
+  chosen on the card like the chart's timeframes, "All" with both groups under their own heading; 10 / 20 / all rows a
+  group in its settings: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
   map module draws one map a page, so one element moves into the open board's card). Each card has its settings and a
   link to its own page. Live prices come from the page's one feed (`assets/quotes.js`).
+- **Site sections** (stage 3): market context, ETF flows, stablecoins, Fed and inflation, weekly events (with its
+  own this / next week switch) and monthly returns (settings: a crypto asset, an index or a commodity; several cards
+  allowed). Each is the module its own page uses ("Site section modules"); the board loads a module's script
+  (`MLMWidgetSrc` in `board.html`) the first time one of its cards is shown, and the card scrolls when it is smaller
+  than the section. Their links open the section on its page.
 - **Live flows:** every panel of the live flow page is a card of its own ("Live flow panel": asset, spot or futures,
   and one panel: CVD, order book, Time & Sales, depth, liquidity heatmap, session volume profile, flow in the zone,
   footprint, TPO, options; futures also liquidations, funding and open interest, long/short and basis, liquidation
@@ -1307,7 +1313,8 @@ multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card
   with the chart drawings: a save older than the stored one gets 409 and the stored boards. Changes are saved 0.8 s
   after the last one; the page takes the newer copy again when it comes back to the front.
 - **Rules** (`functions/_shared/board-rules.js`, checked by the server before storing; the page drops what does not
-  fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 cards a board, one heat map a board and
+  fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 cards a board, the market table, the heat map
+and each site section except monthly returns once a board (a monthly returns card names its asset, `cfg.asset`) and
   at most **3 live flows in the account** (a flow is an asset and a market, whatever its panels: spot and futures of
   one asset are two; the same flow on several boards is one; each flow card names one panel, `cfg.panel`, and a
   flow's panel is once a board). Deleting the account deletes the boards.
@@ -1523,6 +1530,23 @@ candle will be for events still ahead (orange very high impact, with a faint lin
 medium). Hovering a diamond shows the event's title, date and time (UTC) and country. Only events still in the list
 can be shown. "Economic events" in the Indicators menu turns them off (on by default, `mlm-indicators-v1` `ev`).
 
+## Site section modules
+
+Sections of the site that a member can also put on the personal board are modules of their own, used the same way by
+their page and by the board (21 Dec 2026): each registers `MLMWidgets[name].mount(el, cfg)` → `{ update(cfg),
+destroy() }`, injects its own styles and makes its requests once per page, whatever the number of cards.
+- `assets/market-context.js` (`mctx`): the market context card ("Market context"); pages use `data-mctx`.
+- `assets/etf-card.js` (`etf`): the ETF flows summary of the market map page (`data-etf="card"`, the day in
+  `data-etf-day`), was an inline script there.
+- `assets/stable-card.js` (`stable`): the stablecoin figures, charts and coin table (`MLMStable`); the market map
+  page's section (`assets/market-report.js`) writes its title and note around it and uses its figures for the week
+  summary.
+- `assets/fed-card.js` (`fed`): "Fed meetings"; pages use `data-fed`.
+- `assets/events-table.js` (`events`): the weekly events table (`MLMEventsTable`; the page keeps its week switch,
+  dates and sample data badge), was inline in `weekly-events.html`.
+- `assets/returns-table.js` (`returns`): the monthly returns table and its image (`MLMReturnsTable`; the page keeps
+  the asset list, `?asset=` and "Download image"), was inline in `returns.html`.
+
 ## Monthly returns
 
 `returns.html` (`/returns`, linked from the weekly outlook page; the analysis chart's link was removed 2026-12-15; the asset list has
@@ -1544,6 +1568,7 @@ scaled (darkest at ±30 % a month, ±150 % a year).
 - **Statistics:** average, median and positive months per calendar month use completed months only.
 - **Image:** "Download image" draws the table as a 1600×900 PNG (dark look, page language) for X; the 12 latest
   years fit.
+- **Module:** the table and the image are `assets/returns-table.js` ("Site section modules").
 
 ## Critical zones on / off
 
