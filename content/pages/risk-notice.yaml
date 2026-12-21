@@ -5,11 +5,11 @@ tr:
   description: "MarketLevelMap içerikleri genel bilgilendirme amaçlıdır, yatırım tavsiyesi değildir: fiyatlar, analizler, veri kaynakları ve piyasa riskleri hakkında bilmeniz gerekenler."
   eyebrow: "Yasal bilgiler"
   name: "Bilgilendirme ve Risk Bildirimi"
-  lead: "Sitedeki grafikler, analizler ve diğer içerikler genel bilgilendirme amaçlıdır; yatırım tavsiyesi değildir. Bu sayfa, içerikleri kullanırken bilmeniz gerekenleri anlatır."
+  lead: "Sitedeki her şey genel bilgilendirme amaçlıdır ve yatırım tavsiyesi değildir. Çıktılar kesinlik taşımaz, veriler üçüncü taraf kaynaklardan gelir ve hata içerebilir. Kararlarınızın sorumluluğu size aittir."
 en:
   path: /en/risk-notice/
   title: "Information and Risk Notice · MarketLevelMap"
   description: "MarketLevelMap content is for general information and is not investment advice: what to know about prices, analyses, data sources and market risk."
   eyebrow: "Legal"
   name: "Information and Risk Notice"
-  lead: "The charts, analyses and other content on this site are for general information; they are not investment advice. This page explains what to keep in mind when you use them."
+  lead: "Everything on this site is for general information and is not investment advice. Its outputs carry no certainty, its data comes from third parties and can be wrong. Your decisions are your responsibility."

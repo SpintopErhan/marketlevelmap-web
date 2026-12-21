@@ -1,0 +1,15 @@
+id: terms
+tr:
+  path: /tr/kullanici-sozlesmesi/
+  title: "Kullanıcı sözleşmesi · MarketLevelMap"
+  description: "MarketLevelMap'i kullanma koşulları: ücretsiz hizmet ve üyelik, bilgilendirme amaçlı içerik, üçüncü taraf veriler, kullanıcı yükümlülükleri ve sorumluluğun sınırları."
+  eyebrow: "Yasal bilgiler"
+  name: "Kullanıcı sözleşmesi"
+  lead: "Bu sözleşme MarketLevelMap'i kullanma koşullarını anlatır. Siteyi kullanarak ya da üye olarak bu koşulları kabul etmiş olursunuz."
+en:
+  path: /en/terms/
+  title: "Terms of use · MarketLevelMap"
+  description: "The conditions for using MarketLevelMap: a free service and membership, content for information only, third-party data, your obligations and the limits of liability."
+  eyebrow: "Legal"
+  name: "Terms of use"
+  lead: "These terms set out the conditions for using MarketLevelMap. By using the site or becoming a member you accept them."
