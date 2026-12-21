@@ -305,7 +305,10 @@ screen (`IntersectionObserver`); a card coming back into view is redrawn at once
 messages never force a full redraw; user actions, one-off loads and the language or theme changing do. The heatmap,
 the liquidation map and the scanner panels skip their redraws off screen the same way. Measured in a local preview
 (BTC, desktop, 12 panels): the page's main-thread time fell from 85 ms a second (spot) and 96 ms (futures) to about
-10 ms at the top of the page and 40 ms with the order book, CVD, depth and Time & Sales on screen. A tab
+10 ms at the top of the page and 40 ms with the order book, CVD, depth and Time & Sales on screen. The order book and
+Time & Sales then touch the page only where something changed (each row remembers what it shows; the book's rows
+and its ±50 bp balance come from one pass over the venues' books, and the card height comes from a ResizeObserver,
+so a redraw never forces a layout): the order book fell from 18 to 5 ms a second and the same view to about 34 ms. A tab
 the browser freezes or discards (memory/energy saver) stops; keep the site active in the browser's settings or the
 page in its own unminimised window.
 
