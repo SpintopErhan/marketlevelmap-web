@@ -10,6 +10,7 @@ export const MAIN = [
   { key: "market", page: "index.html", path: "/", en: "Market", tr: "Piyasa" },
   { key: "analysis", page: "bulletin", path: "/bulletin", en: "Analysis", tr: "Analiz" },
   { key: "flow", page: "flow", path: "/flow", en: "Live flow", tr: "Canlı akış" },
+  { key: "board", page: "board", path: "/board", en: "My board", tr: "Panom" },
 ];
 export const TOOLS = {
   en: "Tools", tr: "Araçlar",

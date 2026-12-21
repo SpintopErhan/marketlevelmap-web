@@ -10,6 +10,7 @@ const PAGES = {
   "/market-map": { title: "Market map · MarketLevelMap", description: "The market as a whole: a week summary, relative strength, performance, volatility, ETF flows, the Fed and inflation, and monthly returns." },
   "/weekly-events": { title: "Weekly events · MarketLevelMap", description: "Market-moving events of the week: macro data releases and central-bank decisions." },
   "/flow": { title: "Live flow · MarketLevelMap", description: "Members-only live order flow for crypto spot: combined order book, CVD, depth and Time & Sales from Binance, OKX and Coinbase." },
+  "/board": { title: "My board · MarketLevelMap", description: "Members-only personal board: analysis charts, the market table and the market heat map on one page, each with its own asset." },
   "/messages": { title: "Messages · MarketLevelMap", description: "Messages from MarketLevelMap about your account." },
   "/etf": { title: "ETF flows · MarketLevelMap", description: "Daily net inflows and outflows of the US spot Bitcoin and Ethereum ETFs: total and by fund, with total net assets and the price." },
   "/archive": { title: "Archive · MarketLevelMap", description: "Earlier MarketLevelMap analyses by date." },

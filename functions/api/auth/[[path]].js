@@ -25,6 +25,7 @@
 // SESSION_SECRET, ADMIN_EMAILS (comma separated). Secrets are never sent to the browser. Alarms: VAPID_PUBLIC_KEY,
 // VAPID_PRIVATE_KEY (secret) and VAPID_SUBJECT, the same as the alarm Worker's (workers/alarms), for the test push.
 
+import { boardProblem } from "../../_shared/board-rules.js";
 import { SCHEMA as ALARM_SCHEMA, cleanAlarm, MAX_ACTIVE } from "../../../workers/alarms/src/alarms.js";
 import { sendPush } from "../../../workers/alarms/src/webpush.js";
 
@@ -128,6 +129,7 @@ async function db(env) {
         PRIMARY KEY (user_id, key)
       )`),
       ...SHARE_SCHEMA.map((sql) => d.prepare(sql)),
+      ...BOARD_SCHEMA.map((sql) => d.prepare(sql)),
       ...ALARM_SCHEMA.map((sql) => d.prepare(sql)),
       ...MESSAGE_SCHEMA.map((sql) => d.prepare(sql)),
     ]);
@@ -337,7 +339,8 @@ async function remove(request, env) {
   const d = await db(env);
   const statements = [d.prepare("DELETE FROM users WHERE id = ?").bind(row.id), d.prepare("DELETE FROM drawings WHERE user_id = ?").bind(row.id),
     d.prepare("DELETE FROM alarms WHERE user_id = ?").bind(row.id), d.prepare("DELETE FROM push_subs WHERE user_id = ?").bind(row.id),
-    d.prepare("DELETE FROM messages WHERE user_id = ?").bind(row.id), d.prepare("DELETE FROM shares WHERE user_id = ?").bind(row.id)];
+    d.prepare("DELETE FROM messages WHERE user_id = ?").bind(row.id), d.prepare("DELETE FROM shares WHERE user_id = ?").bind(row.id),
+    d.prepare("DELETE FROM boards WHERE user_id = ?").bind(row.id)];
   if (row.x_handle_lc) statements.push(d.prepare("INSERT OR REPLACE INTO x_locks (x_handle_lc, until) VALUES (?, ?)").bind(row.x_handle_lc, iso(now() + X_LOCK_DAYS * 86400)));
   await d.batch(statements);
   return json({ ok: true }, 200, { "Set-Cookie": [clear(COOKIE.session), clear(COOKIE.hint, "/", false)] });
@@ -385,6 +388,48 @@ async function drawingsPost(request, env, body) {
   await d.prepare("INSERT INTO drawings (user_id, key, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, key) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
     .bind(row.id, key, data, at).run();
   return json({ ok: true, key, updatedAt: at });
+}
+
+// ---------- personal boards (README "Personal board"): a member's boards, kept with the account ----------
+// One row per member: { v, boards: [{ id, name, pc, mobile, items: [{ id, type, size, cfg }] }] } as JSON and when it
+// was saved. GET /board answers { data, updatedAt } (data null when nothing is stored); POST /board { data, updatedAt }
+// stores it unless the stored copy is newer (409 with the stored copy, as the drawings do). The rules are checked
+// here as well as on the page: at most 5 boards, each with the PC or the Mobile mark, the Mobile mark on one board at
+// most, at most 24 tools a board, one market heat map a board, and at most 3 live flows in the whole account (one
+// flow = asset + market; the same flow on several boards counts once; spot and futures of an asset are two).
+const BOARD_SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS boards (
+    user_id INTEGER PRIMARY KEY,
+    data TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+];
+const BOARD_MAX_BYTES = 32 * 1024;
+async function boardGet(request, env) {
+  const row = await drawingsMember(request, env);
+  if (!row) return json({ error: "members_only" }, 403);
+  const hit = await (await db(env)).prepare("SELECT data, updated_at FROM boards WHERE user_id = ?").bind(row.id).first();
+  let data = null;
+  try { data = hit ? JSON.parse(hit.data) : null; } catch (_) { data = null; }
+  return json({ data, updatedAt: hit ? hit.updated_at : null });
+}
+async function boardPost(request, env, body) {
+  const row = await drawingsMember(request, env);
+  if (!row) return json({ error: "members_only" }, 403);
+  const at = Date.parse(body.updatedAt || "") ? new Date(Date.parse(body.updatedAt)).toISOString() : iso(now());
+  const problem = boardProblem(body.data);
+  if (problem) return json({ error: "input", problem }, 400);
+  const data = JSON.stringify(body.data);
+  if (data.length > BOARD_MAX_BYTES) return json({ error: "too_large" }, 413);
+  const d = await db(env);
+  const current = await d.prepare("SELECT data, updated_at FROM boards WHERE user_id = ?").bind(row.id).first();
+  if (current && current.updated_at > at) {
+    let stored = null; try { stored = JSON.parse(current.data); } catch (_) { stored = null; }
+    return json({ error: "stale", data: stored, updatedAt: current.updated_at }, 409);
+  }
+  await d.prepare("INSERT INTO boards (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
+    .bind(row.id, data, at).run();
+  return json({ ok: true, updatedAt: at });
 }
 
 // ---------- shared analyses (README "Shared analyses"): a member's drawings on one chart, with a title and a comment ----------
@@ -750,6 +795,7 @@ export async function onRequest(context) {
       if (route === "me") return await me(request, env);
       if (route === "admin/users") return await adminUsers(request, env);
       if (route === "drawings") return await drawingsGet(request, env);
+      if (route === "board") return await boardGet(request, env);
       if (route === "shares") return await sharesList(request, env);
       if (route === "share") return await shareGet(request, env);
       if (route === "alarms") return await alarmsGet(request, env);
@@ -769,6 +815,7 @@ export async function onRequest(context) {
     if (route === "profile") return await profile(request, env, body);
     if (route === "delete") return await remove(request, env);
     if (route === "drawings") return await drawingsPost(request, env, body);
+    if (route === "board") return await boardPost(request, env, body);
     if (route === "shares") return await sharesCreate(request, env, body);
     if (route === "shares/remove") return await sharesRemove(request, env, body);
     if (route === "alarms") return await alarmsCreate(request, env, body);
