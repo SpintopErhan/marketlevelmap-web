@@ -96,3 +96,5 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .lang-menu button:hover{background:var(--panel-2);color:var(--fg)}
 .lang-menu button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);font-weight:600}
 .lang-menu button[aria-pressed="true"]:after{content:"";width:8px;height:4px;margin-top:-2px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg)}
+/* Header "About us" menu: on phones only About stays in the link row (Privacy, Risk notice and X are in the footer). */
+@media(max-width:520px){.nav-about .nav-menu a:not(:first-child){display:none}}

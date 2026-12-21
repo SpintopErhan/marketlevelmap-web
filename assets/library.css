@@ -277,3 +277,18 @@ button,select,input{font:inherit}button{color:inherit}
 .doc-steps .doc-next{text-align:right;grid-column:2}
 .side-card strong[aria-current]{color:var(--fg);font-weight:600}
 @media(max-width:600px){.doc-steps{grid-template-columns:1fr}.doc-steps .doc-next{grid-column:auto}}
+/* About, Privacy, Risk notice (content/pages): principles, cards, buttons. */
+.info .pattern-head .eyebrow{color:var(--accent);font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:11px;margin:0 0 10px}
+.doc-body .intro{margin:0 0 36px}
+.doc-body .principles{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.doc-body .principles li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.55}
+.doc-body .principles b{display:block;color:var(--fg);margin-bottom:2px}
+.doc-body .four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.doc-body .aside{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:14px 18px 2px}
+.doc-body .four>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 6px}
+.doc-body .note{color:var(--muted);font-size:14px}
+.doc-body .not{border-top:1px solid var(--line);padding-top:36px}
+.doc-body .cta{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.doc-body .btn{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--accent);color:var(--bg)!important;text-decoration:none;font-weight:600}
+.doc-body .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)!important}
+@media(max-width:720px){.doc-body .principles,.doc-body .four{grid-template-columns:1fr}}

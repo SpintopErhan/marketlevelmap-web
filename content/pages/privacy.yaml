@@ -1,0 +1,15 @@
+id: privacy
+tr:
+  path: /tr/gizlilik/
+  title: "Gizlilik politikası · MarketLevelMap"
+  description: "MarketLevelMap hangi kişisel verileri, neden ve ne kadar süre işler: Google ile giriş, üyelik, çerezler, tarayıcıda saklananlar ve KVKK/GDPR kapsamındaki haklarınız."
+  eyebrow: "Gizlilik"
+  name: "Gizlilik politikası"
+  lead: "MarketLevelMap'i hesap açmadan kullanabilirsiniz; bu durumda sizden kişisel veri toplamayız. Bu sayfa, hesap açtığınızda hangi verileri neden işlediğimizi ve haklarınızı anlatır."
+en:
+  path: /en/privacy/
+  title: "Privacy policy · MarketLevelMap"
+  description: "Which personal data MarketLevelMap processes, why and for how long: Google sign-in, membership, cookies, what stays in your browser, and your rights under the GDPR and KVKK."
+  eyebrow: "Privacy"
+  name: "Privacy policy"
+  lead: "You can use MarketLevelMap without an account; then we collect no personal data from you. This page explains which data we process when you open an account, why, and what your rights are."
