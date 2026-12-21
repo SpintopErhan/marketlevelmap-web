@@ -244,7 +244,7 @@ var LiveChart = (function () {
     for (var i = 0; i < times.length; i++) if (times[i] >= seconds) return times[i] === seconds ? times[i] : null;
     return null;
   }
-  function PointsPrimitive(getTimes) { this.points = null; this.reveal = 1; this.showInternal = true; this.getTimes = getTimes; this.chart = null; this.series = null; this.requestUpdate = null; }
+  function PointsPrimitive(getTimes) { this.points = null; this.showInternal = true; this.getTimes = getTimes; this.chart = null; this.series = null; this.requestUpdate = null; }
   PointsPrimitive.prototype.attached = function (p) { this.chart = p.chart; this.series = p.series; this.requestUpdate = p.requestUpdate; };
   PointsPrimitive.prototype.detached = function () { this.chart = this.series = this.requestUpdate = null; };
   PointsPrimitive.prototype.update = function () { if (this.requestUpdate) this.requestUpdate(); };
@@ -258,10 +258,8 @@ var LiveChart = (function () {
           draw: function (target) {
             if (!self.chart || !self.series || !self.points) return;
             var timeScale = self.chart.timeScale(), times = self.getTimes();
-            if (self.reveal <= 0) return;
             target.useMediaCoordinateSpace(function (scope) {
               var ctx = scope.context, width = scope.mediaSize.width;
-              ctx.globalAlpha = self.reveal;
               var labels = (self.points.main || []).map(function (p) { return { p: p, layer: "main" }; });
               if (self.showInternal) labels = labels.concat((self.points.internal || []).map(function (p) { return { p: p, layer: "internal" }; }));
               ctx.textAlign = "center";
@@ -507,7 +505,7 @@ var LiveChart = (function () {
     }];
   };
 
-  function ZonesPrimitive() { this.zones = []; this.reveal = 1; this.times = []; this.chart = null; this.series = null; this.requestUpdate = null; }
+  function ZonesPrimitive() { this.zones = []; this.times = []; this.chart = null; this.series = null; this.requestUpdate = null; }
   ZonesPrimitive.prototype.attached = function (p) { this.chart = p.chart; this.series = p.series; this.requestUpdate = p.requestUpdate; };
   ZonesPrimitive.prototype.detached = function () { this.chart = this.series = this.requestUpdate = null; };
   ZonesPrimitive.prototype.set = function (zones, times) { this.zones = zones || []; this.times = times || []; if (this.requestUpdate) this.requestUpdate(); };
@@ -524,7 +522,7 @@ var LiveChart = (function () {
             target.useMediaCoordinateSpace(function (scope) {
               // Zones stop a few bars after the last closed candle instead of running to the price axis.
               var paneWidth = scope.mediaSize.width, end = timeScale.logicalToCoordinate(self.times.length - 1 + ZONE_TAIL_BARS);
-              var ctx = scope.context, fullRight = end === null ? paneWidth : Math.min(paneWidth, end), reveal = self.reveal;
+              var ctx = scope.context, fullRight = end === null ? paneWidth : Math.min(paneWidth, end), reveal = 1;
               if (fullRight <= 0 || reveal <= 0) return;
               var bars = self.series.data(), price = NaN;
               for (var b = bars.length - 1; b >= 0; b--) if (bars[b].close != null) { price = Number(bars[b].close); break; }  // replay: later slots are empty
@@ -539,8 +537,6 @@ var LiveChart = (function () {
                 var top = Math.min(yHigh, yLow), height = Math.max(1, Math.abs(yLow - yHigh)), left = Math.max(x0, -2);
                 var cz = czZone(zone), side = cz ? zoneSide(zone, bars, price) : zone.type;
                 var style = palette(side === zone.type ? zone : Object.assign({}, zone, { type: side }), cz && price >= Number(zone.low) && price <= Number(zone.high));
-                // While the chart opens (reveal < 1) the zone grows from its left edge and fades in.
-                if (reveal < 1) right = left + (right - left) * reveal;
                 ctx.save();
                 ctx.globalAlpha = reveal * (self.fade && czZone(zone) ? 0.35 : 1);  // the range layer is on: zones step back
                 ctx.fillStyle = style.fill; ctx.fillRect(left, top, right - left, height);
@@ -707,7 +703,7 @@ var LiveChart = (function () {
         // Price-axis decimals: an explicit value, else the site's size rule applied to the last close.
         var lastClose = rows[rows.length - 1][4];
         var decimals = options.decimals != null ? options.decimals : options.decimalsFor ? options.decimalsFor(lastClose) : null;
-        return build(LC, container, { pair: pair, tf: tf, rows: rows, tail: [], remaining: remaining, decimals: decimals, reveal: options.reveal !== false, onChange: options.onChange });
+        return build(LC, container, { pair: pair, tf: tf, rows: rows, tail: [], remaining: remaining, decimals: decimals, onChange: options.onChange });
       });
     });
   }
@@ -2018,25 +2014,6 @@ var LiveChart = (function () {
       chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, count - bars), to: count - 1 + 12 });
     }
     initialView();
-    // Opening animation (first view and every timeframe switch, which builds a new chart): the candles are
-    // uncovered from left to right (CSS on .lc-reveal), then the zones grow and the structure labels fade in.
-    // Data, scrolling, zooming and level lines are not affected; any touch finishes it at once.
-    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (state.reveal !== false && !reduceMotion && window.requestAnimationFrame) {
-      container.classList.add("lc-reveal");
-      setTimeout(function () { container.classList.remove("lc-reveal"); }, 900);
-      zones.reveal = structurePoints.reveal = 0;
-      var revealStart = null, revealStep = function (now) {
-        if (destroyed) return;
-        if (revealStart === null) revealStart = now;
-        var k = touched ? 1 : Math.min(1, Math.max(0, (now - revealStart - 450) / 700)), eased = 1 - Math.pow(1 - k, 3);
-        zones.reveal = structurePoints.reveal = eased;
-        if (zones.requestUpdate) zones.requestUpdate();
-        structurePoints.update();
-        if (k < 1) requestAnimationFrame(revealStep);
-      };
-      requestAnimationFrame(revealStep);
-    }
     // Live price pulse: a small beating dot on the last candle at the current price.
     var pulse = document.createElement("span"), pulseTimer;
     pulse.className = "lc-pulse"; pulse.hidden = true; pulse.setAttribute("aria-hidden", "true"); container.appendChild(pulse);

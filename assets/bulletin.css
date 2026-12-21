@@ -276,8 +276,6 @@ table{font-size:14px}
 .archive-list li a:hover{background:var(--raise)}
 /* Live chart: opening animation and the live price pulse (assets/live-chart.js). */
 .chart .live-chart{position:relative}
-.live-chart.lc-reveal>div:first-child{animation:lcReveal .75s cubic-bezier(.3,.7,.2,1) both}
-@keyframes lcReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .lc-pulse{position:absolute;left:-4px;top:-4px;z-index:3;width:8px;height:8px;border-radius:50%;background:var(--accent);pointer-events:none}
 .lc-pulse[hidden]{display:none}
 .lc-pulse:after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:lcPulse 1.8s ease-out infinite}
@@ -298,7 +296,7 @@ table{font-size:14px}
   #analysis>.archive-strip,#analysis>.no-range{grid-column:1;justify-self:stretch}
 }
 @media(prefers-reduced-motion:reduce){
-  .glance div,.side-col>.block,.live-chart.lc-reveal>div:first-child,.lc-pulse:after,.head-price .big,.band-track{animation:none!important}
+  .glance div,.side-col>.block,.lc-pulse:after,.head-price .big,.band-track{animation:none!important}
   .ghost-btn,.tab,.method-switch button{transition:none}
 }
 @media(max-width:800px){.asset-head{flex-wrap:wrap}.price-band{flex-basis:100%;margin-left:0;transform:none;border-top:1px solid var(--line);padding-top:6px}}
