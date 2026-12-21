@@ -274,6 +274,12 @@ cache previews per link, so a link shared before a change keeps its old card for
   Its styles are in `assets/home.css` and the header, market table and topic-of-the-week scripts in `assets/home.js`
   (21 Dec 2026; they were inline, and the HTML is downloaded in full on every visit: 21 → 5 KB compressed); the
   small home chart script after `live-chart.js` stays inline.
+  **Home chart zones (21 Dec 2026):** an inline script in the head requests `/api/publication` and the BTC Critical
+  Zones reports (1H/4H/1D, those this visitor may open) while the page still loads, as the analysis page's early start
+  does; the addresses seen last time (`localStorage` `mlm-early-home-v1`) are requested at once. The chart script
+  takes them from `window.MLMEarly` and loads the candles and the report side by side, so the zones appear with the
+  candles instead of after them (before: the list after the scripts, the report only after the candles). `home.js`
+  reuses the same list.
 - `bulletin.html?asset=BTCUSDT&tf=4h` — analysis page: 1H/4H/1D chart, note, support/resistance zones,
   key levels and earlier analyses. A switch at the top chooses the discipline: Critical Zones (default) or
   Price Action (`&method=pa`, see "Price Action view").
@@ -297,9 +303,9 @@ cache previews per link, so a link shared before a change keeps its old card for
 - Header "About us" / "Hakkımızda" menu (every page, after Membership): About, Privacy, Risk notice, Terms of use
   and the X account. On phones (≤ 520 px) only About shows in the link row; the footer keeps its links.
 - Reading guide (21 Dec 2026): a library category, "Siteyi okumak" / "Reading the site"
-  (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": six pages
+  (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": seven pages
   (the analysis chart's two views, how to read a zone, key levels and timeframes, a chart in five steps, real
-  examples, short glossary). Their bodies are hand-written HTML in `content/library/site/` (see
+  examples, reading the live flow, short glossary). The live flow help dialog's intro links "Reading the live flow". Their bodies are hand-written HTML in `content/library/site/` (see
   `content/library/README.md`), built with the library's page, menu, search and previous/next links. The old
   `/tr/rehber/` and `/en/guide/` redirect to the category (`_redirects`); the analysis page's "How to read" opens
   the two-views page.

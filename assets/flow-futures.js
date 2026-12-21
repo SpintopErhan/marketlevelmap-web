@@ -2095,11 +2095,12 @@
     "lsr": { tr: "long-short-orani", en: "long-short-ratio", ntr: "Long/short oranı", nen: "Long/short ratio" },
     "basis": { tr: "spot-vadeli-fark", en: "spot-perp-basis", ntr: "Spot–vadeli fark", nen: "Spot–perp basis" },
     "options": { tr: "opsiyon-verisi", en: "options-data", ntr: "Opsiyon verisi", nen: "Options data" },
-    "premium": { tr: "coinbase-primi", en: "coinbase-premium", ntr: "Coinbase primi", nen: "Coinbase premium" }
+    "premium": { tr: "coinbase-primi", en: "coinbase-premium", ntr: "Coinbase primi", nen: "Coinbase premium" },
+    "guide": { tr: "canli-akisi-okumak", en: "reading-the-live-flow", ntr: "Canlı akışı okumak (rehber)", nen: "Reading the live flow (guide)" }
   };
-  // Help sections and their library links come from the panels (PANEL: help, lib); the intro and the Coinbase premium
-  // (spot, above the board) are not panels.
-  function helpLib(key) { if (key === "prem") return ["premium"]; for (var k in PANEL) if (PANEL[k].help === key) return PANEL[k].lib || []; return []; }
+  // Help sections and their library links come from the panels (PANEL: help, lib); the intro (linked to the
+  // "Reading the live flow" guide page) and the Coinbase premium (spot, above the board) are not panels.
+  function helpLib(key) { if (key === "intro") return ["guide"]; if (key === "prem") return ["premium"]; for (var k in PANEL) if (PANEL[k].help === key) return PANEL[k].lib || []; return []; }
   function helpShown(key) { if (key === "intro") return true; if (key === "prem") return MARKET === "spot"; for (var k in PANEL) if (PANEL[k].help === key) return true; return false; }
   var helpLoading = null;
   function loadHelp() {

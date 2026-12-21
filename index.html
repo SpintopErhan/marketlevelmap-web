@@ -9,6 +9,23 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/icons/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="stylesheet" href="assets/site.css?v=2982c2e1"><link rel="stylesheet" href="assets/home.css?v=79020827">
 <script>
+/* Early start (README "Home chart"), as on the analysis page: the publication list and the BTC Critical Zones reports
+   this visitor may open are requested here, while the page's scripts still load, instead of after them. The report
+   addresses seen last time (mlm-early-home-v1) are requested at once; the list adds any new ones. */
+(function(){try{
+  if(!window.fetch)return;
+  var json=function(r){return r.ok?r.json():null},reports={},KEY="mlm-early-home-v1",known=[];
+  var get=function(url){if(!reports[url])reports[url]=fetch(url,{cache:"no-store"}).then(json).catch(function(){return null});return reports[url]};
+  try{known=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){known=[]}
+  (Array.isArray(known)?known:[]).slice(0,3).forEach(function(url){if(/^\/api\/publication\/report\/[A-Za-z0-9_-]+$/.test(url))get(url)});
+  var pub=fetch("/api/publication",{cache:"no-store"}).then(json).catch(function(){return null});
+  pub.then(function(body){var urls=[];((body&&body.entries)||[]).forEach(function(e){
+    if(e&&e.report&&e.report.url&&/^CZ:BTCUSDT:(1h|4h|1d)$/.test(String(e.graphicKey||""))&&!e.locked){urls.push(e.report.url);get(e.report.url)}
+  });if(body){try{localStorage.setItem(KEY,JSON.stringify(urls))}catch(e){}}});
+  window.MLMEarly={pub:pub,get:get};
+}catch(e){}})();
+</script>
+<script>
 try{var savedTheme=localStorage.getItem("mlm-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}
 </script>
 <script src="assets/disclaimer.js?v=f08db42c" defer></script><script src="/assets/account.js?v=755d6bc4" defer></script><script src="assets/market-cache.js?v=e9c77ce2"></script><script src="assets/market-feed.js?v=bc2168f8"></script><script src="assets/market-ui.js?v=61912d40"></script><script src="assets/event-links.js?v=39e55a33"></script><script src="assets/demo-data.js?v=80bb7d01"></script><script src="assets/onchain-feed.js?v=a58f5938"></script><script src="assets/info-tip.js?v=0f6ebc0f" defer></script><script src="assets/to-top.js?v=4f04cfa6" defer></script><script src="assets/heatmap.js?v=861a3c8d" defer></script><script src="assets/sparkline.js?v=3eff7e9d"></script><script src="assets/treemap.js?v=0a9072ba"></script><!-- Site name and logo for search results (README "Search results"). --><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MarketLevelMap","alternateName":["MLMap","marketlevelmap.com"],"url":"https://marketlevelmap.com/","inLanguage":["en","tr"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"MarketLevelMap","url":"https://marketlevelmap.com/","logo":"https://marketlevelmap.com/assets/icons/icon-512.png","sameAs":["https://x.com/marketlevelmap"]}</script></head>
@@ -69,7 +86,7 @@ try{var savedTheme=localStorage.getItem("mlm-theme");if(savedTheme==="light"||sa
 </div>
 <footer><p>© 2026 MarketLevelMap<a href="https://x.com/marketlevelmap" target="_blank" rel="noopener" aria-label="MarketLevelMap on X" style="display:inline-flex;align-items:center;gap:5px;margin-left:10px;color:inherit;text-decoration:none"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="fill:currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>@marketlevelmap</a></p><p class="footnote"><span data-tr="İçerikler genel bilgilendirme amaçlıdır; yatırım tavsiyesi değildir. Tablodaki fiyatlar ve grafikteki mumlar anlıktır; bölgeler, seviyeler ve analizler belirtilen analiz tarihine aittir ve canlı güncellenmez. Finansal piyasalarda işlem yapmak yüksek risk taşır; analizler getiri garantisi sunmaz.">Content is for general information only and is not investment advice. Prices in the table and the chart candles are live; zones, levels and analyses reflect the stated analysis date and are not updated live. Trading in financial markets carries high risk; analyses offer no guarantee of returns.</span></p></footer>
 </div></div>
-<script src="assets/home.js?v=c5ee646c"></script>
+<script src="assets/home.js?v=35d8732f"></script>
 <script src="assets/live-chart.js?v=e5949697"></script>
 <script>
 /* BTC zone chart at the top (README "Home chart"): the active publication's BTCUSDT report for the chosen timeframe,
@@ -82,25 +99,29 @@ try{var savedTheme=localStorage.getItem("mlm-theme");if(savedTheme==="light"||sa
   function when(iso){try{return new Date(iso).toLocaleString(document.documentElement.lang==="tr"?"tr-TR":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+" UTC"}catch(e){return iso}}
   function writeNote(){note.textContent=state.at?t().hcAt.replace("{d}",when(state.at)):state.none?t().hcNone:""}
   document.addEventListener("mlm-lang",writeNote);
-  var pubReady=fetch("/api/publication",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  var E=window.MLMEarly,pubReady=E&&E.pub||fetch("/api/publication",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  function getReport(url){return E&&E.get?E.get(url):fetch(url,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
   function load(){
     var my=++gen;lock.hidden=true;state={};writeNote();
     open.href="bulletin?asset=BTCUSDT&tf="+tf;
     document.querySelectorAll(".hc-tabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.tf===tf))});
     if(api){try{api.destroy()}catch(e){}api=null}
     var opts={pair:"BTCUSDT",timeframe:tf};if(window.MarketUI&&MarketUI.digitsFor)opts.decimalsFor=MarketUI.digitsFor;
-    Promise.all([LiveChart.show(box,opts),pubReady]).then(function(got){
+    // The candles and the report load side by side; the zones go on as soon as both are in.
+    var rep=pubReady.then(function(p){
+      pub=p;var entry=p&&p.entries&&p.entries.filter(function(e){return e.graphicKey==="CZ:BTCUSDT:"+tf})[0];
+      if(!entry||!entry.report)return {none:true};
+      if(entry.locked)return {entry:entry,locked:true};
+      return getReport(entry.report.url).then(function(r){return {entry:entry,rep:r}});
+    });
+    Promise.all([LiveChart.show(box,opts),rep]).then(function(got){
       if(my!==gen){try{got[0].destroy()}catch(e){}return}
-      api=got[0];pub=got[1];
-      var entry=pub&&pub.entries&&pub.entries.filter(function(e){return e.graphicKey==="CZ:BTCUSDT:"+tf})[0];
-      if(!entry||!entry.report){state.none=true;writeNote();return}
-      state.at=entry.chartTime&&entry.chartTime.at;writeNote();
-      if(entry.locked){lock.hidden=false;return}
-      return fetch(entry.report.url,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(rep){
-        if(my!==gen||!rep)return;if(rep.locked){lock.hidden=false;return}
-        if(rep.analyzedAt){state.at=rep.analyzedAt;writeNote()}
-        api.setZones(Array.isArray(rep.zones)?rep.zones:[],rep.priceDecimals);
-      });
+      api=got[0];var g=got[1]||{};
+      if(g.none){state.none=true;writeNote();return}
+      state.at=g.entry.chartTime&&g.entry.chartTime.at;writeNote();
+      if(g.locked||!g.rep||g.rep.locked){if(g.locked||(g.rep&&g.rep.locked))lock.hidden=false;return}
+      if(g.rep.analyzedAt){state.at=g.rep.analyzedAt;writeNote()}
+      api.setZones(Array.isArray(g.rep.zones)?g.rep.zones:[],g.rep.priceDecimals);
     }).catch(function(){});
   }
   document.querySelectorAll(".hc-tabs button").forEach(function(b){b.addEventListener("click",function(){if(b.dataset.tf!==tf){tf=b.dataset.tf;load()}})});
