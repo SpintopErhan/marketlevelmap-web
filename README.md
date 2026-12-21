@@ -274,7 +274,7 @@ cache previews per link, so a link shared before a change keeps its old card for
   Its styles are in `assets/home.css` and the header, market table and topic-of-the-week scripts in `assets/home.js`
   (21 Dec 2026; they were inline, and the HTML is downloaded in full on every visit: 21 → 5 KB compressed); the
   small home chart script after `live-chart.js` stays inline.
-  **Home chart zones (21 Dec 2026):** an inline script in the head requests `/api/publication` and the BTC Critical
+  **Home chart zones (21 Dec 2026):** an inline script at the top of the head (before the stylesheets, which would hold it back) requests `/api/publication` and the BTC Critical
   Zones reports (1H/4H/1D, those this visitor may open) while the page still loads, as the analysis page's early start
   does; the addresses seen last time (`localStorage` `mlm-early-home-v1`) are requested at once. The chart script
   takes them from `window.MLMEarly` and loads the candles and the report side by side, so the zones appear with the
