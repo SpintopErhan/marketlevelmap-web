@@ -7,7 +7,9 @@
     "library": "node build-library.mjs",
     "library:check": "node build-library.mjs --check",
     "flow": "node build-flow.mjs",
-    "flow:check": "node build-flow.mjs --check"
+    "flow:check": "node build-flow.mjs --check",
+    "bulletin": "node build-bulletin.mjs",
+    "bulletin:check": "node build-bulletin.mjs --check"
   },
   "dependencies": {
     "yaml": "2.6.1"
