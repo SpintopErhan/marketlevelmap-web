@@ -30,3 +30,4 @@
     show(u, "wait", $("fl-tape-wait"), shown.length === 0);
   }
 
+  panel("tape", { card: "c-tape", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[250, renderTape]], help: "tape", lib: ["cvd"] });

@@ -120,3 +120,5 @@
     $("fl-tpo-note").textContent = fill(t.tpoNote, { poc: fmtPrice((poc + 0.5) * bucket, d), lo: fmtPrice(vl * bucket, d), hi: fmtPrice((vh + 1) * bucket, d), n: P.length, src: tpo.src === "okx" ? "OKX" : "Binance" });
   }
 
+  panel("fp", { card: "c-fp", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2", "1x1", "1x2"], jobs: [[1000, renderFootprint]], help: "fp", lib: ["footprint"] });
+  panel("tpo", { card: "c-tpo", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[2000, renderTpo]], help: "tpo", lib: ["tpo"] });

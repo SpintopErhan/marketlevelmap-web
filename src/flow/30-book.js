@@ -55,3 +55,4 @@
     return bs;
   }
 
+  panel("book", { card: "c-book", sizes: ["1x1", "1x2", "2x2"], jobs: [[250, renderBook]], help: "book", lib: ["order-book"] });

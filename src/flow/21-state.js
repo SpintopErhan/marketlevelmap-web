@@ -47,3 +47,17 @@
   function retype(p) { if (p > 0) zones.forEach(function (z) { z.type = MarketUI.zoneSide({ low: z.low, high: z.high, type: z.reportType || z.type }, p); }); }
   function tfTag(z) { return z && z.tf ? (z.conf && z.conf.length > 1 ? z.conf.join("+") : z.tf) : ""; }
 
+
+  // ─── Panels ──────────────────────────────────────────────────────────────
+  // Every card on the board is defined once, by the file that draws it: panel(key, { … }). A panel that is not in
+  // this market's script (the futures panels in spot and the other way round) simply does not exist here.
+  //   card   the card's element id
+  //   sizes  the sizes offered in the layout editor (columns×rows); the first is used when the market's default
+  //          layout does not list the panel
+  //   jobs   [[rate ms, draw(bs)], …]: run by the scheduler at that rate while the card is shown and on screen
+  //          (none for panels that keep their own timer: heatmap, liquidation map, scanner)
+  //   help   its section in the help dialog; lib: library concepts linked from that section (LIB)
+  // The page's layout (sizes, order, hidden panels), the scheduler, the "?" buttons and the help dialog all read
+  // this list; the personal board will too.
+  var PANEL = {}, PANEL_KEYS = [];
+  function panel(k, o) { o.key = k; o.jobs = o.jobs || []; o.sizes = o.sizes || ["1x1"]; PANEL[k] = o; PANEL_KEYS.push(k); }

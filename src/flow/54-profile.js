@@ -29,3 +29,4 @@
     poc.textContent = fill(t.vpPoc, { p: fmtPrice(top - pi * bucket, d) });
   }
 
+  panel("vp", { card: "c-vp", sizes: ["1x1", "1x2", "2x1"], jobs: [[1000, renderProfile]], help: "vp", lib: ["vp"] });

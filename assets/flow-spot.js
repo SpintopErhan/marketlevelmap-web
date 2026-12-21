@@ -115,7 +115,9 @@
     }
   };
   // "How to read" texts, opened from the header button or a panel's "?" (section per panel).
-  var HELP = {"tr": {"title": "Canlı akış nasıl okunur?", "btn": "Nasıl okunur?", "close": "Kapat", "foot": "Bu paneller birlikte okunduğunda anlam kazanır. Tek bir göstergeye dayanarak karar vermeyin. İçerik bilgilendirme amaçlıdır; al-sat önerisi ya da yatırım tavsiyesi değildir.", "s": [["intro", "Bu sayfa nedir?", "Canlı akış, borsalardaki bekleyen emirleri ve gerçekleşen işlemleri anlık gösterir. Amaç, fiyatın analizdeki Kritik Bölgelere geldiğinde nasıl karşılandığını görmektir: alıcılar mı, satıcılar mı baskın; büyük emirler nerede bekliyor. Hiçbir veri kaydedilmez. Isı haritası, defter ve işlemler sayfayı açtığınız andan itibaren birikir; fiyat, CVD ve hacim profili ise açılışta borsaların son 60 dakikalık 1 dakikalık verisiyle doldurulur (ısı haritasında kesikli fiyat çizgisi). Alış/satış ayrımını yalnız Binance verdiği için bu ilk 60 dakikanın CVD'si yalnız Binance'ten gelir; diğer borsaların o dakikaları fiyat ve hacme girer. Vadelide OKX ve Bybit dakikalarına Bitget'in 5 dakikalık vadeli alıcı/satıcı hacminden tahmin edilen alış/satış ayrımı uygulanır; böylece Binance'e erişilemeyen yerde de CVD dolar."], ["heat", "Likidite ısı haritası", "Dikey eksen fiyat, yatay eksen zamandır. Her hücre, o anda o fiyatta bekleyen (henüz işlem görmemiş) emir miktarını gösterir: renk ne kadar parlaksa o kadar çok emir vardır. Uzun, parlak yatay şeritler büyük bekleyen emirlerdir (duvar). Fiyat bir duvara geldiğinde iki şey olabilir: duvar yavaş yavaş eriyorsa emirler işlem görüyordur; aniden kayboluyorsa emir geri çekilmiş olabilir. Haritadaki ◆ işareti emilimi gösterir: fiyat bir duvara dayanmış, duvara epey işlem girmiş ama duvar küçülmemiş, yani yeniden dolduruluyor ya da göründüğünden büyük. × işareti çekilen duvarı gösterir: fiyat yaklaşırken büyük bir emir işlem görmeden kaybolmuş, büyük olasılıkla iptal edilmiştir. Daireler büyük işlemleri (yeşil alış, kırmızı satış), kareler likidasyonları (vadeli) gösterir. Renkli bantlar analizdeki Kritik Bölgelerdir; sol kenarlarında zaman dilimi yazar. Haritanın üstündeki «Analiz bölgesi» kutusuyla gizlenebilirler. Birden çok zaman diliminin bölgesinin üst üste geldiği yerler (örneğin 1D+1W) daha belirgin, düz çizgiyle çizilir. Bir bölgenin içinde duvar varsa bölge defterde de destekleniyor demektir. Fiyat aralığı −/+ düğmeleriyle ±%0,1 ile ±%35 arasında değiştirilir. ±%1'in ötesi geniş aralıktır: 10 saniyede bir, fiyatın yaklaşık binde biri büyüklüğünde adımlarla ölçülür; böylece fiyattan uzaktaki birikimler de görülür. Uzak seviyeleri yalnız defterinin tamamını ya da büyük kısmını gönderen borsalar gösterir (spotta Coinbase, kısmen Binance); haritanın altında her borsanın defterinin fiyattan ne kadar uzağa ulaştığı yazar. Vadeli borsaların defterleri sığdır. Uzaktaki büyük emirler kolayca taşınır ya da iptal edilir: harita o anda orada bekleyen emri gösterir, fiyatın orada duracağını söylemez. Haritanın sağındaki şerit hacim profilidir ve haritayla aynı fiyat eksenini kullanır: ±%1 ve altında sayfa açıldığından beri dönen işlem hacmini, geniş aralıkta son 7, 30 ya da 90 günün işlem hacmini gösterir (sitenin Binance spot 1 saatlik mumlarından; her saatin hacmi o saatin en düşük ve en yüksek fiyatı arasına eşit dağıtılır, yani yaklaşık bir hesaptır). Isı haritası şu an nerede emir beklediğini, şerit geçmişte nerede çok işlem döndüğünü gösterir; ikisi yan yana okunur. En parlak çubuk en çok işlem gören seviyedir. «Analiz grafiği» kutusu işaretlenirse haritanın arkasına, aynı fiyat ekseninde, seçili bölge zaman diliminin mumları soluk olarak çizilir: 1H'de son 7 günün, 4H'de son 30 günün, 1D'de son 180 günün, 1W'de son 3 yılın mumları. «Tümü» seçiliyse şeritteki 7, 30 ya da 90 günün mumları çizilir (sırasıyla 1 saatlik, 4 saatlik ve 12 saatlik). Mumların zaman ekseni haritanınki değildir: tarihleri haritanın üst kenarında yazar. Bölgelerle birlikte, fiyatın bu seviyelere geçmişte nasıl geldiğini canlı emirlerle yan yana görmeyi sağlar."], ["book", "Emir defteri", "Fiyatın üstünde satış (kırmızı), altında alış (yeşil) için bekleyen emirler, seçilen aralıklarla gruplanmış olarak gösterilir. Kalın satırlar büyük emirlerdir (duvar). Soldaki renkli şerit, o seviyenin bir analiz bölgesine denk geldiğini gösterir. Defter dengesi, orta fiyatın ±50 bp yakınındaki alış ve satış emirlerinin payıdır. Bekleyen emirler kolayca iptal edilebildiği için defter tek başına yön göstermez. Gruplama listesi, satırları ekrandaki en derin deftere uzanan adımlara kadar gider; notun üstündeki satır her borsanın defterinin nereye uzandığını yazar (Coinbase defterin tamamını gönderir; OKX'in derin kademeleri 30 sn'de bir yenilenir)."], ["tape", "Gerçekleşen işlemler (Time & Sales)", "Gerçekleşen her işlemdir. Yeşil satır, alıcının piyasa emriyle aldığını (agresif alış); kırmızı satır, satıcının piyasa emriyle sattığını (agresif satış) gösterir. Vurgulu satırlar, o borsanın ortalama işleminin çok üstündeki büyük işlemlerdir. Üstteki çubuk son 200 işlemdeki alış ve satış payıdır."], ["cvd", "CVD (kümülatif hacim farkı)", "Agresif alış hacminden agresif satış hacminin çıkarılıp sayfa açıldığından beri toplanmasıdır. Fiyat ve CVD birlikte yükseliyorsa hareket agresif alışlarla destekleniyordur. Uyumsuzlukta ikisi ters yöne gider: fiyat yükselirken CVD düşüyorsa yükseliş satışlara rağmen oluyordur, yani pasif alıcılar satışları karşılıyordur; tersi de olabilir. Uyumsuzluk tek başına dönüş sinyali değildir. Spot / vadeli düğmesi spot CVD ile vadeli CVD'yi, her biri kendi ölçeğinde, birlikte çizer; fiyatı hangi tarafın taşıdığını gösterir. Grafiğin altındaki cümle, gösterilen çubuklar boyunca her tarafın net alış ya da satışını kendi hacminin payı olarak karşılaştırır: fiyat spot alışla yükseliyorsa yükselişin arkasında gerçek alım vardır; yalnız vadeli alışla yükseliyorsa kaldıraçlı pozisyonlara dayanır ve daha çabuk geri sarabilir. Spot Binance, OKX ve Coinbase'ten, vadeli Binance, OKX ve Bybit'ten gelir (sayfanın kendi piyasası gösterilen borsalardan)."], ["depth", "Derinlik", "Orta fiyattan uzaklaştıkça biriken alış (sol, yeşil) ve satış (sağ, kırmızı) emirleridir. ±10 bp ve ±25 bp oranları, o mesafedeki alış emirlerinin satış emirlerine oranıdır: 1'den büyükse yakın mesafede alış tarafı daha kalındır."], ["vp", "Oturum hacim profili", "Sayfa açıldığından beri hangi fiyatta ne kadar işlem döndüğünü gösterir. POC en çok işlem gören seviyedir; fiyat sık sık bu seviyeye döner. Hacmin az olduğu fiyatlardan fiyat genellikle hızlı geçer."], ["zf", "Bölgede akış", "Fiyat bir Kritik Bölge bandına girdiği andan itibaren bant içindeki alış, satış, CVD ve bekleyen emirleri sayar. Örneğin bir destek bandında satışlar baskın olduğu halde fiyat düşmüyorsa, satışlar bant içinde karşılanıyordur. Bu, bölgenin tuttuğunu düşündürür ama garanti değildir. Fiyat banttan çıkınca sayaç sıfırlanır."], ["prem", "Coinbase primi (spot)", "ABD ağırlıklı Coinbase'deki fiyat ile Binance'teki fiyat arasındaki farktır. Pozitif prim, ABD tarafında talebin daha güçlü olduğuna işaret edebilir; negatif prim bunun tersine."], ["fund", "Fonlama, açık pozisyon ve baz (vadeli)", "Fonlama, sürekli vadelide long ve short pozisyonlar arasında belli aralıklarla yapılan ödemedir. Pozitifse long'lar short'lara öder (piyasa long ağırlıklıdır), negatifse tersi. Aşırı yüksek ya da düşük değerler pozisyonların bir tarafta kalabalıklaştığına işaret eder. Açık pozisyon (AP), açık kontratların toplamıdır. AP artarken fiyat yükseliyorsa yeni long'lar, AP artarken fiyat düşüyorsa yeni short'lar açılıyordur. AP azalırken fiyat yükseliyorsa short'lar kapanıyor, AP azalırken fiyat düşüyorsa long'lar kapanıyordur. Baz, vadeli fiyatın endeks (spot) fiyatından farkıdır; pozitif baz vadelinin primli işlem gördüğünü gösterir."], ["liq", "Likidasyonlar (vadeli)", "Teminatı yetmeyen pozisyonların borsa tarafından zorla kapatılmasıdır. Long likidasyonu zorla satış, short likidasyonu zorla alış demektir. Ardı ardına gelen likidasyonlar hareketi hızlandırabilir (zincirleme likidasyon). Borsalar likidasyonların yalnızca bir kısmını yayınladığı için toplamlar alt sınırdır."], ["lmap", "Likidasyon haritası (vadeli, tahmin)", "Açık pozisyonların zorla kapatılabileceği yerlerin tahmini: hiçbir borsa pozisyonları ve kaldıraçlarını yayınlamaz. Bir algoritma, açık pozisyon ve fiyat değişimlerinden pozisyonların hangi fiyatlarda açılmış olabileceğini ve nerede likide olabileceğini hesaplar; bant ne kadar parlaksa orada likide olabilecek pozisyon o kadar fazladır. Bir bant fiyat ona ulaşana kadar kalır. Fiyata yakın parlak bantlar fiyatın çekilebileceği seviyelerdir: ulaşıldığında zorunlu satış (long, fiyatın altında) ya da zorunlu alış (short, üstünde) başlar. Sağdaki çubuklar şu an hâlâ açık olanlardır. Bu bir olasılık hesabıdır, borsa verisi değildir: kesin seviyeler değil kaba bir resim olarak okuyun."], ["fp", "Footprint", "Her sütun bir mumdur (1, 5 ya da 15 dakika). Mumun içinde her fiyat satırında, solda piyasa emriyle satılan, sağda piyasa emriyle alınan dolar hacmi yer alır. Altın çerçeveli satır o mumun en yoğun fiyatıdır (POC); mumun altındaki sayı deltadır (alış − satış). Bir satırda bir tarafın diğerinden çok büyük olması (dengesizlik), o fiyatta agresif alıcı ya da satıcının baskın olduğunu gösterir. Mumun dibinde büyük satış olup fiyat düşmüyorsa satışlar emiliyor olabilir. Sayfa açıldığından beri gelen işlemlerden kesin olarak hesaplanır. Önceki 60 dakika, borsaların 1 dakikalık verisindeki alış/satış ayrımının dakikanın en düşük ve en yüksek fiyatı arasına eşit yayılmasıyla yaklaşık olarak doldurulur."], ["tpo", "TPO profili", "Bugünün (UTC) her 30 dakikalık dönemine bir harf verilir (A, B, C, …) ve o dönemde işlem gören her fiyat satırına o harf yazılır. Satır ne kadar uzunsa fiyat orada o kadar çok zaman geçirmiştir. En uzun satır POC'tur (altın), dönemlerin %70'inin geçtiği aralık değer alanıdır (vurgulu). Fiyatın değer alanının dışına çıkıp kabul görmesi ya da geri dönmesi gün içi okumada kullanılır. Veri Binance 30 dakikalık mumlarından gelir (erişilemezse OKX); içinde bulunulan dönem canlı işlemlerle güncellenir."], ["lsb", "Long/short ve baz (vadeli)", "Long/short oranı, borsada long pozisyonu olan hesapların short olanlara oranıdır; pozisyon büyüklüğünü değil hesap sayısını ölçer. Borsalar bu veriyi 5 dakikada bir yayınlar; tabloda son değer, son 4 saatteki değişim (yüzde puan) ve küçük bir seyir çizgisi vardır. Çok tek yönlü bir kalabalık, ters yönde sert hareketlerde likidasyon yakıtı olabilir. Baz, vadeli fiyatın spot borsaların ortalamasından oluşan endeks fiyatına farkıdır (baz puan). Pozitif ve büyüyen baz vadelide istekli alımı, negatif baz vadelide satış baskısını gösterir; hareketi spotun mu vadelinin mi sürüklediğini CVD panelindeki spot ve vadeli karşılaştırmasıyla birlikte okuyun."], ["opt", "Opsiyonlar (BTC, ETH)", "Deribit ve Bybit'in BTC ve ETH opsiyonları, dakikada bir. Grafik, her kullanım fiyatındaki açık pozisyonu gösterir: solda put (düşüşe karşı), sağda call (yükselişe karşı). Fiyatın üstündeki en büyük call yığını call duvarı, altındaki en büyük put yığını put duvarıdır; bu seviyelerde opsiyon satıcılarının riskten korunma işlemleri fiyatı yavaşlatabilir. Max pain, vadede opsiyon alıcılarının toplamda en çok kaybedeceği fiyattır; vade yaklaştıkça fiyatın buraya çekildiği sık söylenir, ama kesin değildir. Put/call oranı 1'in üstündeyse düşüşe karşı korunma ağır basıyordur. ATM örtük oynaklık, piyasanın o vade için beklediği yıllık oynaklıktır. Bir vade seçilebilir; 'Tüm vadeler'de max pain ve oynaklık en yakın 7 gün ve üstü vadeden hesaplanır."]]}, "en": {"title": "How to read the live flow", "btn": "How to read", "close": "Close", "foot": "These panels make sense together; do not decide on a single one. For information only; not a buy or sell recommendation or investment advice.", "s": [["intro", "What is this page?", "The live flow shows resting orders and executed trades on the exchanges as they happen. The aim is to see how the price is met when it reaches the Critical Zones of the analysis: whether buyers or sellers dominate and where large orders wait. Nothing is recorded. The heatmap, the book and the trades build up from the moment you open the page; the price, the CVD and the volume profile are filled at once with the exchanges' last 60 one-minute candles (the dashed price line on the heatmap). Only Binance gives the buy/sell split, so the CVD of those first 60 minutes comes from Binance alone; the other venues' minutes go into the price and the volume. On futures, the OKX and Bybit minutes get the buy/sell split of Bitget's 5-minute perpetual taker volume (an estimate), so the CVD fills even where Binance cannot be reached."], ["heat", "Liquidity heatmap", "Price is on the vertical axis, time on the horizontal. Each cell shows how much is resting (not yet traded) at that price at that moment: the brighter, the more orders. Long bright horizontal lines are large resting orders (walls). When the price reaches a wall, either the wall melts away slowly (orders are being traded) or it vanishes at once (the order may have been pulled). A ◆ marks absorption: the price leans on a wall, plenty trades into it, yet it does not shrink — it is being refilled or is bigger than it shows. A × marks a pulled wall: a large order vanished without trading as the price came near, most likely cancelled. Circles are big trades (green buy, red sell), squares are liquidations (futures). The coloured bands are the analysis's Critical Zones, with their timeframe at the left edge; the “Analysis zone” box above the map hides them. Where zones of several timeframes overlap (e.g. 1D+1W) the band is drawn stronger, with solid lines. A wall inside a zone means the book backs that zone too. The −/+ buttons set the price range from ±0.1% to ±35%. Beyond ±1% is the wide range: sampled every 10 seconds in steps of about a thousandth of the price, so resting orders far from the price show too. Far levels come only from venues that send all or much of their book (on spot Coinbase, partly Binance); under the map it says how far each venue's book reaches. Futures books are shallow. Large far orders are easily moved or cancelled: the map shows what rests there now, not that the price will stop there. The strip at the map's right is a volume profile on the same price axis: up to ±1% the volume traded since the page opened, on the wide range the volume of the last 7, 30 or 90 days (from the site's Binance spot 1-hour candles; each hour's volume is spread evenly between its low and high, so it is an approximation). The heatmap shows where orders rest now, the strip where much traded before; read them side by side. The brightest bar is the busiest level. With the “Analysis chart” box ticked, the candles of the chosen zone timeframe are drawn faintly behind the map on the same price axis: 1H over the last 7 days, 4H over 30 days, 1D over 180 days, 1W over 3 years. With “All” chosen, the strip's 7, 30 or 90 days are drawn (1-hour, 4-hour and 12-hour candles). Their time axis is not the map's: their dates are written along the top edge. With the zones, they show how the price came to these levels before, next to the live orders."], ["book", "Order book", "Resting sell orders above the price (red) and buy orders below it (green), grouped by the chosen step. Bold rows are large orders (walls). The coloured stripe on the left marks levels inside an analysis zone. Book balance is the share of bids and asks within ±50 bp of the mid. Resting orders are easy to cancel, so the book alone does not show direction. The grouping list goes up to steps whose rows reach the deepest book on show; the line above the note says how far each venue's book reaches (Coinbase sends its whole book; OKX's deep levels are refreshed every 30 s)."], ["tape", "Time & Sales", "Every executed trade. A green row means the buyer took the offer with a market order (aggressive buy); a red row means the seller hit the bid (aggressive sell). Highlighted rows are trades far above the venue's average size. The bar on top is the buy and sell share of the last 200 trades."], ["cvd", "CVD (cumulative volume delta)", "Aggressive buy volume minus aggressive sell volume, added up since the page opened. When price and CVD rise together, the move is backed by aggressive buying. In a divergence they go opposite ways: if the price rises while the CVD falls, the rise happens despite selling (passive buyers absorb it), or the other way round. A divergence alone is not a reversal signal. Spot vs perp draws the spot CVD and the perpetual CVD together, each on its own scale, to show which side moves the price. The sentence under the chart compares each side's net buying or selling as a share of its own volume over the bars shown: when the price rises with spot buying, the rise is backed by real purchases; when it rises on perpetual buying alone, it rests on leveraged positions and can unwind faster. Spot comes from Binance, OKX and Coinbase, the perpetual from Binance, OKX and Bybit (the page's own market from the venues shown)."], ["depth", "Depth", "Bids (left, green) and asks (right, red) added up as you move away from the mid. The ±10 bp and ±25 bp figures are bids divided by asks within that distance: above 1, the bid side is thicker nearby."], ["vp", "Session volume profile", "How much traded at each price since the page opened. The POC is the busiest level; the price often returns to it. Prices with little volume tend to be crossed quickly."], ["zf", "Flow in the zone", "From the moment the price enters a Critical Zones band, it counts buys, sells, CVD and resting orders inside the band. For example, if selling dominates in a support band but the price does not fall, the selling is being absorbed inside the band: this suggests the zone holds, but it is no guarantee. The count resets when the price leaves the band."], ["prem", "Coinbase premium (spot)", "The difference between the price on US-heavy Coinbase and on Binance. A positive premium can point to stronger US demand; a negative one to the opposite."], ["fund", "Funding, open interest and basis (futures)", "Funding is a periodic payment between longs and shorts on perpetual futures. When positive, longs pay shorts (the market leans long); when negative, the other way. Extreme values point to crowded positioning. Open interest (OI) is the total of open contracts. OI rising with the price means new longs; OI rising while the price falls means new shorts. OI falling while the price rises means shorts closing; OI falling with the price means longs closing. Basis is the futures price minus the index (spot) price; a positive basis means futures trade at a premium."], ["liq", "Liquidations (futures)", "Positions closed by the exchange because their margin ran out. A long liquidation is a forced sell, a short liquidation a forced buy. Liquidations in a row can speed a move up (a cascade). Exchanges publish only part of them, so totals are a floor."], ["lmap", "Liquidation map (futures, estimate)", "Where open positions would be forced out, estimated: no exchange publishes positions or their leverage. An algorithm works out, from changes in open interest and price, at which prices positions were probably opened and where they would probably be liquidated; the brighter a band, the more positions are likely to be liquidated there. A band stays until the price reaches it. Bright bands near the price are levels the price can be drawn to: reaching them sets off forced selling (longs, below the price) or forced buying (shorts, above). The bars on the right are what is still open now. This is a probability estimate, not exchange data: read it as a rough picture, not as exact levels."], ["fp", "Footprint", "Each column is a candle (1, 5 or 15 minutes). Inside it, each price row shows the dollar volume sold with market orders on the left and bought on the right. The gold-framed row is the candle's busiest price (POC); the figure under the candle is its delta (buys − sells). A row where one side is far larger than the other (an imbalance) shows aggressive buyers or sellers in control at that price. Heavy selling at the bottom of a candle without the price falling may mean the selling is being absorbed. Exact from the trades since the page opened. The 60 minutes before are filled approximately: each exchange minute's buy/sell split is spread evenly between its low and high."], ["tpo", "TPO profile", "Each 30-minute period of today (UTC) gets a letter (A, B, C, …), written on every price row it traded at. The longer the row, the more time the price spent there. The longest row is the POC (gold); the range covering 70 % of the periods is the value area (highlighted). Whether the price is accepted outside the value area or returns into it is a common intraday reading. Data from Binance 30-minute candles (OKX when Binance cannot be reached); the current period is kept up to date from live trades."], ["lsb", "Long/short and basis (futures)", "The long/short ratio is the number of accounts holding longs against those holding shorts; it counts accounts, not position size. Exchanges publish it every 5 minutes; the table shows the latest value, its change over the last 4 hours (percentage points) and a small sparkline. A very one-sided crowd can fuel liquidations on a sharp move the other way. The basis is the perpetual price against the index price built from spot venues (in basis points). A positive, widening basis shows eager buying in futures; a negative one, selling pressure there. Read it with the spot vs perp comparison in the CVD panel to see which side drives the move."], ["opt", "Options (BTC, ETH)", "BTC and ETH options from Deribit and Bybit, every minute. The chart shows the open interest at each strike: puts (protection against a fall) on the left, calls on the right. The largest call pile above the price is the call wall, the largest put pile below it the put wall; option sellers' hedging can slow the price there. Max pain is the expiry price at which option buyers would lose the most in total; the price is often said to drift towards it near expiry, but that is not a rule. A put/call ratio above 1 means protection against a fall dominates. ATM implied volatility is the yearly volatility the market prices for that expiry. Pick one expiry, or 'All expiries', where max pain and volatility come from the nearest expiry at least 7 days out."]]}};
+  // The help dialog's texts are in src/flow/help.json, served as assets/flow-help.json and fetched the first time the
+  // dialog opens (HELP_URL is filled in by the build); only the button label is needed before that.
+  var HELP_BTN = {"tr": "Nasıl okunur?", "en": "How to read"}, HELP_URL = "assets/flow-help.json?v=458528c9", HELP = null;
   function lang() { var s = document.getElementById("lang"); return s && s.value === "tr" ? "tr" : "en"; }
   function w() { return W[lang()]; }
   function fill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); }
@@ -375,6 +377,20 @@
   function retype(p) { if (p > 0) zones.forEach(function (z) { z.type = MarketUI.zoneSide({ low: z.low, high: z.high, type: z.reportType || z.type }, p); }); }
   function tfTag(z) { return z && z.tf ? (z.conf && z.conf.length > 1 ? z.conf.join("+") : z.tf) : ""; }
 
+
+  // ─── Panels ──────────────────────────────────────────────────────────────
+  // Every card on the board is defined once, by the file that draws it: panel(key, { … }). A panel that is not in
+  // this market's script (the futures panels in spot and the other way round) simply does not exist here.
+  //   card   the card's element id
+  //   sizes  the sizes offered in the layout editor (columns×rows); the first is used when the market's default
+  //          layout does not list the panel
+  //   jobs   [[rate ms, draw(bs)], …]: run by the scheduler at that rate while the card is shown and on screen
+  //          (none for panels that keep their own timer: heatmap, liquidation map, scanner)
+  //   help   its section in the help dialog; lib: library concepts linked from that section (LIB)
+  // The page's layout (sizes, order, hidden panels), the scheduler, the "?" buttons and the help dialog all read
+  // this list; the personal board will too.
+  var PANEL = {}, PANEL_KEYS = [];
+  function panel(k, o) { o.key = k; o.jobs = o.jobs || []; o.sizes = o.sizes || ["1x1"]; PANEL[k] = o; PANEL_KEYS.push(k); }
   // The ladder is rebuilt from the venues' books every redraw, but the page is touched only where something changed:
   // each row remembers what it shows (class, bar width, texts, hidden), so a quiet book costs no DOM writes. The card
   // height (how many rows fit) is read before any write, from a ResizeObserver, so a redraw never forces a layout.
@@ -432,6 +448,7 @@
     return bs;
   }
 
+  panel("book", { card: "c-book", sizes: ["1x1", "1x2", "2x2"], jobs: [[250, renderBook]], help: "book", lib: ["order-book"] });
   function sizeCanvas(c) {
     var r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1, wpx = Math.max(1, Math.round(r.width * k)), hpx = Math.max(1, Math.round(r.height * k));
     if (c.width !== wpx || c.height !== hpx) { c.width = wpx; c.height = hpx; }
@@ -468,6 +485,7 @@
     [[0.001, "fl-r10"], [0.0025, "fl-r25"]].forEach(function (x) { var s = sideSums(bs, x[0]); $(x[1]).textContent = s && s.a > 0 ? nf(s.b / s.a, 2) + "×" : "—"; });
   }
 
+  panel("depth", { card: "c-depth", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[500, renderDepth]], help: "depth", lib: ["order-book"] });
   // CVD and price per bar (cvdInt seconds), from the 1-second records of the selected venues.
   function series() {
     var sel = selected(), primary = null, cvd = 0, out = [], cur = null, lastP = 0;
@@ -551,6 +569,7 @@
     el.textContent = txt + " " + src;
   }
 
+  panel("cvd", { card: "c-cvd", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[500, renderCvd]], help: "cvd", lib: ["cvd"] });
   function renderTape() {
     var t = w(), sel = selected(), avg = {}, n = {};
     var list = trades.filter(function (x) { return sel.indexOf(x.v) > -1; });
@@ -583,6 +602,7 @@
     show(u, "wait", $("fl-tape-wait"), shown.length === 0);
   }
 
+  panel("tape", { card: "c-tape", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[250, renderTape]], help: "tape", lib: ["cvd"] });
   function renderContext(bs) {
     var t = w(), box = $("fl-ctx-zones"), last = trades.length ? trades[trades.length - 1] : null;
     var p = bs ? bs.mid : last ? last.p : 0;
@@ -1179,6 +1199,7 @@
   }
 
 
+  panel("heat", { card: "c-heat", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"], help: "heat", lib: ["heatmap"] });
   // Flow in the zone: from the moment the price enters a band, buys and sells of the shown venues inside it.
   function zoneOf(p) { var best = null; zones.forEach(function (z) { if (p >= z.low && p <= z.high && (!best || z.high - z.low < best.high - best.low)) best = z; }); return best; }
   function updateZone(bs) {
@@ -1220,6 +1241,7 @@
     else read.textContent = (dp < -0.0003 ? t.zfDnDn : t.zfDnFlat) + move;
   }
 
+  panel("zf", { card: "c-zf", sizes: ["1x1", "1x2", "2x1"], jobs: [[500, renderZoneFlow]], help: "zf" });
   // Session volume profile of the shown venues (Coinbase scaled like the book), up to 24 rows.
   function renderProfile(bs) {
     var t = w(), sel = selected(), pts = [];
@@ -1251,6 +1273,7 @@
     poc.textContent = fill(t.vpPoc, { p: fmtPrice(top - pi * bucket, d) });
   }
 
+  panel("vp", { card: "c-vp", sizes: ["1x1", "1x2", "2x1"], jobs: [[1000, renderProfile]], help: "vp", lib: ["vp"] });
   // ─── Footprint and TPO (README "Live flow: footprint and TPO") ───────────
   // Footprint: the shown venues' trades of each candle (1, 5 or 15 minutes) by price, sold with market orders on the
   // left and bought on the right, in USD, from the live trades since the page opened (exact) and, before that, from
@@ -1373,6 +1396,8 @@
     $("fl-tpo-note").textContent = fill(t.tpoNote, { poc: fmtPrice((poc + 0.5) * bucket, d), lo: fmtPrice(vl * bucket, d), hi: fmtPrice((vh + 1) * bucket, d), n: P.length, src: tpo.src === "okx" ? "OKX" : "Binance" });
   }
 
+  panel("fp", { card: "c-fp", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2", "1x1", "1x2"], jobs: [[1000, renderFootprint]], help: "fp", lib: ["footprint"] });
+  panel("tpo", { card: "c-tpo", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[2000, renderTpo]], help: "tpo", lib: ["tpo"] });
   // ─── Options (trial; README "Live order flow", panel `opt`) ──────────────
   // BTC and ETH options from Deribit and Bybit (each that the browser can reach; summed), polled every minute:
   // open interest by strike (puts left, calls right), max pain, put/call ratios, ATM implied volatility, call and
@@ -1472,37 +1497,37 @@
     live.lastChild.textContent = paused ? t.paused : any ? t.live : t.connecting;
   }
 
+  panel("opt", { card: "c-opt", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[4000, renderOpt]], help: "opt", lib: ["options"] });
+  // ─── Scanner panels ──────────────────────────────────────────────────────
+  // The zone scanner and big trades are drawn by assets/scanner.js (its own 500 ms timer); here they are only cards
+  // on the board.
+  panel("scan", { card: "c-scan", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] });
+  panel("big", { card: "c-big", sizes: ["1x1", "1x2", "2x1", "2x2"] });
   // ─── Render scheduler ────────────────────────────────────────────────────
-  // render() runs every 250 ms; each panel redraws at its own rate (ms) and only while its card is shown and on screen
+  // render() runs every 250 ms; each panel's jobs (PANEL) run at their own rate (ms) and only while its card is shown and on screen
   // (within 200 px of the viewport). `dirty` means "redraw every shown panel now": set by user actions, by loads that
   // arrive once (history, candles, options) and when a card scrolls into view, never by the live order-book and trade
   // messages, which arrive many times a second.
   var paused = false;
-  var RATE = { book: 250, tape: 250, zf: 500, fund: 500, liq: 500, cvd: 500, depth: 500, vp: 1000, fp: 1000, tpo: 2000, lsb: 2000, oi: 2000, opt: 4000 };
-  var CARD = { book: "c-book", tape: "c-tape", zf: "c-zf", fund: "c-fund", liq: "c-liq", cvd: "c-cvd", depth: "c-depth", vp: "c-vp", fp: "c-fp", tpo: "c-tpo", lsb: "c-lsb", oi: "c-fund", opt: "c-opt", heat: "c-heat", lmap: "c-lmap" };
   var lastAt = {}, onScreen = {};
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     var back = false;
     es.forEach(function (e) { if (e.isIntersecting && onScreen[e.target.id] === false) back = true; onScreen[e.target.id] = e.isIntersecting; });
     if (back && ladder) { dirty = true; render(); drawHeat(); if (typeof drawLmap === "function") drawLmap(); }
   }, { rootMargin: "200px" }) : null;
-  function watchCards() { if (io) Object.keys(CARD).forEach(function (k) { var c = $(CARD[k]); if (c && !c.dataset.io) { c.dataset.io = "1"; io.observe(c); } }); }
-  function visible(k) { var c = $(CARD[k]); return !!c && !c.hidden && onScreen[CARD[k]] !== false; }
-  function due(k, now) { if (!visible(k)) return false; if (dirty || now - (lastAt[k] || 0) >= RATE[k] - 30) { lastAt[k] = now; return true; } return false; }
+  function watchCards() { if (io) PANEL_KEYS.forEach(function (k) { var c = $(PANEL[k].card); if (c && !c.dataset.io) { c.dataset.io = "1"; io.observe(c); } }); }
+  function visible(k) { var c = PANEL[k] && $(PANEL[k].card); return !!c && !c.hidden && onScreen[c.id] !== false; }
   function render() {
     if (document.hidden || !ladder) return;
     var now = Date.now(), bs = bookState();
     if (bs && digits == null) digits = window.MarketUI ? MarketUI.digitsFor(bs.mid) : 2;
-    if (due("book", now)) renderBook(bs);
-    renderContext(bs); renderStatus();
-    if (due("tape", now)) renderTape();
-    if (due("zf", now)) renderZoneFlow(bs);
-    if (MARKET === "futures") { if (due("fund", now)) renderFutures(bs); if (due("liq", now)) renderLiq(); if (due("lsb", now)) renderLsb(); if (due("oi", now)) drawOi(); } else renderPremium();
-    if (due("cvd", now)) renderCvd(); if (due("depth", now)) renderDepth(bs); if (due("vp", now)) renderProfile(bs);
-    if (due("fp", now)) renderFootprint(); if (due("tpo", now)) renderTpo(); if (due("opt", now)) renderOpt();
+    renderContext(bs); renderStatus(); if (MARKET === "spot") renderPremium();
+    PANEL_KEYS.forEach(function (k) {
+      var jobs = PANEL[k].jobs; if (!jobs.length || !visible(k)) return;
+      jobs.forEach(function (j, n) { var id = k + n; if (dirty || now - (lastAt[id] || 0) >= j[0] - 30) { lastAt[id] = now; j[1](bs); } });
+    });
     dirty = false;
   }
-
   // ─── Lifecycle ───────────────────────────────────────────────────────────
   function start() {
     trades = []; secs = []; profile = {}; fpData = {}; tpo = { day: 0, src: null, periods: [], loading: false }; opt = { at: 0, rows: [], src: [], spot: 0, exp: "", gen: opt.gen + 1 }; zs = null; liqs = []; oiS = []; heat = []; heatW = []; wideLast = {}; reach = {}; bigs = []; avgQ = {}; curTrades = {}; tradeRing = []; venueK = {}; wallMarks = []; lastMark = {}; started = Date.now(); paused = false;
@@ -1562,7 +1587,7 @@
     var all = document.querySelector('#fl-venue option[value="all"]'); if (all) all.textContent = MARKET === "futures" ? t.venueAllF : t.venueAll;
     if (MARKET === "futures") { var sb = document.querySelector('[data-fl="sub"]'); if (sb) sb.textContent = t.subF; var nt = document.querySelector('.fl-foot'); if (nt) nt.textContent = t.noteF; }
     var pr = $("fl-prem"); if (pr) pr.title = t.premTitle;
-    var hb = $("fl-help-btn"); if (hb) hb.textContent = HELP[lang()].btn;
+    var hb = $("fl-help-btn"); if (hb) hb.textContent = HELP_BTN[lang()];
     document.querySelectorAll(".ed").forEach(function (ed) { ed.querySelector("select").title = t.editSize; ed.querySelector('[data-d="-1"]').title = t.editUp; ed.querySelector('[data-d="1"]').title = t.editDown; ed.querySelector("[data-x]").title = t.editHide; });
     if (layout) renderEditBar();
     document.querySelectorAll(".heat-legend .fut").forEach(function (e) { e.hidden = MARKET !== "futures"; });
@@ -1706,20 +1731,34 @@
     "oi": { tr: "acik-pozisyon", en: "open-interest", ntr: "Açık pozisyon", nen: "Open interest" },
     "liq": { tr: "likidasyonlar", en: "liquidations", ntr: "Likidasyonlar", nen: "Liquidations" },
     "lmap": { tr: "likidasyon-haritasi", en: "liquidation-map", ntr: "Likidasyon haritası", nen: "Liquidation map" },
-    "vp": { tr: "hacim-profili", en: "volume-profile", ntr: "Hacim profili", nen: "Volume profile" }
+    "vp": { tr: "hacim-profili", en: "volume-profile", ntr: "Hacim profili", nen: "Volume profile" },
+    "footprint": { tr: "footprint-grafik", en: "footprint-chart", ntr: "Footprint", nen: "Footprint" },
+    "tpo": { tr: "tpo-profili", en: "tpo-profile", ntr: "TPO profili", nen: "TPO profile" },
+    "lsr": { tr: "long-short-orani", en: "long-short-ratio", ntr: "Long/short oranı", nen: "Long/short ratio" },
+    "basis": { tr: "spot-vadeli-fark", en: "spot-perp-basis", ntr: "Spot–vadeli fark", nen: "Spot–perp basis" },
+    "options": { tr: "opsiyon-verisi", en: "options-data", ntr: "Opsiyon verisi", nen: "Options data" },
+    "premium": { tr: "coinbase-primi", en: "coinbase-premium", ntr: "Coinbase primi", nen: "Coinbase premium" }
   };
-  var HELP_LIB = { heat: ["heatmap"], book: ["order-book"], tape: ["cvd"], cvd: ["cvd"], depth: ["order-book"], vp: ["vp"], fund: ["funding", "oi"], liq: ["liq"], lmap: ["lmap", "liq"] };
-  var HELP_OF = { "c-heat": "heat", "c-book": "book", "c-tape": "tape", "c-cvd": "cvd", "c-depth": "depth", "c-vp": "vp", "c-zf": "zf", "c-fund": "fund", "c-liq": "liq", "c-lmap": "lmap", "c-fp": "fp", "c-tpo": "tpo", "c-lsb": "lsb", "c-opt": "opt" };
-  function openHelp(key) {
+  // Help sections and their library links come from the panels (PANEL: help, lib); the intro and the Coinbase premium
+  // (spot, above the board) are not panels.
+  function helpLib(key) { if (key === "prem") return ["premium"]; for (var k in PANEL) if (PANEL[k].help === key) return PANEL[k].lib || []; return []; }
+  function helpShown(key) { if (key === "intro") return true; if (key === "prem") return MARKET === "spot"; for (var k in PANEL) if (PANEL[k].help === key) return true; return false; }
+  var helpLoading = null;
+  function loadHelp() {
+    if (HELP) return Promise.resolve(HELP);
+    return helpLoading || (helpLoading = fetch(HELP_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (h) { HELP = h; return h; }, function (e) { helpLoading = null; throw e; }));
+  }
+  function openHelp(key) { loadHelp().then(function () { showHelp(key); }, function () {}); }
+  function showHelp(key) {
     var h = HELP[lang()], dlg = $("fl-help"), body = $("fl-help-body");
     $("fl-help-title").textContent = h.title; $("fl-help-close").textContent = h.close; $("fl-help-foot").textContent = h.foot;
     body.textContent = "";
     h.s.forEach(function (x) {
-      if (MARKET === "futures" ? x[0] === "prem" : x[0] === "fund" || x[0] === "liq" || x[0] === "lmap") return;
+      if (!helpShown(x[0])) return;
       var sec = document.createElement("section"); sec.id = "help-" + x[0];
       var t = document.createElement("h3"); t.textContent = x[1]; var p = document.createElement("p"); p.textContent = x[2];
       sec.appendChild(t); sec.appendChild(p);
-      (HELP_LIB[x[0]] || []).forEach(function (id) {
+      helpLib(x[0]).forEach(function (id) {
         var lib = LIB[id]; if (!lib) return;
         var a = document.createElement("a"); a.className = "help-lib"; a.href = (lang() === "tr" ? "/tr/kutuphane/" : "/en/library/") + lib[lang()] + "/"; a.target = "_blank"; a.rel = "noopener";
         a.textContent = (lang() === "tr" ? "Kütüphanede: " : "In the library: ") + lib["n" + lang()] + " →"; sec.appendChild(a);
@@ -1734,10 +1773,11 @@
   function setupHelp() {
     var btn = $("fl-help-btn"); btn.hidden = false;
     btn.addEventListener("click", function () { openHelp(); });
-    Object.keys(HELP_OF).forEach(function (id) {
-      var card = $(id), span = card && card.querySelector("h2>span:first-child"); if (!span) return;
-      var q = document.createElement("button"); q.type = "button"; q.className = "q"; q.textContent = "?"; q.setAttribute("aria-label", HELP[lang()].btn);
-      q.addEventListener("click", function () { openHelp(HELP_OF[id]); }); span.parentNode.insertBefore(q, span.nextSibling);
+    PANEL_KEYS.forEach(function (k) {
+      var p = PANEL[k]; if (!p.help) return;
+      var card = $(p.card), span = card && card.querySelector("h2>span:first-child"); if (!span) return;
+      var q = document.createElement("button"); q.type = "button"; q.className = "q"; q.textContent = "?"; q.setAttribute("aria-label", HELP_BTN[lang()]);
+      q.addEventListener("click", function () { openHelp(p.help); }); span.parentNode.insertBefore(q, span.nextSibling);
     });
     var pr = $("fl-prem"); if (pr) { var q = document.createElement("button"); q.type = "button"; q.className = "q"; q.textContent = "?"; q.addEventListener("click", function () { openHelp("prem"); }); pr.appendChild(q); }
     $("fl-help-close").addEventListener("click", function () { var d = $("fl-help"); if (d.close) d.close(); else d.removeAttribute("open"); });
@@ -1747,30 +1787,12 @@
   // Every panel is a card on a 4-column board (one unit = 360 px high). The visitor orders, sizes (within the sizes
   // that suit the panel) and hides panels; the layout is kept in localStorage per market. Holes stay holes (no
   // automatic packing), so the order is always the visitor's. Tablets use 2 columns, phones 1 (sizes ignored).
-  var PANELS = {
-    heat: { id: "c-heat", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] },
-    depth: { id: "c-depth", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    cvd: { id: "c-cvd", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    vp: { id: "c-vp", sizes: ["1x1", "1x2", "2x1"] },
-    liq: { id: "c-liq", sizes: ["1x1", "1x2", "2x1"], fut: true },
-    lmap: { id: "c-lmap", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"], fut: true },
-    book: { id: "c-book", sizes: ["1x1", "1x2", "2x2"] },
-    tape: { id: "c-tape", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    zf: { id: "c-zf", sizes: ["1x1", "1x2", "2x1"] },
-    fund: { id: "c-fund", sizes: ["2x1", "2x2", "4x1"], fut: true },
-    scan: { id: "c-scan", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] },
-    big: { id: "c-big", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    fp: { id: "c-fp", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2", "1x1", "1x2"] },
-    tpo: { id: "c-tpo", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    lsb: { id: "c-lsb", sizes: ["1x1", "1x2", "2x1", "2x2"], fut: true },
-    opt: { id: "c-opt", sizes: ["1x1", "1x2", "2x1", "2x2"] }
-  };
   var DEFAULTS = {
     spot: [["heat", "3x2"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["zf", "2x1"], ["big", "2x1"], ["scan", "4x1"], ["fp", "3x1"], ["tpo", "1x1"], ["opt", "2x1"]],
     futures: [["heat", "3x2"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["liq", "1x1"], ["zf", "1x1"], ["fund", "2x1"], ["scan", "2x2"], ["big", "2x2"], ["lmap", "4x2"], ["fp", "3x1"], ["tpo", "1x1"], ["lsb", "2x1"], ["opt", "2x1"]]
   };
   var layout = null, LKEY = "mlm-flow-layout-" + MARKET;
-  function panelKeys() { return Object.keys(PANELS).filter(function (k) { return !PANELS[k].fut || MARKET === "futures"; }); }
+  function panelKeys() { return PANEL_KEYS; }
   // v2: the heatmap is two rows high by default (its wide price range needs the height); a layout saved before that
   // with a one-row heatmap gets the second row once, and keeps whatever the visitor chooses after.
   var LAYOUT_V = 2;
@@ -1779,26 +1801,26 @@
     var l = null; try { l = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
     var keys = panelKeys(), seen = {}, out = { v: LAYOUT_V, items: [], hidden: [] };
     if (l && Array.isArray(l.items)) {
-      l.items.forEach(function (x) { if (x && keys.indexOf(x.k) > -1 && !seen[x.k]) { seen[x.k] = 1; out.items.push({ k: x.k, s: PANELS[x.k].sizes.indexOf(x.s) > -1 ? x.s : defSize(x.k) }); } });
+      l.items.forEach(function (x) { if (x && keys.indexOf(x.k) > -1 && !seen[x.k]) { seen[x.k] = 1; out.items.push({ k: x.k, s: PANEL[x.k].sizes.indexOf(x.s) > -1 ? x.s : defSize(x.k) }); } });
       (l.hidden || []).forEach(function (k) { if (keys.indexOf(k) > -1 && !seen[k]) { seen[k] = 1; out.hidden.push(k); } });
     } else return defaultLayout();
     keys.forEach(function (k) { if (!seen[k]) out.items.push({ k: k, s: defSize(k) }); }); // panels added in a later version
     if ((l.v || 1) < 2) out.items.forEach(function (x) { if (x.k === "heat" && /x1$/.test(x.s)) x.s = x.s.replace(/x1$/, "x2"); });
     return out;
   }
-  function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANELS[k].sizes[0]; }
+  function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANEL[k].sizes[0]; }
   function saveLayout() { try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
   function boardCols() { return matchMedia("(min-width: 1101px)").matches ? 4 : matchMedia("(min-width: 641px)").matches ? 2 : 1; }
   function applyLayout() {
     var board = $("fl-board"), cols = boardCols();
     board.classList.toggle("one", cols === 1);
     layout.items.forEach(function (it) {
-      var c = $(PANELS[it.k].id), wh = it.s.split("x"), wv = +wh[0], hv = +wh[1];
+      var c = $(PANEL[it.k].card), wh = it.s.split("x"), wv = +wh[0], hv = +wh[1];
       board.appendChild(c); c.hidden = false;
       c.style.gridColumn = "span " + Math.min(wv, cols); c.style.gridRow = cols === 1 ? "auto" : "span " + hv;
       var sel = c.querySelector(".ed select"); if (sel) sel.value = it.s;
     });
-    layout.hidden.forEach(function (k) { var c = $(PANELS[k].id); board.appendChild(c); c.hidden = true; });
+    layout.hidden.forEach(function (k) { var c = $(PANEL[k].card); board.appendChild(c); c.hidden = true; });
     renderEditBar(); watchCards(); dirty = true;
     // Hidden panels listen to nothing: the scanner opens its feeds only for the panels shown.
     if (window.MLMScanner && MLMScanner.setActive) MLMScanner.setActive(layout.hidden.indexOf("scan") < 0, layout.hidden.indexOf("big") < 0);
@@ -1817,17 +1839,17 @@
       box.appendChild(b);
     });
   }
-  function panelName(k) { var c = $(PANELS[k].id), sp = c && c.querySelector("h2>span:first-child"); return sp ? sp.textContent.trim() : k; }
+  function panelName(k) { var c = $(PANEL[k].card), sp = c && c.querySelector("h2>span:first-child"); return sp ? sp.textContent.trim() : k; }
   function setupBoard() {
     var board = document.createElement("div"); board.id = "fl-board"; board.className = "board";
     var anchor = $("c-heat"); anchor.parentNode.insertBefore(board, anchor);
     panelKeys().forEach(function (k) {
-      var c = $(PANELS[k].id); c.dataset.panel = k;
+      var c = $(PANEL[k].card); c.dataset.panel = k;
       // Edit tools (shown only in edit mode): drag handle, size, earlier/later, hide.
       var ed = document.createElement("div"); ed.className = "ed";
       ed.innerHTML = '<span class="grip" draggable="true" title="⠿">⠿</span><select></select><button type="button" data-d="-1">↑</button><button type="button" data-d="1">↓</button><button type="button" data-x="1">×</button>';
       var sel = ed.querySelector("select");
-      PANELS[k].sizes.forEach(function (sz) { var o = document.createElement("option"); o.value = sz; o.textContent = sz.replace("x", "×"); sel.appendChild(o); });
+      PANEL[k].sizes.forEach(function (sz) { var o = document.createElement("option"); o.value = sz; o.textContent = sz.replace("x", "×"); sel.appendChild(o); });
       sel.addEventListener("change", function () { layout.items.forEach(function (it) { if (it.k === k) it.s = sel.value; }); saveLayout(); applyLayout(); });
       ed.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;

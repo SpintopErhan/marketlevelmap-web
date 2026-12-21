@@ -81,3 +81,4 @@
     el.textContent = txt + " " + src;
   }
 
+  panel("cvd", { card: "c-cvd", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[500, renderCvd]], help: "cvd", lib: ["cvd"] });

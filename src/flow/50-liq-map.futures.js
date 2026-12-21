@@ -182,3 +182,4 @@
     setInterval(function () { if (lm.grid && lm.grid.theme !== (lightTheme() ? RAMP_L : RAMP)) lm.grid = null; drawLmap(); }, 1000);
   }
 
+  panel("lmap", { card: "c-lmap", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"], help: "lmap", lib: ["lmap", "liq"] });

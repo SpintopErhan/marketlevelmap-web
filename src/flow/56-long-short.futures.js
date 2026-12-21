@@ -60,3 +60,4 @@
     el.textContent = (last > 0 ? "+" : last < 0 ? "−" : "") + nf(Math.abs(last) * 1e4, 1) + " bp"; el.className = "num " + (last > 0 ? "up" : last < 0 ? "down" : "");
   }
 
+  panel("lsb", { card: "c-lsb", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[2000, renderLsb]], help: "lsb", lib: ["lsr", "basis"] });

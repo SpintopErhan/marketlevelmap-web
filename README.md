@@ -318,7 +318,17 @@ visitor never downloads the futures venues, liquidation map, funding/open-intere
 futures visitor never the spot venues and the Coinbase premium. The build writes the outputs' hashes into
 `flow.html`, whose inline loader picks the script with the same rule as the code (the market in the URL, or with no
 asset in it the market looked at last). Edit `src/flow/`, never the outputs; CI runs `build-flow.mjs --check`. The
-`flow.js` names in this section (`setupBoard`, `HELP`, …) are in those files. A tab
+`flow.js` names in this section (`setupBoard`, `HELP`, …) are in those files.
+
+**Panels are defined once (21 Dec 2026).** The file that draws a panel registers it: `panel(key, { card, sizes,
+jobs, help, lib })` (`src/flow/21-state.js`). `jobs` are `[rate ms, draw]` pairs the scheduler runs while the card is
+on screen; `help` is its section in the help dialog and `lib` the library pages linked there. The layout editor, the
+scheduler, the "?" buttons and the help dialog read this list, so a new panel is one file plus its card in
+`flow.html` and its place in `DEFAULTS`; the personal board is to use the same list. The help dialog's texts
+(`src/flow/help.json`, 22 KB) are no longer in the page's script: the build copies them to `assets/flow-help.json`
+and the page fetches them the first time the dialog opens. Each help section now links the library pages of its
+panel, footprint, TPO, long/short, basis, options and the Coinbase premium included. Download (gzip): spot 57 → 50 KB,
+futures 65 → 59 KB. A tab
 the browser freezes or discards (memory/energy saver) stops; keep the site active in the browser's settings or the
 page in its own unminimised window.
 
