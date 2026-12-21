@@ -1312,6 +1312,10 @@ or timeframe) now sets all price scales back to fitting their data (`autoScale`)
 
 ## Analysis page loading
 
+**No opening animation (21 Dec 2026).** The analysis, home and multi-view charts used to uncover the candles from left
+to right and grow the zones in over about 1.2 s on every first view and timeframe switch; the chart is now drawn
+complete as soon as its data is in (`live-chart.js`, the `lc-reveal` styles removed).
+
 **Page files (21 Dec 2026).** The page's styles, words and code are no longer inside `bulletin.html`:
 `assets/bulletin.css`, `assets/bulletin-words.js` (`copy`, EN/TR) and `assets/bulletin.js` (the page script; the
 "bulletin.html" names elsewhere in this README, such as `IND_PRO`, `isMember` or `shareText`, are in it). The HTML is
