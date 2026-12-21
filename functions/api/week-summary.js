@@ -6,7 +6,7 @@
 //   POST /api/week-summary { from, to, isoWeek, asOf, tr, en, replace? } → admin only; keeps an existing week unless
 //        replace is true. Stored in the D1 snapshots table under "week-summary:<from>".
 import { adminUser } from "./auth/[[path]].js";
-import { readSnapshot, writeSnapshot } from "./weekly.js";
+import { readSnapshot, writeSnapshot } from "../_shared/snapshots.js";
 
 const PREFIX = "week-summary:";
 const DAY_MS = 86400000;

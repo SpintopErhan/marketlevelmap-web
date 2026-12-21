@@ -12,7 +12,7 @@
 // failed try), taking 3 requests from the SoSoValue minute budget shared with the ETF flows. A part that fails keeps
 // its previous copy.
 import { reserve } from "./etf-flows.js";
-import { readSnapshot, writeSnapshot } from "./weekly.js";
+import { readSnapshot, writeSnapshot } from "../_shared/snapshots.js";
 
 const API = "https://openapi.sosovalue.com/openapi/v1";
 const FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU&cosd=2021-01-01";

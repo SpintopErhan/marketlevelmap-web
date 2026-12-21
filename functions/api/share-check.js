@@ -7,7 +7,7 @@
 // - flagged: a difference above 1% on any of those days (a token with little trading can stick or drift).
 // Stored in D1 (snapshots, "share-check:v2"), refreshed when older than 12 hours (30 minutes after a failed try).
 // Anthropic and SpaceX tokens have no listed share and are not checked.
-import { readSnapshot, writeSnapshot } from "./weekly.js";
+import { readSnapshot, writeSnapshot } from "../_shared/snapshots.js";
 import { reserve } from "./etf-flows.js";
 
 const V3 = "https://openapi.sosovalue.com/openapi/v3/instruments/";

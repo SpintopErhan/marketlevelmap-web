@@ -238,7 +238,6 @@
     var i = el("i"); i.style.left = x(p) + "%"; box.appendChild(i);
     return box;
   }
-  function zoneText(z, d) { return z ? price(z.low) + " – " + price(z.high) : "—"; }
   function render() {
     if (!dirty) return; dirty = false;
     var t = w(), body = $("sc-rows"), zones = zonesBy[tf] || {};

@@ -65,29 +65,20 @@ main{padding:0 0 72px}
 .hero-board .topic-head{flex-direction:column;gap:2px;margin:0 0 6px}.hero-board .topic-title{font-size:17px}.hero-board .topic-summary{margin:6px 0 10px;font-size:13.5px}
 .hero-board .topic-more{align-self:flex-start}.hero-board .topic-next{margin:auto 0 0;padding-top:10px}.hero-board .topic-more+.topic-next{margin-top:auto}
 .hero-board .topic-card:hover{transform:none}
-.wk-card{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.wk-card[hidden]{display:none}
-.wk-card .wk-eyebrow{margin:0;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
-.wk-card .wk-range{margin:4px 0 12px;color:var(--muted);font-size:13px}
 .wk-src{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
-.wk-card .wk-go{display:inline-block;margin-top:12px;color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease}
 .btn:hover{transform:translateY(-1px)}
 .btn-primary{background:var(--accent);color:var(--bg)}
 .btn-primary:hover{box-shadow:0 8px 22px -10px var(--accent)}
-.btn-ghost{border:1px solid var(--line);color:var(--fg)}
-.btn-ghost:hover{border-color:var(--accent)}
 .rise{opacity:0;animation:mlmRise .7s cubic-bezier(.2,.7,.2,1) forwards}
 .rise-2{animation-delay:.08s}.rise-3{animation-delay:.16s}.rise-4{animation-delay:.24s}
-.rise-5{animation-delay:.34s}.rise-6{animation-delay:.44s}.rise-7{animation-delay:.54s}.rise-8{animation-delay:.64s}
+.rise-5{animation-delay:.34s}.rise-6{animation-delay:.44s}
 @keyframes mlmRise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 
 /* Section heads */
-.page-head,.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
-.page-head h2,.section-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.4px}
-.section-head h2{font-size:18px}
-.section-head p,.page-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.section-head a{flex:none;white-space:nowrap;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}
-.section-head a:hover{text-decoration:underline}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+.page-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.4px}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
 
 /* Filters: search box and a segmented All / Favorites switch */
 .filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
@@ -160,14 +151,10 @@ tr.no-analysis .analysis-link{visibility:hidden}
 .status-row:hover td{background:none!important}
 .table-note{margin:10px 4px 0;color:var(--muted);font-size:12px}.table-note p+p{margin-top:6px}
 .lh-tag{padding:0 4px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:9.5px;font-weight:700;vertical-align:1px}
-.na-tag{border-style:dashed}
 /* Name and its tags: side by side on wide screens; on phones the tags go under the name, so the first column stays
    narrow and the price columns stay in view. */
-.asset-name{display:inline-flex;align-items:center;gap:6px;min-width:0}.asset-tags{display:inline-flex;gap:4px}.asset-tags:empty{display:none}.asset-tags .stock-tag{margin-left:0}
-/* Phones: no tags under the name; the analysis icon at the end of the row shows which assets have an analysis
-   (none on an asset without one; the row still opens its chart). Wide screens keep the tags beside the name. */
+.asset-name{display:inline-flex;align-items:center;gap:6px;min-width:0}.asset-tags{display:inline-flex;gap:4px}.asset-tags:empty{display:none}
 
-.stock-tag{margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:600;white-space:nowrap}
 
 /* Market table on the left. This week's events beside it, topic of the week under the events. */
 .home-split{display:block}
