@@ -1265,7 +1265,8 @@ chart (that asset and the compared one, else BTC, on the same timeframe).
 `board.html` (`/board`): "My board" (Turkish "Panom"), a member's own page of the site's tools, in the site header
 after "Live flow". **Members only**, with the same cards for guests and for members waiting for approval as the
 multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card a panel with the tools panel (21 Dec
-2026); the site sections stage 3 (21 Dec 2026, "Site section modules"). The page is meant as the member's own page built from independent cards.
+2026); the site sections stage 3 (21 Dec 2026, "Site section modules"); templates, "Add to my board" links and the
+phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page built from independent cards.
 
 - **Boards:** up to 5, each with a name and the marks **PC** and **Mobile** (one or both). Computers show the
   boards as tabs (a board marked Mobile only is listed last, with its mark, so it can be edited there). Phones and
@@ -1276,8 +1277,8 @@ multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card
   The Mobile checkbox carries the note on battery and mobile data.
 - **Tools** (`TOOLS` in `assets/board.js`): analysis chart (asset, timeframe, the zones of the asset's Critical
   Zones report and the live price, as in the multi view), market table (one a board; Crypto / Stocks / All
-  chosen on the card like the chart's timeframes, "All" with both groups under their own heading; 10 / 20 / all rows a
-  group in its settings: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
+  chosen on the card like the chart's timeframes, "All" with both groups under their own heading; every asset of the group is
+  listed and the card scrolls, no settings: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
   map module draws one map a page, so one element moves into the open board's card). Each card has its settings and a
   link to its own page. Live prices come from the page's one feed (`assets/quotes.js`).
 - **Site sections** (stage 3): market context, ETF flows, stablecoins, Fed and inflation, weekly events (with its
@@ -1306,6 +1307,20 @@ multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card
   (columns × rows of a 4-column grid with 300 px rows; 2 columns up to 1100 px, 1 column on phones, where sizes are
   ignored) and remove it. "Done" or Escape closes it. Only the open board is drawn: switching boards closes the tools
   of the one left.
+- **Templates** (`PRESETS`, at the top of the tools panel): "Market overview" (market table, heat map, market context,
+  ETF flows), "Macro and calendar" (weekly events, Fed and inflation, stablecoins, ETF flows, market context) and
+  "One asset" (with an asset list: analysis chart, CVD, order book, Time & Sales of its spot flow, monthly returns). A
+  template adds its tools to the open board with the rules of "+"; what is already there or does not fit is named.
+- **"Add to my board" links** (`assets/board-add.js`, members only): a small link on the site's sections opens
+  `/board?add=<tool>&asset=&tf=&market=&panel=`; after the account's boards are in, a dialog asks which board (and,
+  for a live flow, which panels), adds the card with the rules of "+" and opens that board. Pages mark the sections with
+  `data-board-add` (settings from `data-board-<key>` or `data-board-<key>-from`): home (market table, heat map, next
+  events), analysis (the chart, asset and timeframe from the address), live flow (asset and market from its controls),
+  market map (market context, stablecoins, ETF flows, Fed), ETF flows, monthly returns (also inside the market map's
+  frame, opening the board in the whole window) and weekly events.
+- **Phones:** one column; the move arrows become ↑ ↓, the size list and the drag handle are hidden, site section
+  cards take their content's height (wide tables scroll sideways), and a card added from the tools sheet is scrolled
+  to the top of the screen.
 - **Analysis chart:** in its own frame inside the card; the candles and the zones' report load side by side and the
   zones go on as soon as both are in (as on the home page), not after the candles.
 - **Storage:** with the account, `GET` / `POST /api/auth/board` (D1 table `boards`, one row a member, at most
