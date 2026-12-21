@@ -13,7 +13,7 @@
   function watchCards() { if (io) PANEL_KEYS.forEach(function (k) { var c = $(PANEL[k].card); if (c && !c.dataset.io) { c.dataset.io = "1"; io.observe(c); } }); }
   function visible(k) { var c = PANEL[k] && $(PANEL[k].card); return !!c && !c.hidden && onScreen[c.id] !== false; }
   function render() {
-    if (document.hidden || !ladder) return;
+    if (idle() || !ladder) return;
     var now = Date.now(), bs = bookState();
     if (bs && digits == null) digits = window.MarketUI ? MarketUI.digitsFor(bs.mid) : 2;
     renderContext(bs); renderStatus(); if (MARKET === "spot") renderPremium();

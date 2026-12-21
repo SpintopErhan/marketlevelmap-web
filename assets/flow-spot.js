@@ -134,6 +134,11 @@
     try { history.replaceState(null, "", location.pathname + "?asset=" + encodeURIComponent(last.asset) + (last.market === "futures" ? "&market=futures" : "") + location.hash); } catch (e) {}
   })();
   var MARKET = /[?&]market=futures(&|$)/.test(location.search) ? "futures" : "spot";
+  // Inside a personal board (board.html, README "Personal board"): flow.html?embed=board&panels=book,cvd shows only those
+  // panels, keeps no layout and no last asset in this browser, draws only while the board shows it (offStage
+  // otherwise) and closes its connections when the page has been in the background for a few minutes.
+  var EMBED = /[?&]embed=board(&|$)/.test(location.search), offStage = false;
+  function idle() { return document.hidden || offStage; }
   var ORDER = MARKET === "futures" ? ["binance", "okx", "bybit"] : ["binance", "okx", "coinbase"];
   var NAME = { binance: "Binance", okx: "OKX", coinbase: "Coinbase", bybit: "Bybit" }, SHORT = { binance: "BIN", okx: "OKX", coinbase: "CB", bybit: "BYB" };
   var KEEP_SECS = 7200, KEEP_TRADES = 1500, ROWS = 12, TAPE_ROWS = 30;
@@ -1037,7 +1042,7 @@
   }
   try { showZones = localStorage.getItem("mlm-flow-heatzones") !== "0"; } catch (e) {}
   function drawHeat() {
-    var c = $("fl-heat"); if (!c || document.hidden || !visible("heat")) return;
+    var c = $("fl-heat"); if (!c || idle() || !visible("heat")) return;
     var cv = sizeCanvas(c), g = cv.g, t = w(), now = Date.now(), win = heatWin * 60000;
     // A young session fills the width: the window is the session's age (at least 30 s) up to the chosen one.
     var bline = backLine(), first = bline.length ? bline[0].t : heat.length ? heat[0].t : 0;
@@ -1518,7 +1523,7 @@
   function watchCards() { if (io) PANEL_KEYS.forEach(function (k) { var c = $(PANEL[k].card); if (c && !c.dataset.io) { c.dataset.io = "1"; io.observe(c); } }); }
   function visible(k) { var c = PANEL[k] && $(PANEL[k].card); return !!c && !c.hidden && onScreen[c.id] !== false; }
   function render() {
-    if (document.hidden || !ladder) return;
+    if (idle() || !ladder) return;
     var now = Date.now(), bs = bookState();
     if (bs && digits == null) digits = window.MarketUI ? MarketUI.digitsFor(bs.mid) : 2;
     renderContext(bs); renderStatus(); if (MARKET === "spot") renderPremium();
@@ -1538,10 +1543,19 @@
     if (cvdX) xStart();
   }
   function stop() { ORDER.forEach(function (id) { if (venues[id]) venues[id].stop(); }); xStop(); }
-  var hideTimer = null;
-  // The flow keeps running in a background tab (no pause): coming back just redraws.
+  // The flow keeps running in a background tab (no pause): coming back just redraws. Inside a personal board the
+  // connections close after SUSPEND_MS in the background (a phone locked, the app in the background) and open again,
+  // with the history loaded anew, on coming back; a page the system froze meanwhile is restarted the same way.
+  var SUSPEND_MS = 3 * 60000, hiddenAt = 0, hideTimer = null, suspended = false;
   document.addEventListener("visibilitychange", function () {
-    if (!ladder || document.hidden) return;
+    if (!ladder) return;
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      if (EMBED && !hideTimer) hideTimer = setTimeout(function () { hideTimer = null; stop(); suspended = true; }, SUSPEND_MS);
+      return;
+    }
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (EMBED && (suspended || (hiddenAt && Date.now() - hiddenAt > SUSPEND_MS))) { suspended = false; stop(); start(); }
     dirty = true; render(); drawHeat();
   });
   window.addEventListener("pagehide", stop);
@@ -1674,7 +1688,7 @@
     var q = new URLSearchParams(location.search), asset = String(q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
     var m = /^([A-Z0-9]{2,15})USDT$/.exec(asset);
     base = m ? m[1] : "";
-    if (base) try { localStorage.setItem("mlm-flow-last", JSON.stringify({ asset: asset, market: MARKET })); } catch (e) {}
+    if (base && !EMBED) try { localStorage.setItem("mlm-flow-last", JSON.stringify({ asset: asset, market: MARKET })); } catch (e) {}
     $("fl-asset").textContent = base || asset;
     $("lang").addEventListener("change", function () { setTimeout(applyWords, 0); });
     applyWords();
@@ -1798,7 +1812,22 @@
   // with a one-row heatmap gets the second row once, and keeps whatever the visitor chooses after.
   var LAYOUT_V = 2;
   function defaultLayout() { return { v: LAYOUT_V, items: DEFAULTS[MARKET].map(function (x) { return { k: x[0], s: x[1] }; }), hidden: [] }; }
+  // Inside a personal board the panels come from the board (the URL's panels=, then its messages), not from here.
+  var embedWant = (new URLSearchParams(location.search).get("panels") || "").split(",");
+  function embedLayout() {
+    var keys = panelKeys(), want = embedWant.filter(function (k, i, a) { return keys.indexOf(k) > -1 && a.indexOf(k) === i; });
+    if (!want.length) want = ["cvd"];
+    return { v: LAYOUT_V, items: want.map(function (k) { return { k: k, s: defSize(k) }; }), hidden: keys.filter(function (k) { return want.indexOf(k) < 0; }) };
+  }
+  if (EMBED) window.addEventListener("message", function (e) {
+    var d = e.data; if (e.origin !== location.origin || !d || d.type !== "mlm-flow") return;
+    if (Array.isArray(d.panels)) { embedWant = d.panels.map(String); if (layout) { layout = embedLayout(); applyLayout(); } }
+    if (typeof d.shown === "boolean") { offStage = !d.shown; if (!offStage && ladder) { dirty = true; render(); drawHeat(); if (typeof drawLmap === "function") drawLmap(); } }
+    if (d.lang === "tr" || d.lang === "en") { var s = $("lang"); if (s && s.value !== d.lang) { s.value = d.lang; s.dispatchEvent(new Event("change")); } }
+    if (d.theme === "light" || d.theme === "dark") document.documentElement.dataset.theme = d.theme; else if (d.theme === "") delete document.documentElement.dataset.theme;
+  });
   function loadLayout() {
+    if (EMBED) return embedLayout();
     var l = null; try { l = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
     var keys = panelKeys(), seen = {}, out = { v: LAYOUT_V, items: [], hidden: [] };
     if (l && Array.isArray(l.items)) {
@@ -1810,7 +1839,7 @@
     return out;
   }
   function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANEL[k].sizes[0]; }
-  function saveLayout() { try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
+  function saveLayout() { if (EMBED) return; try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
   function boardCols() { return matchMedia("(min-width: 1101px)").matches ? 4 : matchMedia("(min-width: 641px)").matches ? 2 : 1; }
   function applyLayout() {
     var board = $("fl-board"), cols = boardCols();

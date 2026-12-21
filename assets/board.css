@@ -79,6 +79,16 @@ main{padding:0 0 70px}
 .bd-add-card{display:grid;place-items:center;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;min-height:120px}
 .bd-add-card:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:640px){.bd-ed .grip{display:none}}
+/* Live flows: frames in one layer over their cards (assets/board.js "Live flows") */
+.bd-flows{position:absolute;top:0;left:0;width:0;height:0;z-index:1}
+.bd-flows iframe{position:absolute;border:0;background:var(--panel);border-radius:0 0 14px 14px}
+.bd-flows.editing iframe{pointer-events:none;opacity:.55}
+.bd-grid.one .bd-card[data-type=flow] .bd-body{flex:none}
+.bd-dlg fieldset.bd-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px}
+.bd-dlg fieldset.bd-panels legend{padding:0 4px;font-size:13px;font-weight:600}
+.bd-dlg fieldset.bd-panels .chk{margin:0;font-weight:500;font-size:12.5px}
+.bd-note-flat{margin:0 0 12px}
+@media(max-width:520px){.bd-dlg fieldset.bd-panels{grid-template-columns:minmax(0,1fr)}}
 /* Dialogs */
 .bd-dlg{width:min(460px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg)}
 .bd-dlg::backdrop{background:rgba(0,0,0,.45)}

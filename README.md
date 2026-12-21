@@ -364,6 +364,15 @@ Time & Sales then touch the page only where something changed (each row remember
 and its ±50 bp balance come from one pass over the venues' books, and the card height comes from a ResizeObserver,
 so a redraw never forces a layout): the order book fell from 18 to 5 ms a second and the same view to about 34 ms.
 
+**Inside a personal board (21 Dec 2026).** `flow.html?embed=board&panels=cvd,book` shows only those panels, without the
+site header, the page head, the edit bar and the footer (class `embed` on `<html>`, set before the page draws). It
+keeps no layout (`mlm-flow-layout-*`) and no last asset (`mlm-flow-last`) in this browser, takes new panels, the
+language, the theme and whether the board shows it (`shown`) from the board page's messages (same origin only), and
+draws nothing while hidden. It closes its connections 3 minutes after the page goes to the background (a phone
+locked, the app in the background) and opens them again, with the history loaded anew, on coming back; a page the
+system froze for longer is restarted the same way. The live flow page itself is unchanged: it keeps running in a
+background tab. See "Personal board".
+
 **Source files (21 Dec 2026).** The page's code lives in `src/flow/`, one file per part (venues, session data, each
 panel, the scheduler, the lifecycle, the board), joined in name order into one closure by
 `scripts/build-flow.mjs` (`npm run flow` in `scripts/`). A file named `*.spot.js` goes only into
@@ -1247,7 +1256,7 @@ chart (that asset and the compared one, else BTC, on the same timeframe).
 
 `board.html` (`/board`): "My board" (Turkish "Panom"), a member's own page of the site's tools, in the site header
 after "Live flow". **Members only**, with the same cards for guests and for members waiting for approval as the
-multi view. Stage 1 (21 Dec 2026); live flow panels and more tools come in later stages.
+multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026); more tools come in later stages.
 
 - **Boards:** up to 5, each with a name and the marks **PC** and **Mobile** (one or both). Computers show the
   boards as tabs (a board marked Mobile only is listed last, with its mark, so it can be edited there). Phones and
@@ -1261,6 +1270,15 @@ multi view. Stage 1 (21 Dec 2026); live flow panels and more tools come in later
   all rows: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
   map module draws one map a page, so one element moves into the open board's card). Each card has its settings and a
   link to its own page. Live prices come from the page's one feed (`assets/quotes.js`).
+- **Live flows** (stage 2): a "Live flow" card is one asset and market (crypto, spot or futures) with the live flow
+  panels chosen in its settings (CVD, order book and Time & Sales at first). Each flow runs once on the page, in a
+  frame of the live flow page with those panels only (`flow.html?embed=board&panels=…`), from the page's opening
+  on, so its connections and history go on while another board is open; the frame lies over its card on the open
+  board (one layer of frames that never move in the page, placed on their cards' rectangles) and is not drawn
+  otherwise (the board tells the frame `shown`, the flow page then skips its drawing). On phones only the Mobile
+  board's flows run and the card takes the panels' height. In edit mode the frames let the clicks through to the
+  cards. At most **3 flows in the account**, checked when a card is added or changed (the message names the flows in
+  use; the same flow can go on other boards) and by the server; a flow once a board.
 - **Edit mode:** drag a card onto another (computers) or move it left / right, choose its size (columns × rows of a
   4-column grid with 300 px rows; 2 columns up to 1100 px, 1 column on phones, where sizes are ignored), remove it,
   add a tool. Only the open board is drawn: switching boards closes the tools of the one left.
@@ -1271,7 +1289,7 @@ multi view. Stage 1 (21 Dec 2026); live flow panels and more tools come in later
 - **Rules** (`functions/_shared/board-rules.js`, checked by the server before storing; the page drops what does not
   fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 tools a board, one heat map a board and
   at most **3 live flows in the account** (a flow is an asset and a market: spot and futures of one asset are two; the
-  same flow on several boards is one). Deleting the account deletes the boards.
+  same flow on several boards is one; a flow once a board). Deleting the account deletes the boards.
 
 ## Quick comparison
 

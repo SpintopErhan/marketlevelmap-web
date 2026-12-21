@@ -133,6 +133,11 @@
     try { history.replaceState(null, "", location.pathname + "?asset=" + encodeURIComponent(last.asset) + (last.market === "futures" ? "&market=futures" : "") + location.hash); } catch (e) {}
   })();
   var MARKET = /[?&]market=futures(&|$)/.test(location.search) ? "futures" : "spot";
+  // Inside a personal board (board.html, README "Personal board"): flow.html?embed=board&panels=book,cvd shows only those
+  // panels, keeps no layout and no last asset in this browser, draws only while the board shows it (offStage
+  // otherwise) and closes its connections when the page has been in the background for a few minutes.
+  var EMBED = /[?&]embed=board(&|$)/.test(location.search), offStage = false;
+  function idle() { return document.hidden || offStage; }
   var ORDER = MARKET === "futures" ? ["binance", "okx", "bybit"] : ["binance", "okx", "coinbase"];
   var NAME = { binance: "Binance", okx: "OKX", coinbase: "Coinbase", bybit: "Bybit" }, SHORT = { binance: "BIN", okx: "OKX", coinbase: "CB", bybit: "BYB" };
   var KEEP_SECS = 7200, KEEP_TRADES = 1500, ROWS = 12, TAPE_ROWS = 30;
