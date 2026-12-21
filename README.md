@@ -301,6 +301,26 @@ cache previews per link, so a link shared before a change keeps its old card for
   rebuild.
 - Header "About us" / "Hakkımızda" menu (every page, after Membership): About, Privacy, Risk notice, Terms of use
   and the X account. On phones (≤ 520 px) only About shows in the link row; the footer keeps its links.
+
+## Page shell
+
+The header, the footer and the language/theme script are defined once, in `scripts/site-shell.mjs` (21 Dec 2026;
+before, each of the 13 hand-written pages carried its own copy):
+
+- **Hand-written pages** (`index`, `bulletin`, `flow`, `market-map`, `weekly-events`, `etf`, `multi`, `members`,
+  `returns`, `archive`, `account`, `messages`, `admin`): `cd scripts && node build-pages.mjs` replaces each page's
+  `<header>…</header>`, the inline page-shell script right after it and its `<footer>…</footer>`; the rest of the page
+  stays hand-written. The header is bilingual (English text, Turkish in `data-tr` / `data-href-tr`) and marks the
+  page's own link (`aria-current`, the Tools button `is-current`); the home footer has no risk-notice button (its
+  columns carry one). The list of pages and the link each marks is at the top of `build-pages.mjs`.
+- **The page-shell script** (inline, so nothing waits for a file): the theme toggle, the header in the saved language
+  before the first paint, and `MLMPage`. A page's own script calls `var lang=MLMPage.init(applyLanguage)` once and
+  `MLMPage.lang(value)` inside its `applyLanguage`, which does what every page shares (`<html lang>`, `data-tr` text,
+  `data-href-tr` links, `data-label-tr` labels, `img[data-src-tr]` pictures, `mlm-lang`); the page keeps only its own
+  words (`data-i18n`, title, its renders).
+- **Library and About/Privacy/Risk/Terms pages:** `build-library.mjs` uses the same menu list in one language per page.
+- A new menu link: add it in `site-shell.mjs`, run `build-pages.mjs` and `build-library.mjs`, commit the pages. CI
+  runs `build-pages.mjs --check`.
 - Reading guide (21 Dec 2026): a library category, "Siteyi okumak" / "Reading the site"
   (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": seven pages
   (the analysis chart's two views, how to read a zone, key levels and timeframes, a chart in five steps, real

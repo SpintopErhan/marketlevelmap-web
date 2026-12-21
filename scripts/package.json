@@ -9,7 +9,9 @@
     "flow": "node build-flow.mjs",
     "flow:check": "node build-flow.mjs --check",
     "bulletin": "node build-bulletin.mjs",
-    "bulletin:check": "node build-bulletin.mjs --check"
+    "bulletin:check": "node build-bulletin.mjs --check",
+    "pages": "node build-pages.mjs",
+    "pages:check": "node build-pages.mjs --check"
   },
   "dependencies": {
     "yaml": "2.6.1"

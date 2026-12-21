@@ -43,9 +43,22 @@ main{padding:0 0 70px}
 <a href="index.html" aria-label="MarketLevelMap home"><picture class="logo-light"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-color.svg?v=83050579"><img class="logo logo-header" src="assets/MarketLevelMap-full-color.svg?v=36434ce7" alt="MarketLevelMap"></picture><picture class="logo-dark"><source media="(max-width:520px)" srcset="assets/MarketLevelMap-mark-reverse.svg?v=5e538dfe"><img class="logo logo-header" src="assets/MarketLevelMap-full-reverse.svg?v=296a6958" alt="MarketLevelMap"></picture></a>
 <nav class="nav" aria-label="Primary navigation"><div class="nav-links"><a href="index.html" data-tr="Piyasa">Market</a><a href="bulletin" data-tr="Analiz">Analysis</a><a href="flow" data-tr="Canlı akış">Live flow</a><div class="nav-tools"><button type="button" class="nav-tools-btn is-current" aria-haspopup="true" data-tr="Araçlar">Tools</button><div class="nav-menu"><a href="market-map" data-tr="Piyasa haritası">Market map</a><a href="weekly-events.html" data-tr="Haftalık olaylar">Weekly events</a><a href="etf" data-tr="ETF akışları">ETF flows</a><a href="multi" data-tr="Çoklu izleme" aria-current="page">Multi view</a></div></div><a href="/en/library/" data-tr="Kütüphane" data-href-tr="/tr/kutuphane/">Library</a><a href="members" data-tr="Üyelik">Membership</a><div class="nav-tools nav-about"><button type="button" class="nav-tools-btn" aria-haspopup="true" data-tr="Hakkımızda">About us</button><div class="nav-menu"><a href="/en/about/" data-tr="Hakkında" data-href-tr="/tr/hakkinda/">About</a><a href="/en/privacy/" data-tr="Gizlilik" data-href-tr="/tr/gizlilik/">Privacy</a><a href="/en/risk-notice/" data-tr="Risk bildirimi" data-href-tr="/tr/risk-bildirimi/">Risk notice</a><a href="/en/terms/" data-tr="Kullanıcı sözleşmesi" data-href-tr="/tr/kullanici-sozlesmesi/">Terms of use</a><a href="https://x.com/marketlevelmap" target="_blank" rel="noopener">X · @marketlevelmap</a></div></div></div><div class="controls" aria-label="Site preferences"><div class="lang"><label for="lang">Language</label><select id="lang"><option value="en">EN</option><option value="tr">TR</option></select></div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><span class="toggle-thumb"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.7A8.5 8.5 0 0 1 8.3 3.4 8.5 8.5 0 1 0 20.6 15.7Z"></path></svg></button></div></nav>
 </header></div>
-<script>/* Keep the header in the saved language before the first paint. */
-(function(){var lang;try{lang=localStorage.getItem("mlm-lang")}catch(e){}if(lang!=="tr")return;document.documentElement.lang="tr";document.querySelectorAll("header [data-tr]").forEach(function(el){if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=el.dataset.tr});document.querySelectorAll("header [data-href-tr]").forEach(function(el){if(!el.dataset.hrefEn)el.dataset.hrefEn=el.getAttribute("href");el.setAttribute("href",el.dataset.hrefTr)});var sel=document.getElementById("lang");if(sel)sel.value="tr"})();
-</script>
+<script>/* Page shell (scripts/site-shell.mjs): theme, saved language, MLMPage. */
+(function(){var d=document,root=d.documentElement,toggle=d.getElementById("theme-toggle"),saved;
+function dark(){return root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function syncTheme(){var k=dark();toggle.setAttribute("aria-pressed",String(k));toggle.setAttribute("aria-label",k?"Switch to light theme":"Switch to dark theme")}
+toggle.addEventListener("click",function(){root.dataset.theme=dark()?"light":"dark";try{localStorage.setItem("mlm-theme",root.dataset.theme)}catch(e){}syncTheme()});syncTheme();
+function swap(scope,value){var tr=value==="tr";
+scope.querySelectorAll("[data-tr]").forEach(function(el){if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=tr?el.dataset.tr:el.dataset.en});
+scope.querySelectorAll("[data-href-tr]").forEach(function(el){if(!el.dataset.hrefEn)el.dataset.hrefEn=el.getAttribute("href");el.setAttribute("href",tr?el.dataset.hrefTr:el.dataset.hrefEn)});
+scope.querySelectorAll("[data-label-tr]").forEach(function(el){if(!el.dataset.labelEn)el.dataset.labelEn=el.getAttribute("aria-label");var l=tr?el.dataset.labelTr:el.dataset.labelEn;el.setAttribute("aria-label",l);el.title=l});
+scope.querySelectorAll("img[data-src-tr]").forEach(function(im){if(!im.dataset.srcEn)im.dataset.srcEn=im.getAttribute("src");var want=tr?im.dataset.srcTr:im.dataset.srcEn;if(im.getAttribute("src")!==want)im.setAttribute("src",want)})}
+try{saved=localStorage.getItem("mlm-lang")}catch(e){}saved=saved==="tr"?"tr":"en";
+var sel=d.getElementById("lang");sel.value=saved;if(saved==="tr"){root.lang="tr";swap(d.querySelector("header"),"tr")}
+window.MLMPage={
+lang:function(value){root.lang=value;swap(d,value);try{localStorage.setItem("mlm-lang",value)}catch(e){}},
+init:function(apply){sel.value=saved;apply(saved);sel.addEventListener("change",function(){apply(this.value)});return sel}};
+})();</script>
 <main class="shell">
 <div class="page-head"><div><h1 data-i18n="heading">Multi view</h1><p class="meta" data-i18n="sub">Two or four charts side by side: every crypto asset and tokenized stock, with the zones where there is an analysis and live prices. Choose the asset and the timeframe of each chart.</p></div>
 <div class="mv-tools" id="mv-tools"><div class="mv-layout" role="group" aria-label="Layout" id="mv-layout"><button type="button" data-n="2" aria-pressed="true" data-i18n="two">2 charts</button><button type="button" data-n="4" aria-pressed="false" data-i18n="four">4 charts</button></div></div></div>
@@ -62,18 +75,11 @@ var copy={
 };
 function words(){return copy[document.getElementById("lang").value]||copy.en}
 function applyLanguage(value){
-  var t=copy[value]||copy.en;document.documentElement.lang=value;document.title="MarketLevelMap — "+t.title;
+  var t=copy[value]||copy.en;document.title="MarketLevelMap — "+t.title;
   document.querySelectorAll("[data-i18n]").forEach(function(el){if(t[el.dataset.i18n])el.textContent=t[el.dataset.i18n]});
-  document.querySelectorAll("[data-tr]").forEach(function(el){if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=value==="tr"?el.dataset.tr:el.dataset.en});
-  document.querySelectorAll("[data-href-tr]").forEach(function(el){if(!el.dataset.hrefEn)el.dataset.hrefEn=el.getAttribute("href");el.setAttribute("href",value==="tr"?el.dataset.hrefTr:el.dataset.hrefEn)});
-  try{localStorage.setItem("mlm-lang",value)}catch(e){}
+  MLMPage.lang(value);
 }
-var lang=document.getElementById("lang"),savedLang;try{savedLang=localStorage.getItem("mlm-lang")}catch(e){}
-lang.value=savedLang==="tr"?"tr":"en";applyLanguage(lang.value);lang.addEventListener("change",function(){applyLanguage(this.value)});
-var toggle=document.getElementById("theme-toggle");
-function dark(){return document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
-function syncTheme(){var d=dark();toggle.setAttribute("aria-pressed",String(d));toggle.setAttribute("aria-label",d?"Switch to light theme":"Switch to dark theme")}
-toggle.addEventListener("click",function(){document.documentElement.dataset.theme=dark()?"light":"dark";try{localStorage.setItem("mlm-theme",document.documentElement.dataset.theme)}catch(e){}syncTheme()});syncTheme();
+var lang=MLMPage.init(applyLanguage);
 </script>
 <script>
 /* Multi view (README "Multi view"): 2 or 4 analysis charts (assets/live-chart.js), each with its own asset and

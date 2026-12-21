@@ -1,5 +1,6 @@
 # Validates the pattern library and checks the committed pages match content/library; checks the live flow's
-# scripts match src/flow and the analysis page's script matches src/bulletin.
+# scripts match src/flow, the analysis page's script matches src/bulletin and the hand pages' header and footer
+# match scripts/site-shell.mjs.
 name: Library
 on:
   pull_request:
@@ -22,4 +23,6 @@ jobs:
       - run: node build-flow.mjs --check
         working-directory: scripts
       - run: node build-bulletin.mjs --check
+        working-directory: scripts
+      - run: node build-pages.mjs --check
         working-directory: scripts
