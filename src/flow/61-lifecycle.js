@@ -13,7 +13,7 @@
   // with the history loaded anew, on coming back; a page the system froze meanwhile is restarted the same way.
   var SUSPEND_MS = 3 * 60000, hiddenAt = 0, hideTimer = null, suspended = false;
   document.addEventListener("visibilitychange", function () {
-    if (!ladder) return;
+    if (dead || !ladder) return;
     if (document.hidden) {
       hiddenAt = Date.now();
       if (EMBED && !hideTimer) hideTimer = setTimeout(function () { hideTimer = null; stop(); suspended = true; }, SUSPEND_MS);
@@ -59,20 +59,20 @@
   }
 
   function applyWords() {
-    document.querySelectorAll("#fl-heat-vpd button").forEach(function (b) { b.textContent = fill(w().vpD, { d: b.dataset.d }); });
+    QA("#fl-heat-vpd button").forEach(function (b) { b.textContent = fill(w().vpD, { d: b.dataset.d }); });
     var vdl = $("fl-heat-vpd"); if (vdl) vdl.setAttribute("aria-label", w().vpDays);
     var t = w();
-    document.querySelectorAll("[data-fl]").forEach(function (el) { var v = t[el.dataset.fl]; if (typeof v === "string") el.textContent = v; });
-    var all = document.querySelector('#fl-venue option[value="all"]'); if (all) all.textContent = MARKET === "futures" ? t.venueAllF : t.venueAll;
-    if (MARKET === "futures") { var sb = document.querySelector('[data-fl="sub"]'); if (sb) sb.textContent = t.subF; var nt = document.querySelector('.fl-foot'); if (nt) nt.textContent = t.noteF; }
+    QA("[data-fl]").forEach(function (el) { var v = t[el.dataset.fl]; if (typeof v === "string") el.textContent = v; });
+    var all = Q1('#fl-venue option[value="all"]'); if (all) all.textContent = MARKET === "futures" ? t.venueAllF : t.venueAll;
+    if (MARKET === "futures") { var sb = Q1('[data-fl="sub"]'); if (sb) sb.textContent = t.subF; var nt = Q1('.fl-foot'); if (nt) nt.textContent = t.noteF; }
     var pr = $("fl-prem"); if (pr) pr.title = t.premTitle;
     var hb = $("fl-help-btn"); if (hb) hb.textContent = HELP_BTN[lang()];
-    document.querySelectorAll(".ed").forEach(function (ed) { ed.querySelector("select").title = t.editSize; ed.querySelector('[data-d="-1"]').title = t.editUp; ed.querySelector('[data-d="1"]').title = t.editDown; ed.querySelector("[data-x]").title = t.editHide; });
+    QA(".ed").forEach(function (ed) { ed.querySelector("select").title = t.editSize; ed.querySelector('[data-d="-1"]').title = t.editUp; ed.querySelector('[data-d="1"]').title = t.editDown; ed.querySelector("[data-x]").title = t.editHide; });
     if (layout) renderEditBar();
-    document.querySelectorAll(".heat-legend .fut").forEach(function (e) { e.hidden = MARKET !== "futures"; });
+    QA(".heat-legend .fut").forEach(function (e) { e.hidden = MARKET !== "futures"; });
     var hn = $("fl-heat-note"); if (hn) hn.textContent = fill(t.heatNote, { liq: MARKET === "futures" ? t.heatLiq : "" });
     var hf = $("fl-heat-fs"), hc = $("c-heat"); if (hf) hf.textContent = hc && hc.classList.contains("fs") ? t.heatExit : t.heatFull;
-    document.title = "MarketLevelMap — " + (base ? base + " · " : "") + t.title;
+    if (!EMBED) document.title = "MarketLevelMap — " + (base ? base + " · " : "") + t.title;
     if (ladder) { dirty = true; render(); }
   }
 
@@ -141,16 +141,16 @@
   function setupImages() {
     if (!window.SectionPng) return;
     $("c-lmap").pngTitle = function () {
-      var t = w(), d = document.querySelector("#fl-lmap-d button[aria-pressed=true]");
+      var t = w(), d = Q1("#fl-lmap-d button[aria-pressed=true]");
       return (base || "") + " · " + t.lmap + " · " + t.futures + (d ? " · " + d.textContent.trim() : "") + (lm.src.length ? " · " + lm.src.join(" + ") : "") + " · " + stamp();
     };
     $("c-scan").pngTitle = function () {
-      var t = w(), tf = document.querySelector("#sc-tf button[aria-pressed=true]"), name = document.querySelector("#c-scan h2>span:first-child");
+      var t = w(), tf = Q1("#sc-tf button[aria-pressed=true]"), name = Q1("#c-scan h2>span:first-child");
       return (name ? name.textContent.trim() : "") + " · " + (MARKET === "futures" ? t.futures : t.spot) + (tf ? " · " + tf.textContent.trim() : "") + " · " + stamp();
     };
   }
   function boot() {
-    var q = new URLSearchParams(location.search), asset = String(q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var q = new URLSearchParams(location.search), asset = String(OPTS.asset || q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
     var m = /^([A-Z0-9]{2,15})USDT$/.exec(asset);
     base = m ? m[1] : "";
     if (base && !EMBED) try { localStorage.setItem("mlm-flow-last", JSON.stringify({ asset: asset, market: MARKET })); } catch (e) {}
@@ -165,6 +165,7 @@
       $("fl-app").hidden = false; $("fl-ctl").hidden = false;
       setupImages();
       setupMarket(asset);
+      if (dead) return;
       buildDom(); start(); setInterval(render, 250); setupHeat(); if (MARKET === "futures") setupLmap(); setupHelp();
       fetch("/api/publication", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (body) {
         var entries = (body && body.entries) || [], assets = {};
@@ -190,7 +191,7 @@
   // Spot | Futures switch (a new session: the page reloads with ?market=futures), venue list and futures panels.
   function setupMarket(asset) {
     var fut = MARKET === "futures";
-    document.documentElement.dataset.market = MARKET;
+    if (!EMBED) document.documentElement.dataset.market = MARKET;
     $("fl-market").querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.m === MARKET));
       b.addEventListener("click", function () { if (b.dataset.m !== MARKET) location.search = "?asset=" + encodeURIComponent(asset) + (b.dataset.m === "futures" ? "&market=futures" : ""); });
@@ -198,7 +199,7 @@
     var sel = $("fl-venue"); sel.textContent = "";
     ["all"].concat(ORDER).forEach(function (id) { var o = document.createElement("option"); o.value = id; o.textContent = id === "all" ? (fut ? w().venueAllF : w().venueAll) : NAME[id]; sel.appendChild(o); });
     $("ff-ctx").hidden = !fut; $("ff-panels").hidden = !fut;
-    setupBoard();
+    if (EMBED) setupEmbed(); else setupBoard();
     applyWords();
   }
   // Library pages for each help section (content/library/concepts, category "Order flow").
@@ -246,11 +247,13 @@
       body.appendChild(sec);
     });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
-    var target = key && $("help-" + key);
+    var target = key && body.querySelector("#help-" + key);
     body.querySelectorAll("section").forEach(function (x) { x.classList.toggle("hl", x === target); });
     if (target) target.scrollIntoView({ block: "start" }); else body.scrollTop = 0;
   }
   function setupHelp() {
+    // Inside a board the dialog lives in the page (the markup copy is never shown).
+    if (EMBED) document.body.appendChild($("fl-help"));
     var btn = $("fl-help-btn"); btn.hidden = false;
     btn.addEventListener("click", function () { openHelp(); });
     PANEL_KEYS.forEach(function (k) {

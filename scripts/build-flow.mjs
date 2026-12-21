@@ -6,6 +6,9 @@
 // get the outputs' content hashes (?v=). With --check nothing is written: it fails when an output or flow.html is not
 // what the sources give (CI runs it).
 //
+// "__FLOW_MARKET__" in the code becomes "spot" or "futures" (the market of that file). board.html loads both scripts
+// for the live flows a personal board shows (README "Personal board"): its MLMFlowSrc gets the same hashes.
+//
 // src/flow/help.json (the help dialog's texts, TR/EN) becomes assets/flow-help.json, fetched the first time the dialog
 // opens; its URL with its hash replaces "__FLOW_HELP__" in the code.
 import { createHash } from "node:crypto";
@@ -33,7 +36,7 @@ emit("assets/flow-help.json", help);
 const helpUrl = "assets/flow-help.json?v=" + createHash("sha256").update(help).digest("hex").slice(0, 8);
 for (const market of ["spot", "futures"]) {
   const parts = files.filter((f) => { const m = f.match(/\.(spot|futures)\.js$/); return !m || m[1] === market; });
-  const code = HEAD + parts.map((f) => readFileSync(join(srcDir, f), "utf8")).join("").replace('"__FLOW_HELP__"', JSON.stringify(helpUrl));
+  const code = HEAD + parts.map((f) => readFileSync(join(srcDir, f), "utf8")).join("").replace('"__FLOW_HELP__"', JSON.stringify(helpUrl)).replaceAll('"__FLOW_MARKET__"', JSON.stringify(market));
   new vm.Script(code, { filename: `flow-${market}.js` }); // a syntax error stops the build
   hashes[market] = createHash("sha256").update(code).digest("hex").slice(0, 8);
   emit(`assets/flow-${market}.js`, code);
@@ -45,4 +48,9 @@ const html = readFileSync(htmlPath, "utf8");
 const next = html.replace(/assets\/flow-(spot|futures)\.js\?v=[0-9a-f]*/g, (_, m) => `assets/flow-${m}.js?v=${hashes[m]}`);
 if (!/assets\/flow-spot\.js\?v=/.test(html) || !/assets\/flow-futures\.js\?v=/.test(html)) { console.error("flow.html does not load flow-spot.js and flow-futures.js"); failed = true; }
 else if (next !== html) { if (check) { console.error("flow.html has stale ?v= hashes"); failed = true; } else writeFileSync(htmlPath, next); }
+const boardPath = join(root, "board.html");
+const boardHtml = readFileSync(boardPath, "utf8");
+const boardNext = boardHtml.replace(/assets\/flow-(spot|futures)\.js\?v=[0-9a-f]*/g, (_, m) => `assets/flow-${m}.js?v=${hashes[m]}`);
+if (!/assets\/flow-spot\.js\?v=/.test(boardHtml) || !/assets\/flow-futures\.js\?v=/.test(boardHtml)) { console.error("board.html does not name flow-spot.js and flow-futures.js"); failed = true; }
+else if (boardNext !== boardHtml) { if (check) { console.error("board.html has stale flow ?v= hashes"); failed = true; } else writeFileSync(boardPath, boardNext); }
 if (failed) process.exit(1);

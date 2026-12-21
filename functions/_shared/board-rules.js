@@ -21,11 +21,13 @@ export function boardProblem(data) {
       if (!it || !BOARD_ID.test(String(it.id)) || !BOARD_TYPES[it.type] || !BOARD_SIZE.test(String(it.size)) || typeof it.cfg !== "object" || !it.cfg) return "item";
       if (it.type === "heat" && ++heat > 1) return "heat";
       if (it.type === "flow") {
-        const asset = String(it.cfg.asset || ""), market = it.cfg.market === "futures" ? "futures" : "spot";
-        if (!/^[A-Z0-9]{2,20}$/.test(asset)) return "item";
-        if (here.has(asset + ":" + market)) return "flow_twice";
-        here.add(asset + ":" + market);
-        flows.add(asset + ":" + market);
+        // One card per panel of a flow (cfg.panel); a flow is an asset and market, whatever its panels.
+        const asset = String(it.cfg.asset || ""), market = it.cfg.market === "futures" ? "futures" : "spot", panel = String(it.cfg.panel || "");
+        if (!/^[A-Z0-9]{2,20}$/.test(asset) || !/^[a-z]{2,6}$/.test(panel)) return "item";
+        const key = asset + ":" + market;
+        if (here.has(key + ":" + panel)) return "flow_twice";
+        here.add(key + ":" + panel);
+        flows.add(key);
       }
     }
   }

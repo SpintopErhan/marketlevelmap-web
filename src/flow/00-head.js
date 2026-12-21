@@ -2,9 +2,14 @@
    straight from the exchanges' public WebSockets in the visitor's browser. Nothing is stored or sent to our server:
    the session starts when the page opens and ends when it closes (no history, no recording).
    Panels: order book (walls, analysis zones, book balance), CVD with price and a divergence flag, depth (±10/25 bp
-   ratios) and Time & Sales (big prints). Venues are combined by default; one venue can be picked instead. */
+   ratios) and Time & Sales (big prints). Venues are combined by default; one venue can be picked instead.
+   One live flow is one call of CREATE below, with its own connections, state and timers: flow.html makes one for its
+   address; a personal board (board.html, README "Personal board") makes one per flow it shows with
+   MLMFlowCreate[market]({ root, asset }). There `root` holds a copy of this page's markup: the elements are found by
+   the ids they have in that copy, so the board can move each panel's card into a card of its own. */
 (function () {
   "use strict";
+  var CREATE = function (OPTS) {
   var W = {
     en: {
       title: "Live flow", sub: "Spot · members only", venueAll: "Combined: Binance · OKX · Coinbase", live: "Live", connecting: "Connecting…", paused: "Paused",
@@ -120,24 +125,43 @@
   function lang() { var s = document.getElementById("lang"); return s && s.value === "tr" ? "tr" : "en"; }
   function w() { return W[lang()]; }
   function fill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); }
-  function $(id) { return document.getElementById(id); }
+  // Elements: inside a board, by the ids of the markup copy (a panel's card may have moved into the board, and two
+  // flows on one board have the same ids); the page's own elements (the language select) are looked up in the page.
+  var ROOT = OPTS.root || null, IDS = {};
+  if (ROOT) Array.prototype.forEach.call(ROOT.querySelectorAll("[id]"), function (e) { IDS[e.id] = e; });
+  function $(id) { return (ROOT && IDS[id]) || document.getElementById(id); }
+  // querySelectorAll over this flow's elements: the page, or inside a board the copy and the panels' cards.
+  function QA(sel) {
+    if (!ROOT) return Array.prototype.slice.call(document.querySelectorAll(sel));
+    var out = [];
+    function add(e) { if (out.indexOf(e) < 0) out.push(e); }
+    [ROOT].concat(Object.keys(IDS).filter(function (k) { return /^c-/.test(k); }).map(function (k) { return IDS[k]; })).forEach(function (h) {
+      if (h !== ROOT && h.matches(sel)) add(h);
+      Array.prototype.forEach.call(h.querySelectorAll(sel), add);
+    });
+    return out;
+  }
+  function Q1(sel) { return QA(sel)[0] || null; }
+  // Every repeating timer of this flow, so that a board can end it (destroy) without leaving one running.
+  var TIMERS = [];
+  function setInterval(fn, ms) { var id = window.setInterval(fn, ms); TIMERS.push(id); return id; }
   function locale() { return window.MarketUI ? MarketUI.locale() : "en-US"; }
   function nf(v, d) { return Number(v).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function pctText(r, d) { var s = nf(Math.abs(r) * 100, d == null ? 2 : d); return lang() === "tr" ? "%" + s : s + "%"; }
 
   // The menu links to /flow without an asset: open the asset and market looked at last in this browser.
   (function () {
-    if (/[?&]asset=/.test(location.search)) return;
+    if (ROOT || /[?&]asset=/.test(location.search)) return;
     var last = null; try { last = JSON.parse(localStorage.getItem("mlm-flow-last") || "null"); } catch (e) {}
     if (!last || !/^[A-Z0-9]{2,15}USDT$/.test(last.asset)) return;
     try { history.replaceState(null, "", location.pathname + "?asset=" + encodeURIComponent(last.asset) + (last.market === "futures" ? "&market=futures" : "") + location.hash); } catch (e) {}
   })();
-  var MARKET = /[?&]market=futures(&|$)/.test(location.search) ? "futures" : "spot";
-  // Inside a personal board (board.html, README "Personal board"): flow.html?embed=board&panels=book,cvd shows only those
-  // panels, keeps no layout and no last asset in this browser, draws only while the board shows it (offStage
-  // otherwise) and closes its connections when the page has been in the background for a few minutes.
-  var EMBED = /[?&]embed=board(&|$)/.test(location.search), offStage = false;
-  function idle() { return document.hidden || offStage; }
+  var MARKET = "__FLOW_MARKET__"; // filled in by the build: flow-spot.js or flow-futures.js; flow.html loads the one its address asks for
+  // Inside a personal board: only the panels the board shows are drawn (the others' cards stay hidden), no layout and
+  // no last asset are kept in this browser, and the connections close when the page has been in the background for a
+  // few minutes. `dead`: the board has ended this flow.
+  var EMBED = !!ROOT, offStage = false, dead = false;
+  function idle() { return dead || document.hidden || offStage; }
   var ORDER = MARKET === "futures" ? ["binance", "okx", "bybit"] : ["binance", "okx", "coinbase"];
   var NAME = { binance: "Binance", okx: "OKX", coinbase: "Coinbase", bybit: "Bybit" }, SHORT = { binance: "BIN", okx: "OKX", coinbase: "CB", bybit: "BYB" };
   var KEEP_SECS = 7200, KEEP_TRADES = 1500, ROWS = 12, TAPE_ROWS = 30;

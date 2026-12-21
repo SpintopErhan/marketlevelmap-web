@@ -178,7 +178,7 @@
     zoom(0);
     lmLoad(); trackHover($("fl-lmap"), drawLmap);
     // New bars every five minutes; redraws on resize and theme changes come from the shared timer.
-    setInterval(function () { if (!document.hidden && Date.now() - lm.at > 300000) lmLoad(); }, 30000);
+    setInterval(function () { if (!idle() && Date.now() - lm.at > 300000) lmLoad(); }, 30000);
     setInterval(function () { if (lm.grid && lm.grid.theme !== (lightTheme() ? RAMP_L : RAMP)) lm.grid = null; drawLmap(); }, 1000);
   }
 

@@ -10,7 +10,7 @@
   function renderBook(bs) {
     var t = w(), u = bookUi;
     if (!bs) { ladder.forEach(function (r) { show(r, "on", r.el, false); }); show(u, "mid", $("fl-mid"), false); show(u, "wait", $("fl-book-wait"), true); return null; }
-    var rowsBox = $("fl-book-rows"), board = $("fl-board");
+    var rowsBox = $("fl-book-rows"), board = rowsBox.closest(".board"); // the page's board or, in a personal board, the card holding it
     if (!bookH) bookH = rowsBox.clientHeight;
     var fit = board && board.classList.contains("one") ? 8 : Math.max(2, Math.min(ROWS, Math.floor((bookH - 36) / 40)));
     show(u, "wait", $("fl-book-wait"), false); show(u, "mid", $("fl-mid"), true);

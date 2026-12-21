@@ -1,35 +1,41 @@
-/* Personal board (README "Personal board"): a member's own boards of tools from across the site.
+/* Personal board (README "Personal board"): a member's own page, built from the site's tools as independent cards.
    - Up to 5 boards; each carries the PC mark, the Mobile mark or both. Computers show the PC boards as tabs; phones
      and tablets (touch devices, also in "desktop site" mode) show only the one Mobile board, without tabs.
    - Only the open board is drawn; switching boards closes the tools of the one left.
    - The boards are kept with the account (/api/auth/board, D1) and a copy in this browser ("mlm-board-v1"): the
      newer copy wins, as the chart drawings do.
-   - The same rules as functions/_shared/board-rules.js: 5 boards, the Mobile mark on one board, 24 tools a board,
-     one market heat map a board, 3 live flows in the whole account (one asset and market is one flow; on several
-     boards it is still one) and a flow once a board.
-   - Live flows (stage 2): each flow runs once on the page, in a frame with the live flow page's panels only
-     (flow.html?embed=board), from the page's opening on: its connections and history go on while another board is
-     open. The frame lies over its card on the open board and is not drawn otherwise; on phones only the Mobile
-     board's flows run. The flow page closes the connections a few minutes after the page goes to the background.
-   Tools: TOOLS below, each { sizes, size, cfg, single, mount(card, item) → { destroy } }. Needs MarketUI, LiveChart,
-   MLMQuotes (assets/quotes.js), HeatMap. */
+   - The same rules as functions/_shared/board-rules.js: 5 boards, the Mobile mark on one board, 24 cards a board,
+     one market heat map a board, 3 live flows in the whole account (one asset and market is one flow, whatever its
+     panels and boards) and a flow's panel once a board.
+   - Tools panel ("Tools"): opens beside the board (a sheet from the bottom on phones); "+" adds a tool and the card
+     appears at once. While it is open the cards can be moved, sized and removed.
+   - Live flows: every panel of the live flow page is a card of its own. Each flow (asset and market) runs once on the
+     page, from the page's opening on, as one MLMFlowCreate (src/flow) with its own copy of the live flow page's
+     markup; its connections and history go on while another board is open, and its panels' cards are moved into the
+     cards of the open board. On phones only the Mobile board's flows run. The connections close a few minutes after
+     the page goes to the background and open again on coming back.
+   Tools: TOOLS below, each { sizes, size, cfg, single, mount(card, item) → { update, destroy } }. Needs MarketUI,
+   LiveChart, MLMQuotes (assets/quotes.js), HeatMap; the flows load assets/flow-spot.js / flow-futures.js
+   (MLMFlowSrc in board.html). */
 (function () {
   "use strict";
   var KEY = "mlm-board-v1", MAX_BOARDS = 5, MAX_ITEMS = 24, TFS = ["1h", "4h", "1d", "1w"];
   var WORDS = {
     en: {
       loading: "Loading…", gateGuest: "My board is for members. Sign in to apply.", gatePending: "My board opens once your membership is approved.",
-      signIn: "Sign in", profile: "Your profile", newBoard: "New board", addTool: "Add tool", edit: "Edit", done: "Done", settings: "Board settings",
+      signIn: "Sign in", profile: "Your profile", newBoard: "New board", addTool: "Add tool", tools: "Tools", done: "Done", settings: "Board settings",
+      toolsHint: "Press + to add a tool to this board: it appears at once. Move a card by ⠿ (or ← →) and choose its size on the card.",
+      siteTools: "Site tools", flowTools: "Live flow panels", addThis: "Add to the board", onBoardRemove: "On the board: press to remove", panel: "Panel",
       boardN: "Board {n}", firstBoard: "My board", mobileMark: "Mobile", pcMark: "PC",
       chart: "Analysis chart", chartDesc: "Candles with the zones of the asset's Critical Zones analysis and the live price.",
       table: "Market table", tableDesc: "Live prices with the 24-hour, week and month changes and the distance to the all-time high.",
       heat: "Market heat map", heatDesc: "Every asset by size and change: live, yesterday, last week, last month.",
       heatThere: "This board already has the heat map.", full: "A board holds at most 24 tools.",
-      flow: "Live flow", flowDesc: "Order book, CVD, trades and the other live flow panels of one asset, spot or futures.",
-      market: "Market", spot: "Spot", futures: "Futures", panels: "Panels", flowNoPanels: "Choose at least one panel.",
-      flowLimit: "Your account can run at most 3 live flows (now: {list}). The same flow can be added to other boards too.",
-      flowDup: "This flow is already on this board.", flowUsed: "Live flows in your account: {n} of 3. A flow on several boards counts once.",
-      flowOnlyCrypto: "Live flow is available for crypto assets only.", connecting: "Connecting…",
+      flow: "Live flow panel", flowDesc: "One panel of an asset's live flow, spot or futures.",
+      market: "Market", spot: "Spot", futures: "Futures",
+      flowLimit: "Your account can run at most 3 live flows (now: {list}). Add as many panels of these flows as you like.",
+      flowDup: "This panel of this flow is already on this board.", flowUsed: "Live flows in your account: {n} of 3. One asset and market is one flow, whatever its panels and boards.",
+      flowOnlyCrypto: "Live flow is available for crypto assets only.", connecting: "Connecting…", flowFail: "This flow could not be loaded.",
       later: "In the next stages", laterMore: "ETF flows, Fed, market context, weekly events, monthly returns, stablecoins",
       open: "Open on its page", toolSettings: "Tool settings", remove: "Remove", left: "Move left", right: "Move right", size: "Size", drag: "Drag to move",
       asset: "Asset", tf: "Timeframe", group: "Assets", groupCrypto: "Crypto", groupStocks: "Tokenized stocks", groupAll: "All", rows: "Rows", rowsAll: "All",
@@ -45,17 +51,19 @@
     },
     tr: {
       loading: "Yükleniyor…", gateGuest: "Panom üyelere özeldir. Başvurmak için giriş yapın.", gatePending: "Panom, üyeliğiniz onaylandığında açılır.",
-      signIn: "Giriş yap", profile: "Profiliniz", newBoard: "Yeni pano", addTool: "Araç ekle", edit: "Düzenle", done: "Bitti", settings: "Pano ayarları",
+      signIn: "Giriş yap", profile: "Profiliniz", newBoard: "Yeni pano", addTool: "Araç ekle", tools: "Araçlar", done: "Bitti", settings: "Pano ayarları",
+      toolsHint: "+ ile aracı bu panoya ekleyin; hemen görünür. Kartı ⠿ ile (ya da ← →) taşıyın, boyutunu kartın üstünden seçin.",
+      siteTools: "Site araçları", flowTools: "Canlı akış panelleri", addThis: "Panoya ekle", onBoardRemove: "Panoda: kaldırmak için basın", panel: "Panel",
       boardN: "Pano {n}", firstBoard: "Panom", mobileMark: "Mobil", pcMark: "PC",
       chart: "Analiz grafiği", chartDesc: "Varlığın Kritik Bölgeler analizinin bölgeleriyle mumlar ve canlı fiyat.",
       table: "Piyasa tablosu", tableDesc: "Canlı fiyatlar; 24 saat, hafta ve ay değişimi, zirveye uzaklık.",
       heat: "Piyasa ısı haritası", heatDesc: "Tüm varlıklar büyüklük ve değişimle: canlı, dün, geçen hafta, geçen ay.",
       heatThere: "Bu panoda ısı haritası zaten var.", full: "Bir panoda en çok 24 araç olabilir.",
-      flow: "Canlı akış", flowDesc: "Bir varlığın emir defteri, CVD, işlemler ve diğer canlı akış panelleri; spot ya da vadeli.",
-      market: "Piyasa", spot: "Spot", futures: "Vadeli", panels: "Paneller", flowNoPanels: "En az bir panel seçin.",
-      flowLimit: "Hesabınızda en çok 3 canlı akış çalışabilir (şu an: {list}). Aynı akışı başka panolara da ekleyebilirsiniz.",
-      flowDup: "Bu akış bu panoda zaten var.", flowUsed: "Hesabınızdaki canlı akışlar: {n} / 3. Birden çok panodaki aynı akış bir kez sayılır.",
-      flowOnlyCrypto: "Canlı akış yalnızca kripto varlıklar için vardır.", connecting: "Bağlanıyor…",
+      flow: "Canlı akış paneli", flowDesc: "Bir varlığın canlı akışından tek bir panel; spot ya da vadeli.",
+      market: "Piyasa", spot: "Spot", futures: "Vadeli",
+      flowLimit: "Hesabınızda en çok 3 canlı akış çalışabilir (şu an: {list}). Bu akışların panellerini dilediğiniz kadar ekleyebilirsiniz.",
+      flowDup: "Bu akışın bu paneli bu panoda zaten var.", flowUsed: "Hesabınızdaki canlı akışlar: {n} / 3. Bir varlık ve piyasa, paneli ve panosu ne olursa olsun bir akıştır.",
+      flowOnlyCrypto: "Canlı akış yalnızca kripto varlıklar için vardır.", connecting: "Bağlanıyor…", flowFail: "Bu akış yüklenemedi.",
       later: "Sonraki aşamalarda", laterMore: "ETF akışları, Fed, piyasa bağlamı, haftalık olaylar, aylık getiriler, stablecoin'ler",
       open: "Kendi sayfasında aç", toolSettings: "Araç ayarları", remove: "Kaldır", left: "Sola taşı", right: "Sağa taşı", size: "Boyut", drag: "Taşımak için sürükleyin",
       asset: "Varlık", tf: "Zaman dilimi", group: "Varlıklar", groupCrypto: "Kripto", groupStocks: "Tokenize hisseler", groupAll: "Tümü", rows: "Satır", rowsAll: "Tümü",
@@ -118,19 +126,22 @@
     chart: { sizes: ["1x1", "2x1", "2x2", "3x2", "4x1", "4x2"], size: "2x2", cfg: function () { return { asset: "BTCUSDT", tf: "4h" }; }, mount: mountChart, href: function (c) { return "bulletin?asset=" + encodeURIComponent(c.asset) + "&tf=" + c.tf; } },
     table: { sizes: ["1x1", "1x2", "2x1", "2x2", "4x1"], size: "2x1", cfg: function () { return { group: "crypto", rows: 10 }; }, mount: mountTable, href: function () { return "index.html"; } },
     heat: { sizes: ["2x1", "2x2", "3x2", "4x1", "4x2"], size: "2x2", single: true, cfg: function () { return {}; }, mount: mountHeat, href: function () { return "market-map"; } },
-    flow: { sizes: ["1x1", "1x2", "2x1", "2x2", "2x3", "3x2", "3x3", "4x1", "4x2", "4x3"], size: "2x2", cfg: function () { return { asset: "BTCUSDT", market: "spot", panels: ["cvd", "book", "tape"] }; }, mount: mountFlow, href: function (c) { return "flow?asset=" + encodeURIComponent(c.asset) + (c.market === "futures" ? "&market=futures" : ""); } }
+    flow: { sizes: ["1x1", "1x2", "1x3", "2x1", "2x2", "2x3", "3x1", "3x2", "3x3", "4x1", "4x2", "4x3"], size: "2x1", cfg: function () { return { asset: "BTCUSDT", market: "spot", panel: "cvd" }; }, mount: mountFlow, href: function (c) { return "flow?asset=" + encodeURIComponent(c.asset) + (c.market === "futures" ? "&market=futures" : ""); } }
   };
-  var TOOL_ORDER = ["chart", "table", "heat", "flow"];
-  // The live flow page's panels (src/flow, panel()): key → [en, tr]; the last four are futures only.
+  var TOOL_ORDER = ["chart", "table", "heat"];
+  // The live flow page's panels (src/flow, panel()) a board can hold: key → [en, tr, size]; the last four are futures
+  // only. The scanner and big trades are left out (assets/scanner.js draws them, one per page).
   var FLOW_PANELS = {
-    cvd: ["CVD", "CVD"], book: ["Order book", "Emir defteri"], tape: ["Time & Sales", "Gerçekleşen işlemler"], depth: ["Depth", "Derinlik"],
-    heat: ["Liquidity heatmap", "Likidite ısı haritası"], vp: ["Session volume profile", "Oturum hacim profili"], zf: ["Flow in the zone", "Bölgede akış"],
-    fp: ["Footprint", "Footprint"], tpo: ["TPO profile", "TPO profili"], opt: ["Options", "Opsiyonlar"], big: ["Big trades", "Büyük işlemler"], scan: ["Scanner", "Tarayıcı"],
-    liq: ["Liquidations", "Likidasyonlar"], fund: ["Funding and open interest", "Fonlama ve açık pozisyon"], lsb: ["Long/short and basis", "Long/short ve baz"], lmap: ["Liquidation map", "Likidasyon haritası"]
+    cvd: ["CVD", "CVD", "2x1"], book: ["Order book", "Emir defteri", "1x2"], tape: ["Time & Sales", "Gerçekleşen işlemler", "1x2"], depth: ["Depth", "Derinlik", "1x1"],
+    heat: ["Liquidity heatmap", "Likidite ısı haritası", "3x2"], vp: ["Session volume profile", "Oturum hacim profili", "1x2"], zf: ["Flow in the zone", "Bölgede akış", "2x1"],
+    fp: ["Footprint", "Footprint", "3x2"], tpo: ["TPO profile", "TPO profili", "1x2"], opt: ["Options", "Opsiyonlar", "2x1"],
+    liq: ["Liquidations", "Likidasyonlar", "1x2"], fund: ["Funding and open interest", "Fonlama ve açık pozisyon", "2x1"], lsb: ["Long/short and basis", "Long/short ve baz", "2x1"], lmap: ["Liquidation map", "Likidasyon haritası", "4x2"]
   };
   var FUTURES_ONLY = { liq: 1, fund: 1, lsb: 1, lmap: 1 };
   function flowPanels(market) { return Object.keys(FLOW_PANELS).filter(function (k) { return market === "futures" || !FUTURES_ONLY[k]; }); }
+  function panelName(k) { return FLOW_PANELS[k] ? FLOW_PANELS[k][lang() === "tr" ? 1 : 0] : k; }
   function flowKey(c) { return c.asset + ":" + (c.market === "futures" ? "futures" : "spot"); }
+  function toolTitle(it) { return it.type === "flow" ? panelName(it.cfg.panel) : w()[it.type]; }
   function flowLabel(key) { var p = key.split(":"); return MarketUI.baseOf(p[0]) + " " + w()[p[1]].toLowerCase(); }
   function isFlowAsset(a) { return /^[A-Z0-9]{2,15}USDT$/.test(a); }
 
@@ -152,22 +163,26 @@
       var ch = d.live ? d.price / d.live - 1 : NaN, s = el("small", MarketUI.signClass(ch), isFinite(ch) ? MarketUI.pct(ch) : ""); price.appendChild(s);
       if (ctl) ctl.setLivePrice(d.price);
     }
-    function zones(my) { reportOf(entryOf(c.asset, c.tf)).then(function (rep) { if (my !== gen || !ctl) return; ctl.setZones(rep && !rep.locked && Array.isArray(rep.zones) ? rep.zones : []); }); }
+    // The candles and the zones' report load side by side; the zones go on as soon as both are in (as on the home
+    // page), not after the candles.
+    function report() { return ready.then(function () { return reportOf(entryOf(c.asset, c.tf)); }); }
+    function setZones(rep) { if (ctl) ctl.setZones(rep && !rep.locked && Array.isArray(rep.zones) ? rep.zones : [], rep && rep.priceDecimals); }
     function draw() {
-      var my = ++gen; digits = null;
+      var my = ++gen, rep = report(); digits = null;
       card.setPills([MarketUI.baseOf(c.asset)]); card.setHref(TOOLS.chart.href(c));
       tfs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tf === c.tf)); });
       paint();
       if (ctl && ctl.reload) {
-        ctl.reload(c.tf, { pair: c.asset, decimalsFor: MarketUI.digitsFor }).then(function () { if (my !== gen) return; msg.hidden = true; zones(my); paint(); })
+        Promise.all([ctl.reload(c.tf, { pair: c.asset, decimalsFor: MarketUI.digitsFor }), rep]).then(function (got) { if (my !== gen) return; msg.hidden = true; setZones(got[1]); paint(); })
           .catch(function () { if (my === gen) { msg.textContent = w().chartFail; msg.hidden = false; } });
         return;
       }
       msg.textContent = w().loading; msg.hidden = false;
       var slot = el("div", "bd-chart"); body.appendChild(slot);
-      ready.then(function () { return LiveChart.show(slot, { pair: c.asset, timeframe: c.tf, decimalsFor: MarketUI.digitsFor }); }).then(function (x) {
+      Promise.all([LiveChart.show(slot, { pair: c.asset, timeframe: c.tf, decimalsFor: MarketUI.digitsFor }), rep]).then(function (got) {
+        var x = got[0];
         if (my !== gen || destroyed) { x.destroy(); slot.remove(); return; }
-        ctl = x; msg.hidden = true; if (ctl.setIndicators) ctl.setIndicators({ ema: false }); zones(my); paint();
+        ctl = x; msg.hidden = true; if (ctl.setIndicators) ctl.setIndicators({ ema: false }); setZones(got[1]); paint();
       }).catch(function () { if (my === gen) { slot.remove(); msg.textContent = w().chartFail; msg.hidden = false; } });
     }
     var destroyed = false;
@@ -239,71 +254,83 @@
     return { update: function () {}, destroy: function () { heatPark.appendChild(heatEl); } };
   }
 
-  // ---- Live flows: one frame per flow (asset and market) for the whole page; the card of the open board that shows it
-  // lends it its place. Frames live in one layer and never move in the page (a frame moved in the page loads again).
-  var flowLayer = null, frames = {};
-  function flowSrc(c) { return "/flow?asset=" + encodeURIComponent(c.asset) + (c.market === "futures" ? "&market=futures" : "") + "&embed=board&panels=" + c.panels.join(","); }
-  function themeNow() { return document.documentElement.dataset.theme || ""; }
-  function post(f, msg) { msg.type = "mlm-flow"; try { f.el.contentWindow.postMessage(msg, location.origin); } catch (e) {} }
-  // Start the flows of the boards this device shows and close the ones no board holds any more.
+  // ---- Live flows: each flow (asset and market) runs once on the page, as MLMFlowCreate[market]({ root, asset }) with
+  // its own copy of the live flow page's markup (parked, never shown). A flow card of the open board borrows that
+  // flow's panel card and gives it back when it closes. A flow no shown board holds any more is ended.
+  var flows = {}, flowTpl = null, flowJs = {}, flowPark = null;
+  function loadScript(src) {
+    return new Promise(function (ok, fail) { var x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = fail; document.head.appendChild(x); });
+  }
+  function flowTemplate() {
+    return flowTpl || (flowTpl = fetch("/flow", { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var main = new DOMParser().parseFromString(html, "text/html").querySelector("main");
+      if (!main) throw new Error("no flow markup");
+      main.querySelectorAll("script").forEach(function (x) { x.remove(); });
+      return main;
+    }).catch(function (e) { flowTpl = null; throw e; }));
+  }
+  function flowScript(market) {
+    return flowJs[market] || (flowJs[market] = loadScript(window.MLMFlowSrc[market]).catch(function (e) { flowJs[market] = null; throw e; }));
+  }
+  // Start the flows of the boards this device shows and end the ones no board holds any more.
   function syncFlows() {
-    if (!flowLayer) { flowLayer = el("div", "bd-flows"); document.body.appendChild(flowLayer); }
+    if (!flowPark) { flowPark = el("div", "bd-park"); flowPark.hidden = true; document.body.appendChild(flowPark); }
     var want = {};
     visible().forEach(function (b) { b.items.forEach(function (it) { if (it.type === "flow" && !want[flowKey(it.cfg)]) want[flowKey(it.cfg)] = it.cfg; }); });
-    Object.keys(frames).forEach(function (k) { if (!want[k]) { frames[k].el.remove(); delete frames[k]; } });
+    Object.keys(flows).forEach(function (k) {
+      if (want[k]) return;
+      var f = flows[k]; f.dead = true; if (f.inst) f.inst.destroy(); if (f.root) f.root.remove(); delete flows[k];
+    });
     Object.keys(want).forEach(function (k) {
-      if (frames[k]) return;
-      var f = frames[k] = { key: k, host: null, panels: want[k].panels.slice(), shown: null, el: document.createElement("iframe") };
-      f.el.title = flowLabel(k); f.el.src = flowSrc(want[k]); f.el.style.display = "none"; f.css = "none";
-      f.el.addEventListener("load", function () { f.loaded = true; f.shown = null; post(f, { panels: f.panels, lang: lang(), theme: themeNow() }); placeFlows(); });
-      flowLayer.appendChild(f.el);
+      if (flows[k]) return;
+      var c = want[k], f = flows[k] = { key: k, inst: null, root: null, dead: false };
+      f.ready = Promise.all([flowTemplate(), flowScript(c.market)]).then(function (got) {
+        if (f.dead) return f;
+        f.root = document.importNode(got[0], true); f.root.className = "bd-flow-src"; flowPark.appendChild(f.root);
+        f.inst = window.MLMFlowCreate[c.market]({ root: f.root, asset: c.asset });
+        showFlows(); return f;
+      });
     });
-    placeFlows();
+    showFlows();
   }
-  function placeFlows() {
-    var one = $("bd-grid") && $("bd-grid").classList.contains("one");
-    if (flowLayer) flowLayer.classList.toggle("editing", editing);
-    Object.keys(frames).forEach(function (k) {
-      var f = frames[k], host = f.host, on = !!(host && document.body.contains(host) && host.offsetParent);
-      if (on) {
-        // On phones the card takes the panels' height (the frame is of this site: its page can be measured).
-        if (one) { var h = 0; try { h = f.el.contentDocument.body.offsetHeight; } catch (e) {} host.style.height = Math.max(h, 360) + "px"; } else host.style.height = "";
-        var r = host.getBoundingClientRect();
-        var css = "display:block;left:" + (r.left + scrollX) + "px;top:" + (r.top + scrollY) + "px;width:" + r.width + "px;height:" + r.height + "px";
-        if (f.css !== css) { f.css = css; f.el.style.cssText = css; }
-      } else if (f.css !== "none") { f.css = "none"; f.el.style.cssText = "display:none"; }
-      if (f.loaded && f.shown !== on) { f.shown = on; post(f, { shown: on }); }
-    });
+  // Each flow draws only the panels the open board shows.
+  function showFlows() {
+    var b = data && board(), on = {};
+    if (b) b.items.forEach(function (it) { if (it.type === "flow") (on[flowKey(it.cfg)] = on[flowKey(it.cfg)] || []).push(it.cfg.panel); });
+    Object.keys(flows).forEach(function (k) { if (flows[k].inst) flows[k].inst.show(on[k] || []); });
   }
-  new MutationObserver(function () { Object.keys(frames).forEach(function (k) { if (frames[k].loaded) post(frames[k], { lang: lang(), theme: themeNow() }); }); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
-  window.addEventListener("resize", function () { placeFlows(); });
-  if (window.ResizeObserver) new ResizeObserver(function () { placeFlows(); }).observe(document.body);
-  // Cards above a flow can change height without the page changing size (a chart or a table filling): a light check
-  // twice a second keeps the frames on their cards.
-  setInterval(function () { if (!document.hidden && Object.keys(frames).length) placeFlows(); }, 500);
+  // The flows of the account, in the order they were first added: their colour on the cards and in the tools panel.
+  function flowOrder() { return Object.keys(flowsUsed()); }
+  function flowColor(key) { var i = flowOrder().indexOf(key); return i < 0 ? 0 : i % 3; }
+  function flowPill(c) { var t = w(); return MarketUI.baseOf(c.asset) + " " + (c.market === "futures" ? t.futures : t.spot).toLowerCase(); }
 
   function mountFlow(card, item) {
-    var c = item.cfg, key = null, msg = el("div", "bd-msg", w().connecting); card.body.appendChild(msg);
+    var c = item.cfg, gen = 0, key = null, sec = null, destroyed = false;
+    var msg = el("div", "bd-msg", w().connecting), host = el("div", "board bd-fp");
+    host.classList.toggle("one", $("bd-grid").classList.contains("one"));
+    card.body.appendChild(msg); card.body.appendChild(host);
+    function release() { var f = flows[key]; if (sec && f && f.root && sec.parentNode === host) { sec.hidden = true; f.root.appendChild(sec); } sec = null; }
     function attach() {
-      var k = flowKey(c), t = w();
-      if (key && key !== k && frames[key] && frames[key].host === card.body) frames[key].host = null;
-      key = k; syncFlows();
-      card.setPills([MarketUI.baseOf(c.asset), c.market === "futures" ? t.futures : t.spot]); card.setHref(TOOLS.flow.href(c));
-      var f = frames[k]; if (!f) return;
-      f.host = card.body;
-      if (f.panels.join() !== c.panels.join()) { f.panels = c.panels.slice(); if (f.loaded) post(f, { panels: f.panels }); }
-      placeFlows();
+      var my = ++gen; release(); key = flowKey(c);
+      card.setPills([flowPill(c)], "fc" + flowColor(key)); card.setHref(TOOLS.flow.href(c)); card.title.textContent = toolTitle(item);
+      msg.textContent = w().connecting; msg.hidden = false;
+      syncFlows();
+      var f = flows[key]; if (!f) return;
+      f.ready.then(function () {
+        if (my !== gen || destroyed || !f.inst) return;
+        sec = f.inst.card(c.panel); if (!sec) return;
+        host.appendChild(sec); msg.hidden = true; showFlows();
+      }, function () { if (my === gen) msg.textContent = w().flowFail; });
     }
     attach();
     return {
       update: attach,
-      destroy: function () { var f = frames[key]; if (f && f.host === card.body) f.host = null; placeFlows(); }
+      destroy: function () { destroyed = true; gen++; release(); }
     };
   }
 
   // ---- Data and storage ------------------------------------------------------------------------------------------
-  var data = null, active = null, editing = false, mounted = {}, saveTimer = null, member = false;
+  var data = null, active = null, editing = false, mounted = {}, saveTimer = null, member = false, fresh = null;
   function defaults() {
     var t = w();
     return { v: 1, boards: [{ id: uid(), name: t.firstBoard, pc: true, mobile: true, items: [
@@ -316,16 +343,22 @@
   function clean(d) {
     if (!d || d.v !== 1 || !Array.isArray(d.boards) || !d.boards.length) return null;
     var mobileSeen = false, boards = d.boards.slice(0, MAX_BOARDS).map(function (b) {
-      var heat = false, flowSeen = {}, items = (Array.isArray(b.items) ? b.items : []).filter(function (it) {
+      var heat = false, seen = {}, list = [];
+      (Array.isArray(b.items) ? b.items : []).forEach(function (it) {
+        // Stage 2 boards: one flow card with a list of panels → one card per panel.
+        if (it && it.type === "flow" && it.cfg && Array.isArray(it.cfg.panels) && !it.cfg.panel) {
+          it.cfg.panels.forEach(function (k, i) { list.push({ id: i ? uid() : it.id, type: "flow", size: FLOW_PANELS[k] ? FLOW_PANELS[k][2] : "", cfg: { asset: it.cfg.asset, market: it.cfg.market, panel: k } }); });
+        } else list.push(it);
+      });
+      var items = list.filter(function (it) {
         if (!it || !TOOLS[it.type]) return false;
         if (it.type === "heat") { if (heat) return false; heat = true; }
         if (it.type === "flow") {
-          var fc = Object.assign(TOOLS.flow.cfg(), it.cfg || {});
-          if (!isFlowAsset(String(fc.asset))) return false;
-          fc.market = fc.market === "futures" ? "futures" : "spot";
-          fc.panels = (Array.isArray(fc.panels) ? fc.panels : []).filter(function (k, i, a) { return flowPanels(fc.market).indexOf(k) > -1 && a.indexOf(k) === i; });
-          if (!fc.panels.length) fc.panels = ["cvd"];
-          if (flowSeen[flowKey(fc)]) return false; flowSeen[flowKey(fc)] = 1; it.cfg = fc;
+          var fc = it.cfg || {}, market = fc.market === "futures" ? "futures" : "spot";
+          if (!isFlowAsset(String(fc.asset)) || flowPanels(market).indexOf(fc.panel) < 0) return false;
+          var k = flowKey(fc) + ":" + fc.panel; if (seen[k]) return false; seen[k] = 1;
+          it.cfg = { asset: String(fc.asset), market: market, panel: fc.panel };
+          if (TOOLS.flow.sizes.indexOf(it.size) < 0) it.size = FLOW_PANELS[fc.panel][2];
         }
         if (TOOLS[it.type].sizes.indexOf(it.size) < 0) it.size = TOOLS[it.type].size;
         it.cfg = Object.assign(TOOLS[it.type].cfg(), it.cfg || {});
@@ -335,7 +368,7 @@
       var mob = !!b.mobile && !mobileSeen; if (mob) mobileSeen = true;
       return { id: /^[a-z0-9]{4,16}$/.test(String(b.id)) ? b.id : uid(), name: String(b.name || "").slice(0, 40) || w().firstBoard, pc: !!b.pc || !mob, mobile: mob, items: items };
     });
-    var keys = {}; // at most 3 flows in the account: later ones are dropped
+    var keys = {}; // at most 3 flows in the account: cards of later ones are dropped
     boards.forEach(function (b) { b.items = b.items.filter(function (it) { if (it.type !== "flow") return true; var k = flowKey(it.cfg); if (!keys[k] && Object.keys(keys).length >= 3) return false; keys[k] = 1; return true; }); });
     return { v: 1, boards: boards, updatedAt: d.updatedAt || new Date(0).toISOString() };
   }
@@ -378,12 +411,11 @@
     var t = w();
     $("bd-bar").hidden = MOBILE; $("bd-mhead").hidden = !MOBILE;
     $("bd-choose").hidden = true; $("bd-grid").hidden = false;
-    if (MOBILE && !active) { unmountAll(); syncFlows(); $("bd-mhead").hidden = true; editing = false; chooser(); return; }
+    if (MOBILE && !active) { unmountAll(); syncFlows(); $("bd-mhead").hidden = true; setTools(false); chooser(); return; }
     if (!MOBILE) tabs();
     else $("bd-mname").textContent = board().name;
     grid(); syncFlows();
-    $("bd-edit").setAttribute("aria-pressed", String(editing)); $("bd-medit").setAttribute("aria-pressed", String(editing));
-    $("bd-edit").textContent = editing ? t.done : t.edit; $("bd-medit").textContent = editing ? t.done : t.edit;
+    [$("bd-add"), $("bd-madd")].forEach(function (b) { b.setAttribute("aria-pressed", String(editing)); b.textContent = editing ? t.done : t.tools; });
   }
   function tabs() {
     var t = w(), box = $("bd-tabs"); box.textContent = "";
@@ -420,11 +452,14 @@
       var wh = it.size.split("x");
       m.card.root.style.gridColumn = "span " + Math.min(+wh[0], n); m.card.root.style.gridRow = n === 1 ? "auto" : "span " + wh[1];
       m.card.sizeSel.value = it.size; m.card.left.disabled = i === 0; m.card.right.disabled = i === b.items.length - 1;
-      m.card.title.textContent = w()[it.type];
+      m.card.title.textContent = toolTitle(it);
     });
+    g.querySelectorAll(".bd-fp").forEach(function (h) { h.classList.toggle("one", n === 1); });
     var add = $("bd-add-card");
-    if (editing || !b.items.length) { g.appendChild(add); add.hidden = false; add.textContent = "+ " + w().addTool; } else add.hidden = true;
-    placeFlows();
+    if (!editing && !b.items.length) { g.appendChild(add); add.hidden = false; add.textContent = "+ " + w().addTool; } else add.hidden = true;
+    if (fresh && mounted[fresh]) { var nc = mounted[fresh].card.root; nc.classList.add("bd-fresh"); nc.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(function () { nc.classList.remove("bd-fresh"); }, 1600); }
+    fresh = null;
+    if (editing) drawTools();
   }
   function makeCard(it) {
     var t = w(), root = el("section", "bd-card"), headEl = el("div", "bd-head"), title = el("span", "bd-title"), pills = el("span"), extra = el("span");
@@ -446,7 +481,7 @@
     function move(d) { var items = board().items, i = items.indexOf(it), j = i + d; if (j < 0 || j >= items.length) return; items.splice(i, 1); items.splice(j, 0, it); changed(); grid(); }
     left.addEventListener("click", function () { move(-1); }); right.addEventListener("click", function () { move(1); });
     sizeSel.addEventListener("change", function () { it.size = sizeSel.value; changed(); grid(); window.dispatchEvent(new Event("resize")); });
-    rm.addEventListener("click", function () { var items = board().items; items.splice(items.indexOf(it), 1); changed(); grid(); syncFlows(); });
+    rm.addEventListener("click", function () { removeItem(it); });
     gear.addEventListener("click", function () { toolDialog(it); });
     // Drag and drop (computers): drop a card on another to take its place.
     grip.draggable = true;
@@ -460,7 +495,7 @@
     });
     return {
       root: root, body: body, extra: extra, title: title, sizeSel: sizeSel, left: left, right: right,
-      setPills: function (list) { pills.textContent = ""; list.forEach(function (p) { pills.appendChild(el("span", "bd-pill", p)); }); },
+      setPills: function (list, cls) { pills.textContent = ""; list.forEach(function (p) { pills.appendChild(el("span", "bd-pill" + (cls ? " " + cls : ""), p)); }); },
       setHref: function (h) { link.href = h; }
     };
   }
@@ -486,38 +521,78 @@
     var used = {}; data.boards.forEach(function (b) { b.items.forEach(function (it) { if (it.type === "flow" && it.id !== exceptId) used[flowKey(it.cfg)] = 1; }); });
     return used;
   }
-  function onBoard(b, key, exceptId) { return b.items.some(function (it) { return it.type === "flow" && it.id !== exceptId && flowKey(it.cfg) === key; }); }
-  function firstFlow(b) {
-    var used = flowsUsed(), reuse = Object.keys(used).filter(function (k) { return !onBoard(b, k); })[0];
-    var pick = reuse || (Object.keys(used).length < 3 ? ["BTCUSDT"].concat(assets).filter(isFlowAsset).map(function (a) { return a + ":spot"; }).filter(function (k) { return !onBoard(b, k); })[0] : null);
-    if (!pick) return null;
-    var p = pick.split(":"), c = TOOLS.flow.cfg(); c.asset = p[0]; c.market = p[1]; return c;
+  function onBoard(b, key, panel, exceptId) { return b.items.filter(function (it) { return it.type === "flow" && it.id !== exceptId && flowKey(it.cfg) === key && it.cfg.panel === panel; })[0] || null; }
+  function limitText(used) { return fill(w().flowLimit, { list: Object.keys(used).map(flowLabel).join(", ") }); }
+
+  // ---- Tools panel: beside the board (a sheet from the bottom on phones). "+" adds the tool to the open board and
+  // the card appears at once; "✓" marks what the board already holds (pressed again, it removes it). While the panel
+  // is open the cards show their edit controls.
+  var toolAsset = null, toolMarket = "spot", toolErr = "";
+  function setTools(on) {
+    editing = !!on; toolErr = "";
+    $("bd-tools").hidden = !editing; $("bd-wrap").classList.toggle("tools-open", editing);
   }
-  function addDialog() {
-    var t = w(), b = board();
-    dialog(function (f, d) {
-      f.appendChild(el("h2", "", t.addTool));
-      var err = el("p", "bd-err"); err.hidden = true; f.appendChild(err);
-      TOOL_ORDER.forEach(function (type) {
-        var btn = el("button", "bd-tool"); btn.type = "button";
-        var text = el("div"); text.appendChild(el("b", "", t[type])); text.appendChild(el("span", "", t[type + "Desc"]));
-        btn.appendChild(text);
-        var start = type === "flow" ? firstFlow(b) : null;
-        var blocked = TOOLS[type].single && b.items.some(function (x) { return x.type === type; }) ? t.heatThere : b.items.length >= MAX_ITEMS ? t.full
-          : type === "flow" && !start ? fill(t.flowLimit, { list: Object.keys(flowsUsed()).map(flowLabel).join(", ") }) : "";
-        if (blocked) { btn.setAttribute("aria-disabled", "true"); btn.title = blocked; }
-        btn.addEventListener("click", function () {
-          if (blocked) { err.textContent = blocked; err.hidden = false; return; }
-          var it = { id: uid(), type: type, size: TOOLS[type].size, cfg: start || TOOLS[type].cfg() };
-          b.items.push(it); changed(); d.close(); grid();
-          if (type !== "heat") toolDialog(it);
-        });
-        f.appendChild(btn);
-      });
-      f.appendChild(el("p", "bd-later", t.later));
-      var ul = el("ul", "bd-later-list"); ul.appendChild(el("li", "", t.laterMore)); f.appendChild(ul);
-      var row = el("div", "row"), close = el("button", "bd-btn", t.cancel); close.type = "button"; close.addEventListener("click", function () { d.close(); }); row.appendChild(close); f.appendChild(row);
+  function addItem(it) { board().items.push(it); fresh = it.id; toolErr = ""; changed(); grid(); syncFlows(); }
+  function removeItem(it) { var items = board().items, i = items.indexOf(it); if (i < 0) return; items.splice(i, 1); toolErr = ""; changed(); grid(); syncFlows(); }
+  function toolRow(name, desc, state, onClick, cls) {
+    var t = w(), row = el("div", "bd-trow"), text = el("div", "bd-ttext"), btn = el("button", "bd-plus" + (state === "on" ? " on" : ""));
+    text.appendChild(el("b", "", name)); if (desc) text.appendChild(el("span", "", desc));
+    if (cls) row.appendChild(el("i", "bd-dot " + cls));
+    btn.type = "button"; btn.textContent = state === "on" ? "✓" : "+";
+    var label = state === "on" ? t.onBoardRemove : t.addThis; btn.title = label; btn.setAttribute("aria-label", name + ": " + label);
+    if (state === "off") btn.setAttribute("aria-disabled", "true");
+    btn.addEventListener("click", onClick);
+    row.appendChild(text); row.appendChild(btn); return row;
+  }
+  function drawTools() {
+    var t = w(), b = board(), box = $("bd-tools"); if (!b || box.hidden) return;
+    var keep = box.scrollTop; box.textContent = "";
+    var head = el("div", "bd-thead"), close = el("button", "bd-btn", t.done); close.type = "button";
+    close.addEventListener("click", function () { setTools(false); render(); });
+    head.appendChild(el("h2", "", t.addTool)); head.appendChild(close); box.appendChild(head);
+    box.appendChild(el("p", "bd-thint", t.toolsHint));
+    var full = b.items.length >= MAX_ITEMS;
+    if (toolErr) box.appendChild(el("p", "bd-err", toolErr));
+    function blocked(text) { toolErr = text; drawTools(); }
+    box.appendChild(el("h3", "", t.siteTools));
+    TOOL_ORDER.forEach(function (type) {
+      var there = TOOLS[type].single ? b.items.filter(function (x) { return x.type === type; })[0] : null;
+      box.appendChild(toolRow(t[type], t[type + "Desc"], there ? "on" : full ? "off" : "add", function () {
+        if (there) { removeItem(there); return; }
+        if (full) { blocked(t.full); return; }
+        addItem({ id: uid(), type: type, size: TOOLS[type].size, cfg: TOOLS[type].cfg() });
+      }));
     });
+    box.appendChild(el("h3", "", t.flowTools));
+    var used = flowsUsed();
+    if (!toolAsset) { var first = b.items.filter(function (x) { return x.type === "flow"; })[0]; toolAsset = first ? first.cfg.asset : "BTCUSDT"; toolMarket = first ? first.cfg.market : "spot"; }
+    var pick = el("div", "bd-tpick"), a = select(assets.filter(isFlowAsset).map(function (x) { return [x, MarketUI.baseOf(x) + " · " + MarketUI.nameOf(x)]; }), toolAsset);
+    if (!a.options.length) a.appendChild(el("option", "", MarketUI.baseOf(toolAsset))).value = toolAsset;
+    a.value = toolAsset; a.setAttribute("aria-label", t.asset);
+    a.addEventListener("change", function () { toolAsset = a.value; toolErr = ""; drawTools(); });
+    var seg = el("span", "bd-seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", t.market);
+    ["spot", "futures"].forEach(function (m) {
+      var x = el("button", "", t[m]); x.type = "button"; x.setAttribute("aria-pressed", String(toolMarket === m));
+      x.addEventListener("click", function () { toolMarket = m; toolErr = ""; drawTools(); }); seg.appendChild(x);
+    });
+    pick.appendChild(a); pick.appendChild(seg); box.appendChild(pick);
+    var c = { asset: toolAsset, market: toolMarket }, key = flowKey(c), canNew = !!used[key] || Object.keys(used).length < 3;
+    var cls = used[key] ? "fc" + flowColor(key) : "";
+    flowPanels(toolMarket).forEach(function (k) {
+      var there = onBoard(b, key, k);
+      box.appendChild(toolRow(panelName(k), "", there ? "on" : canNew && !full ? "add" : "off", function () {
+        if (there) { removeItem(there); return; }
+        if (full) { blocked(t.full); return; }
+        if (!canNew) { blocked(limitText(used)); return; }
+        addItem({ id: uid(), type: "flow", size: FLOW_PANELS[k][2], cfg: { asset: toolAsset, market: toolMarket, panel: k } });
+      }, cls));
+    });
+    var note = el("p", "bd-tnote", fill(t.flowUsed, { n: Object.keys(used).length }) + " ");
+    flowOrder().forEach(function (k) { note.appendChild(el("span", "bd-pill fc" + flowColor(k), flowLabel(k))); note.appendChild(document.createTextNode(" ")); });
+    box.appendChild(note);
+    box.appendChild(el("p", "bd-later", t.later));
+    box.appendChild(el("p", "bd-tnote", t.laterMore));
+    box.scrollTop = keep;
   }
   function toolDialog(it) {
     var t = w();
@@ -537,25 +612,19 @@
           get = function () { return { group: g.value, rows: Number(r.value) }; };
         } else if (it.type === "flow") {
           var fa = select(assets.filter(isFlowAsset).map(function (s) { return [s, MarketUI.baseOf(s) + " · " + MarketUI.nameOf(s)]; }), it.cfg.asset);
-          var fm = select([["spot", t.spot], ["futures", t.futures]], it.cfg.market);
-          f.appendChild(labelled(t.asset, fa)); f.appendChild(labelled(t.market, fm));
-          var box = el("fieldset", "bd-panels"); box.appendChild(el("legend", "", t.panels)); f.appendChild(box);
-          var chosen = it.cfg.panels.slice();
+          var fm = select([["spot", t.spot], ["futures", t.futures]], it.cfg.market), fp = el("select");
           var drawPanels = function () {
-            box.querySelectorAll("label").forEach(function (x) { x.remove(); });
-            flowPanels(fm.value).forEach(function (k) {
-              var l = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.checked = chosen.indexOf(k) > -1;
-              cb.addEventListener("change", function () { chosen = chosen.filter(function (x) { return x !== k; }); if (cb.checked) chosen.push(k); });
-              l.appendChild(cb); l.appendChild(document.createTextNode(FLOW_PANELS[k][lang() === "tr" ? 1 : 0])); box.appendChild(l);
-            });
+            var was = fp.value || it.cfg.panel; fp.textContent = "";
+            flowPanels(fm.value).forEach(function (k) { var o = el("option", "", panelName(k)); o.value = k; fp.appendChild(o); });
+            fp.value = flowPanels(fm.value).indexOf(was) > -1 ? was : "cvd";
           };
           fm.addEventListener("change", drawPanels); drawPanels();
+          f.appendChild(labelled(t.asset, fa)); f.appendChild(labelled(t.market, fm)); f.appendChild(labelled(t.panel, fp));
           f.appendChild(el("p", "bd-note bd-note-flat", fill(t.flowUsed, { n: Object.keys(flowsUsed()).length })));
           var ferr = el("p", "bd-err"); ferr.hidden = true; f.appendChild(ferr);
           get = function () {
-            var c = { asset: fa.value, market: fm.value, panels: flowPanels(fm.value).filter(function (k) { return chosen.indexOf(k) > -1; }) }, k = flowKey(c), used = flowsUsed(it.id);
-            var bad = !c.panels.length ? t.flowNoPanels : onBoard(board(), k, it.id) ? t.flowDup
-              : !used[k] && Object.keys(used).length >= 3 ? fill(t.flowLimit, { list: Object.keys(used).map(flowLabel).join(", ") }) : "";
+            var c = { asset: fa.value, market: fm.value, panel: fp.value }, k = flowKey(c), used = flowsUsed(it.id);
+            var bad = onBoard(board(), k, c.panel, it.id) ? t.flowDup : !used[k] && Object.keys(used).length >= 3 ? limitText(used) : "";
             if (bad) { ferr.textContent = bad; ferr.hidden = false; return null; }
             return c;
           };
@@ -565,6 +634,7 @@
           // In place: the tool on the board holds this object.
           Object.keys(it.cfg).forEach(function (k) { delete it.cfg[k]; }); Object.assign(it.cfg, next); changed();
           var m = mounted[it.id]; if (m && m.inst.update) m.inst.update();
+          if (it.type === "flow") { syncFlows(); grid(); }
         });
       });
     });
@@ -628,11 +698,12 @@
     $("bd-status").hidden = true; $("bd-app").hidden = false;
     data = local() || defaults();
     render(); pull();
-    $("bd-add").addEventListener("click", addDialog); $("bd-madd").addEventListener("click", addDialog);
-    $("bd-add-card").addEventListener("click", addDialog);
+    function toggleTools() { setTools(!editing); render(); }
+    $("bd-add").addEventListener("click", toggleTools); $("bd-madd").addEventListener("click", toggleTools);
+    $("bd-add-card").addEventListener("click", function () { setTools(true); render(); });
     $("bd-set").addEventListener("click", boardDialog); $("bd-mset").addEventListener("click", boardDialog);
-    function toggleEdit() { editing = !editing; render(); }
-    $("bd-edit").addEventListener("click", toggleEdit); $("bd-medit").addEventListener("click", toggleEdit);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && editing && !$("bd-dlg").open) { setTools(false); render(); } });
+    ready.then(function () { if (editing) drawTools(); });
     var lastCols = cols();
     window.addEventListener("resize", function () { var n = cols(); if (n !== lastCols) { lastCols = n; grid(); } });
     // Another device or tab saved: take the newer copy when this page comes back to the front.

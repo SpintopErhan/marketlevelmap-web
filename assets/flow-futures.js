@@ -3,9 +3,14 @@
    straight from the exchanges' public WebSockets in the visitor's browser. Nothing is stored or sent to our server:
    the session starts when the page opens and ends when it closes (no history, no recording).
    Panels: order book (walls, analysis zones, book balance), CVD with price and a divergence flag, depth (±10/25 bp
-   ratios) and Time & Sales (big prints). Venues are combined by default; one venue can be picked instead. */
+   ratios) and Time & Sales (big prints). Venues are combined by default; one venue can be picked instead.
+   One live flow is one call of CREATE below, with its own connections, state and timers: flow.html makes one for its
+   address; a personal board (board.html, README "Personal board") makes one per flow it shows with
+   MLMFlowCreate[market]({ root, asset }). There `root` holds a copy of this page's markup: the elements are found by
+   the ids they have in that copy, so the board can move each panel's card into a card of its own. */
 (function () {
   "use strict";
+  var CREATE = function (OPTS) {
   var W = {
     en: {
       title: "Live flow", sub: "Spot · members only", venueAll: "Combined: Binance · OKX · Coinbase", live: "Live", connecting: "Connecting…", paused: "Paused",
@@ -121,24 +126,43 @@
   function lang() { var s = document.getElementById("lang"); return s && s.value === "tr" ? "tr" : "en"; }
   function w() { return W[lang()]; }
   function fill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); }
-  function $(id) { return document.getElementById(id); }
+  // Elements: inside a board, by the ids of the markup copy (a panel's card may have moved into the board, and two
+  // flows on one board have the same ids); the page's own elements (the language select) are looked up in the page.
+  var ROOT = OPTS.root || null, IDS = {};
+  if (ROOT) Array.prototype.forEach.call(ROOT.querySelectorAll("[id]"), function (e) { IDS[e.id] = e; });
+  function $(id) { return (ROOT && IDS[id]) || document.getElementById(id); }
+  // querySelectorAll over this flow's elements: the page, or inside a board the copy and the panels' cards.
+  function QA(sel) {
+    if (!ROOT) return Array.prototype.slice.call(document.querySelectorAll(sel));
+    var out = [];
+    function add(e) { if (out.indexOf(e) < 0) out.push(e); }
+    [ROOT].concat(Object.keys(IDS).filter(function (k) { return /^c-/.test(k); }).map(function (k) { return IDS[k]; })).forEach(function (h) {
+      if (h !== ROOT && h.matches(sel)) add(h);
+      Array.prototype.forEach.call(h.querySelectorAll(sel), add);
+    });
+    return out;
+  }
+  function Q1(sel) { return QA(sel)[0] || null; }
+  // Every repeating timer of this flow, so that a board can end it (destroy) without leaving one running.
+  var TIMERS = [];
+  function setInterval(fn, ms) { var id = window.setInterval(fn, ms); TIMERS.push(id); return id; }
   function locale() { return window.MarketUI ? MarketUI.locale() : "en-US"; }
   function nf(v, d) { return Number(v).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function pctText(r, d) { var s = nf(Math.abs(r) * 100, d == null ? 2 : d); return lang() === "tr" ? "%" + s : s + "%"; }
 
   // The menu links to /flow without an asset: open the asset and market looked at last in this browser.
   (function () {
-    if (/[?&]asset=/.test(location.search)) return;
+    if (ROOT || /[?&]asset=/.test(location.search)) return;
     var last = null; try { last = JSON.parse(localStorage.getItem("mlm-flow-last") || "null"); } catch (e) {}
     if (!last || !/^[A-Z0-9]{2,15}USDT$/.test(last.asset)) return;
     try { history.replaceState(null, "", location.pathname + "?asset=" + encodeURIComponent(last.asset) + (last.market === "futures" ? "&market=futures" : "") + location.hash); } catch (e) {}
   })();
-  var MARKET = /[?&]market=futures(&|$)/.test(location.search) ? "futures" : "spot";
-  // Inside a personal board (board.html, README "Personal board"): flow.html?embed=board&panels=book,cvd shows only those
-  // panels, keeps no layout and no last asset in this browser, draws only while the board shows it (offStage
-  // otherwise) and closes its connections when the page has been in the background for a few minutes.
-  var EMBED = /[?&]embed=board(&|$)/.test(location.search), offStage = false;
-  function idle() { return document.hidden || offStage; }
+  var MARKET = "futures"; // filled in by the build: flow-spot.js or flow-futures.js; flow.html loads the one its address asks for
+  // Inside a personal board: only the panels the board shows are drawn (the others' cards stay hidden), no layout and
+  // no last asset are kept in this browser, and the connections close when the page has been in the background for a
+  // few minutes. `dead`: the board has ended this flow.
+  var EMBED = !!ROOT, offStage = false, dead = false;
+  function idle() { return dead || document.hidden || offStage; }
   var ORDER = MARKET === "futures" ? ["binance", "okx", "bybit"] : ["binance", "okx", "coinbase"];
   var NAME = { binance: "Binance", okx: "OKX", coinbase: "Coinbase", bybit: "Bybit" }, SHORT = { binance: "BIN", okx: "OKX", coinbase: "CB", bybit: "BYB" };
   var KEEP_SECS = 7200, KEEP_TRADES = 1500, ROWS = 12, TAPE_ROWS = 30;
@@ -452,7 +476,7 @@
   function renderBook(bs) {
     var t = w(), u = bookUi;
     if (!bs) { ladder.forEach(function (r) { show(r, "on", r.el, false); }); show(u, "mid", $("fl-mid"), false); show(u, "wait", $("fl-book-wait"), true); return null; }
-    var rowsBox = $("fl-book-rows"), board = $("fl-board");
+    var rowsBox = $("fl-book-rows"), board = rowsBox.closest(".board"); // the page's board or, in a personal board, the card holding it
     if (!bookH) bookH = rowsBox.clientHeight;
     var fit = board && board.classList.contains("one") ? 8 : Math.max(2, Math.min(ROWS, Math.floor((bookH - 36) / 40)));
     show(u, "wait", $("fl-book-wait"), false); show(u, "mid", $("fl-mid"), true);
@@ -1074,7 +1098,7 @@
     zoom(0);
     lmLoad(); trackHover($("fl-lmap"), drawLmap);
     // New bars every five minutes; redraws on resize and theme changes come from the shared timer.
-    setInterval(function () { if (!document.hidden && Date.now() - lm.at > 300000) lmLoad(); }, 30000);
+    setInterval(function () { if (!idle() && Date.now() - lm.at > 300000) lmLoad(); }, 30000);
     setInterval(function () { if (lm.grid && lm.grid.theme !== (lightTheme() ? RAMP_L : RAMP)) lm.grid = null; drawLmap(); }, 1000);
   }
 
@@ -1285,7 +1309,7 @@
     var hn = $("fl-heat-note"), ns = backNoSplit();
     var es = backEst();
     if (hn) hn.textContent = fill(t.heatNote, { liq: MARKET === "futures" ? t.heatLiq : "" }) + (back.n ? fill(t.backNote, { m: back.n, x: (ns.length ? fill(t.backNoSplit, { v: ns.join(", ") }) : "") + (es.length ? fill(t.backEst, { v: es.join(", ") }) : "") }) : "");
-    var vs = document.querySelector('#c-vp [data-fl="vpSub"]'); if (vs) vs.textContent = back.n ? fill(t.vpSubBack, { m: back.n }) : t.vpSub;
+    var vs = Q1('#c-vp [data-fl="vpSub"]'); if (vs) vs.textContent = back.n ? fill(t.vpSubBack, { m: back.n }) : t.vpSub;
     if (cols.length < 2 || !st) { g.fillStyle = cssVar("--muted"); g.font = "12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(t.waiting, W / 2, H / 2); return; }
     var center = cols[cols.length - 1].p, top = center * (1 + heatRange), bot = center * (1 - heatRange);
     var r0 = Math.floor(bot / st), r1 = Math.ceil(top / st), rows = r1 - r0 + 1;
@@ -1556,7 +1580,7 @@
     // Rows that fit the box, measured on the rows already drawn (a row is taller than 14 px), and a bucket big enough
     // that every traded price gets a row: the POC is then always among the rows shown.
     var rowH = box.firstChild && box.firstChild.offsetHeight > 8 ? box.firstChild.offsetHeight : 14;
-    var maxRows = $("fl-board") && $("fl-board").classList.contains("one") ? 16 : Math.max(4, Math.min(30, Math.floor((box.clientHeight + 2) / (rowH + 2)) || 16));
+    var holder = box.closest(".board"), maxRows = holder && holder.classList.contains("one") ? 16 : Math.max(4, Math.min(30, Math.floor((box.clientHeight + 2) / (rowH + 2)) || 16));
     var bucket = Math.max(step || 0, niceStep(Math.max((hi - lo) / maxRows, lo * 0.00001)));
     function span(b) { return Math.round((Math.ceil(hi / b) * b - Math.floor(lo / b) * b) / b) + 1; }
     for (var g2 = 0; g2 < 12 && span(bucket) > maxRows; g2++) bucket = nextStep(bucket);
@@ -1906,7 +1930,7 @@
   // with the history loaded anew, on coming back; a page the system froze meanwhile is restarted the same way.
   var SUSPEND_MS = 3 * 60000, hiddenAt = 0, hideTimer = null, suspended = false;
   document.addEventListener("visibilitychange", function () {
-    if (!ladder) return;
+    if (dead || !ladder) return;
     if (document.hidden) {
       hiddenAt = Date.now();
       if (EMBED && !hideTimer) hideTimer = setTimeout(function () { hideTimer = null; stop(); suspended = true; }, SUSPEND_MS);
@@ -1952,20 +1976,20 @@
   }
 
   function applyWords() {
-    document.querySelectorAll("#fl-heat-vpd button").forEach(function (b) { b.textContent = fill(w().vpD, { d: b.dataset.d }); });
+    QA("#fl-heat-vpd button").forEach(function (b) { b.textContent = fill(w().vpD, { d: b.dataset.d }); });
     var vdl = $("fl-heat-vpd"); if (vdl) vdl.setAttribute("aria-label", w().vpDays);
     var t = w();
-    document.querySelectorAll("[data-fl]").forEach(function (el) { var v = t[el.dataset.fl]; if (typeof v === "string") el.textContent = v; });
-    var all = document.querySelector('#fl-venue option[value="all"]'); if (all) all.textContent = MARKET === "futures" ? t.venueAllF : t.venueAll;
-    if (MARKET === "futures") { var sb = document.querySelector('[data-fl="sub"]'); if (sb) sb.textContent = t.subF; var nt = document.querySelector('.fl-foot'); if (nt) nt.textContent = t.noteF; }
+    QA("[data-fl]").forEach(function (el) { var v = t[el.dataset.fl]; if (typeof v === "string") el.textContent = v; });
+    var all = Q1('#fl-venue option[value="all"]'); if (all) all.textContent = MARKET === "futures" ? t.venueAllF : t.venueAll;
+    if (MARKET === "futures") { var sb = Q1('[data-fl="sub"]'); if (sb) sb.textContent = t.subF; var nt = Q1('.fl-foot'); if (nt) nt.textContent = t.noteF; }
     var pr = $("fl-prem"); if (pr) pr.title = t.premTitle;
     var hb = $("fl-help-btn"); if (hb) hb.textContent = HELP_BTN[lang()];
-    document.querySelectorAll(".ed").forEach(function (ed) { ed.querySelector("select").title = t.editSize; ed.querySelector('[data-d="-1"]').title = t.editUp; ed.querySelector('[data-d="1"]').title = t.editDown; ed.querySelector("[data-x]").title = t.editHide; });
+    QA(".ed").forEach(function (ed) { ed.querySelector("select").title = t.editSize; ed.querySelector('[data-d="-1"]').title = t.editUp; ed.querySelector('[data-d="1"]').title = t.editDown; ed.querySelector("[data-x]").title = t.editHide; });
     if (layout) renderEditBar();
-    document.querySelectorAll(".heat-legend .fut").forEach(function (e) { e.hidden = MARKET !== "futures"; });
+    QA(".heat-legend .fut").forEach(function (e) { e.hidden = MARKET !== "futures"; });
     var hn = $("fl-heat-note"); if (hn) hn.textContent = fill(t.heatNote, { liq: MARKET === "futures" ? t.heatLiq : "" });
     var hf = $("fl-heat-fs"), hc = $("c-heat"); if (hf) hf.textContent = hc && hc.classList.contains("fs") ? t.heatExit : t.heatFull;
-    document.title = "MarketLevelMap — " + (base ? base + " · " : "") + t.title;
+    if (!EMBED) document.title = "MarketLevelMap — " + (base ? base + " · " : "") + t.title;
     if (ladder) { dirty = true; render(); }
   }
 
@@ -2034,16 +2058,16 @@
   function setupImages() {
     if (!window.SectionPng) return;
     $("c-lmap").pngTitle = function () {
-      var t = w(), d = document.querySelector("#fl-lmap-d button[aria-pressed=true]");
+      var t = w(), d = Q1("#fl-lmap-d button[aria-pressed=true]");
       return (base || "") + " · " + t.lmap + " · " + t.futures + (d ? " · " + d.textContent.trim() : "") + (lm.src.length ? " · " + lm.src.join(" + ") : "") + " · " + stamp();
     };
     $("c-scan").pngTitle = function () {
-      var t = w(), tf = document.querySelector("#sc-tf button[aria-pressed=true]"), name = document.querySelector("#c-scan h2>span:first-child");
+      var t = w(), tf = Q1("#sc-tf button[aria-pressed=true]"), name = Q1("#c-scan h2>span:first-child");
       return (name ? name.textContent.trim() : "") + " · " + (MARKET === "futures" ? t.futures : t.spot) + (tf ? " · " + tf.textContent.trim() : "") + " · " + stamp();
     };
   }
   function boot() {
-    var q = new URLSearchParams(location.search), asset = String(q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var q = new URLSearchParams(location.search), asset = String(OPTS.asset || q.get("asset") || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
     var m = /^([A-Z0-9]{2,15})USDT$/.exec(asset);
     base = m ? m[1] : "";
     if (base && !EMBED) try { localStorage.setItem("mlm-flow-last", JSON.stringify({ asset: asset, market: MARKET })); } catch (e) {}
@@ -2058,6 +2082,7 @@
       $("fl-app").hidden = false; $("fl-ctl").hidden = false;
       setupImages();
       setupMarket(asset);
+      if (dead) return;
       buildDom(); start(); setInterval(render, 250); setupHeat(); if (MARKET === "futures") setupLmap(); setupHelp();
       fetch("/api/publication", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (body) {
         var entries = (body && body.entries) || [], assets = {};
@@ -2083,7 +2108,7 @@
   // Spot | Futures switch (a new session: the page reloads with ?market=futures), venue list and futures panels.
   function setupMarket(asset) {
     var fut = MARKET === "futures";
-    document.documentElement.dataset.market = MARKET;
+    if (!EMBED) document.documentElement.dataset.market = MARKET;
     $("fl-market").querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.m === MARKET));
       b.addEventListener("click", function () { if (b.dataset.m !== MARKET) location.search = "?asset=" + encodeURIComponent(asset) + (b.dataset.m === "futures" ? "&market=futures" : ""); });
@@ -2091,7 +2116,7 @@
     var sel = $("fl-venue"); sel.textContent = "";
     ["all"].concat(ORDER).forEach(function (id) { var o = document.createElement("option"); o.value = id; o.textContent = id === "all" ? (fut ? w().venueAllF : w().venueAll) : NAME[id]; sel.appendChild(o); });
     $("ff-ctx").hidden = !fut; $("ff-panels").hidden = !fut;
-    setupBoard();
+    if (EMBED) setupEmbed(); else setupBoard();
     applyWords();
   }
   // Library pages for each help section (content/library/concepts, category "Order flow").
@@ -2139,11 +2164,13 @@
       body.appendChild(sec);
     });
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
-    var target = key && $("help-" + key);
+    var target = key && body.querySelector("#help-" + key);
     body.querySelectorAll("section").forEach(function (x) { x.classList.toggle("hl", x === target); });
     if (target) target.scrollIntoView({ block: "start" }); else body.scrollTop = 0;
   }
   function setupHelp() {
+    // Inside a board the dialog lives in the page (the markup copy is never shown).
+    if (EMBED) document.body.appendChild($("fl-help"));
     var btn = $("fl-help-btn"); btn.hidden = false;
     btn.addEventListener("click", function () { openHelp(); });
     PANEL_KEYS.forEach(function (k) {
@@ -2170,22 +2197,7 @@
   // with a one-row heatmap gets the second row once, and keeps whatever the visitor chooses after.
   var LAYOUT_V = 2;
   function defaultLayout() { return { v: LAYOUT_V, items: DEFAULTS[MARKET].map(function (x) { return { k: x[0], s: x[1] }; }), hidden: [] }; }
-  // Inside a personal board the panels come from the board (the URL's panels=, then its messages), not from here.
-  var embedWant = (new URLSearchParams(location.search).get("panels") || "").split(",");
-  function embedLayout() {
-    var keys = panelKeys(), want = embedWant.filter(function (k, i, a) { return keys.indexOf(k) > -1 && a.indexOf(k) === i; });
-    if (!want.length) want = ["cvd"];
-    return { v: LAYOUT_V, items: want.map(function (k) { return { k: k, s: defSize(k) }; }), hidden: keys.filter(function (k) { return want.indexOf(k) < 0; }) };
-  }
-  if (EMBED) window.addEventListener("message", function (e) {
-    var d = e.data; if (e.origin !== location.origin || !d || d.type !== "mlm-flow") return;
-    if (Array.isArray(d.panels)) { embedWant = d.panels.map(String); if (layout) { layout = embedLayout(); applyLayout(); } }
-    if (typeof d.shown === "boolean") { offStage = !d.shown; if (!offStage && ladder) { dirty = true; render(); drawHeat(); if (typeof drawLmap === "function") drawLmap(); } }
-    if (d.lang === "tr" || d.lang === "en") { var s = $("lang"); if (s && s.value !== d.lang) { s.value = d.lang; s.dispatchEvent(new Event("change")); } }
-    if (d.theme === "light" || d.theme === "dark") document.documentElement.dataset.theme = d.theme; else if (d.theme === "") delete document.documentElement.dataset.theme;
-  });
   function loadLayout() {
-    if (EMBED) return embedLayout();
     var l = null; try { l = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
     var keys = panelKeys(), seen = {}, out = { v: LAYOUT_V, items: [], hidden: [] };
     if (l && Array.isArray(l.items)) {
@@ -2197,7 +2209,7 @@
     return out;
   }
   function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANEL[k].sizes[0]; }
-  function saveLayout() { if (EMBED) return; try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
+  function saveLayout() { try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
   function boardCols() { return matchMedia("(min-width: 1101px)").matches ? 4 : matchMedia("(min-width: 641px)").matches ? 2 : 1; }
   function applyLayout() {
     var board = $("fl-board"), cols = boardCols();
@@ -2270,6 +2282,41 @@
     var lastCols = boardCols();
     window.addEventListener("resize", function () { var c2 = boardCols(); if (c2 !== lastCols) { lastCols = c2; applyLayout(); } });
   }
+  // ─── Inside a personal board ────────────────────────────────────────────
+  // Every panel's card starts hidden; the board shows the ones it holds (showPanels) after moving them into its own cards.
+  // Hidden cards run no jobs (render), while the connections and the history go on for the shown ones.
+  var wantShown = [];
+  function setupEmbed() {
+    layout = { v: LAYOUT_V, items: [], hidden: panelKeys().slice() };
+    panelKeys().forEach(function (k) { var c = $(PANEL[k].card); c.dataset.panel = k; c.hidden = true; });
+    watchCards(); showPanels(wantShown);
+  }
+  function showPanels(keys) {
+    wantShown = (keys || []).filter(function (k) { return !!PANEL[k]; });
+    if (!layout) return; // before the flow has started: setupEmbed applies it
+    panelKeys().forEach(function (k) { $(PANEL[k].card).hidden = wantShown.indexOf(k) < 0; });
+    layout.hidden = panelKeys().filter(function (k) { return wantShown.indexOf(k) < 0; });
+    setTimeout(redraw, 30);
+  }
+  function redraw() {
+    if (!ladder || dead) return;
+    dirty = true; render(); drawHeat();
+    if (MARKET === "futures") { if (typeof drawOi === "function") drawOi(); if (typeof drawLmap === "function") drawLmap(); }
+  }
+  var api = {
+    market: MARKET,
+    keys: function () { return panelKeys().slice(); },
+    card: function (k) { return PANEL[k] ? $(PANEL[k].card) : null; },
+    show: showPanels, redraw: redraw,
+    destroy: function () { if (dead) return; dead = true; stop(); TIMERS.forEach(function (t) { clearInterval(t); }); var h = $("fl-help"); if (EMBED && h) h.remove(); }
+  };
+  if (EMBED) { boot(); return api; }
   window.MLMFlow = { _state: function () { return { layout: layout, wallMarks: wallMarks, venues: venues, trades: trades, secs: secs, zones: zones, step: step, liqs: liqs, oiS: oiS, market: MARKET, heat: heat, heatW: heatW, heatStepW: heatStepW, reach: reach, bigs: bigs, heatStep: heatStep }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  return api;
+  };
+  window.MLMFlowCreate = window.MLMFlowCreate || {};
+  window.MLMFlowCreate["futures"] = CREATE;
+  // flow.html: the flow of its address. A personal board sets MLMFlowBoard first and makes its own.
+  if (!window.MLMFlowBoard) CREATE({});
 })();
