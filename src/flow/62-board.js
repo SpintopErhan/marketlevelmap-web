@@ -12,22 +12,7 @@
   // with a one-row heatmap gets the second row once, and keeps whatever the visitor chooses after.
   var LAYOUT_V = 2;
   function defaultLayout() { return { v: LAYOUT_V, items: DEFAULTS[MARKET].map(function (x) { return { k: x[0], s: x[1] }; }), hidden: [] }; }
-  // Inside a personal board the panels come from the board (the URL's panels=, then its messages), not from here.
-  var embedWant = (new URLSearchParams(location.search).get("panels") || "").split(",");
-  function embedLayout() {
-    var keys = panelKeys(), want = embedWant.filter(function (k, i, a) { return keys.indexOf(k) > -1 && a.indexOf(k) === i; });
-    if (!want.length) want = ["cvd"];
-    return { v: LAYOUT_V, items: want.map(function (k) { return { k: k, s: defSize(k) }; }), hidden: keys.filter(function (k) { return want.indexOf(k) < 0; }) };
-  }
-  if (EMBED) window.addEventListener("message", function (e) {
-    var d = e.data; if (e.origin !== location.origin || !d || d.type !== "mlm-flow") return;
-    if (Array.isArray(d.panels)) { embedWant = d.panels.map(String); if (layout) { layout = embedLayout(); applyLayout(); } }
-    if (typeof d.shown === "boolean") { offStage = !d.shown; if (!offStage && ladder) { dirty = true; render(); drawHeat(); if (typeof drawLmap === "function") drawLmap(); } }
-    if (d.lang === "tr" || d.lang === "en") { var s = $("lang"); if (s && s.value !== d.lang) { s.value = d.lang; s.dispatchEvent(new Event("change")); } }
-    if (d.theme === "light" || d.theme === "dark") document.documentElement.dataset.theme = d.theme; else if (d.theme === "") delete document.documentElement.dataset.theme;
-  });
   function loadLayout() {
-    if (EMBED) return embedLayout();
     var l = null; try { l = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
     var keys = panelKeys(), seen = {}, out = { v: LAYOUT_V, items: [], hidden: [] };
     if (l && Array.isArray(l.items)) {
@@ -39,7 +24,7 @@
     return out;
   }
   function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANEL[k].sizes[0]; }
-  function saveLayout() { if (EMBED) return; try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
+  function saveLayout() { try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
   function boardCols() { return matchMedia("(min-width: 1101px)").matches ? 4 : matchMedia("(min-width: 641px)").matches ? 2 : 1; }
   function applyLayout() {
     var board = $("fl-board"), cols = boardCols();
@@ -112,6 +97,41 @@
     var lastCols = boardCols();
     window.addEventListener("resize", function () { var c2 = boardCols(); if (c2 !== lastCols) { lastCols = c2; applyLayout(); } });
   }
+  // ─── Inside a personal board ────────────────────────────────────────────
+  // Every panel's card starts hidden; the board shows the ones it holds (showPanels) after moving them into its own cards.
+  // Hidden cards run no jobs (render), while the connections and the history go on for the shown ones.
+  var wantShown = [];
+  function setupEmbed() {
+    layout = { v: LAYOUT_V, items: [], hidden: panelKeys().slice() };
+    panelKeys().forEach(function (k) { var c = $(PANEL[k].card); c.dataset.panel = k; c.hidden = true; });
+    watchCards(); showPanels(wantShown);
+  }
+  function showPanels(keys) {
+    wantShown = (keys || []).filter(function (k) { return !!PANEL[k]; });
+    if (!layout) return; // before the flow has started: setupEmbed applies it
+    panelKeys().forEach(function (k) { $(PANEL[k].card).hidden = wantShown.indexOf(k) < 0; });
+    layout.hidden = panelKeys().filter(function (k) { return wantShown.indexOf(k) < 0; });
+    setTimeout(redraw, 30);
+  }
+  function redraw() {
+    if (!ladder || dead) return;
+    dirty = true; render(); drawHeat();
+    if (MARKET === "futures") { if (typeof drawOi === "function") drawOi(); if (typeof drawLmap === "function") drawLmap(); }
+  }
+  var api = {
+    market: MARKET,
+    keys: function () { return panelKeys().slice(); },
+    card: function (k) { return PANEL[k] ? $(PANEL[k].card) : null; },
+    show: showPanels, redraw: redraw,
+    destroy: function () { if (dead) return; dead = true; stop(); TIMERS.forEach(function (t) { clearInterval(t); }); var h = $("fl-help"); if (EMBED && h) h.remove(); }
+  };
+  if (EMBED) { boot(); return api; }
   window.MLMFlow = { _state: function () { return { layout: layout, wallMarks: wallMarks, venues: venues, trades: trades, secs: secs, zones: zones, step: step, liqs: liqs, oiS: oiS, market: MARKET, heat: heat, heatW: heatW, heatStepW: heatStepW, reach: reach, bigs: bigs, heatStep: heatStep }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  return api;
+  };
+  window.MLMFlowCreate = window.MLMFlowCreate || {};
+  window.MLMFlowCreate["__FLOW_MARKET__"] = CREATE;
+  // flow.html: the flow of its address. A personal board sets MLMFlowBoard first and makes its own.
+  if (!window.MLMFlowBoard) CREATE({});
 })();

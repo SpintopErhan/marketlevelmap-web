@@ -204,7 +204,7 @@
     var hn = $("fl-heat-note"), ns = backNoSplit();
     var es = backEst();
     if (hn) hn.textContent = fill(t.heatNote, { liq: MARKET === "futures" ? t.heatLiq : "" }) + (back.n ? fill(t.backNote, { m: back.n, x: (ns.length ? fill(t.backNoSplit, { v: ns.join(", ") }) : "") + (es.length ? fill(t.backEst, { v: es.join(", ") }) : "") }) : "");
-    var vs = document.querySelector('#c-vp [data-fl="vpSub"]'); if (vs) vs.textContent = back.n ? fill(t.vpSubBack, { m: back.n }) : t.vpSub;
+    var vs = Q1('#c-vp [data-fl="vpSub"]'); if (vs) vs.textContent = back.n ? fill(t.vpSubBack, { m: back.n }) : t.vpSub;
     if (cols.length < 2 || !st) { g.fillStyle = cssVar("--muted"); g.font = "12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(t.waiting, W / 2, H / 2); return; }
     var center = cols[cols.length - 1].p, top = center * (1 + heatRange), bot = center * (1 - heatRange);
     var r0 = Math.floor(bot / st), r1 = Math.ceil(top / st), rows = r1 - r0 + 1;

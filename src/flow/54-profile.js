@@ -12,7 +12,7 @@
     // Rows that fit the box, measured on the rows already drawn (a row is taller than 14 px), and a bucket big enough
     // that every traded price gets a row: the POC is then always among the rows shown.
     var rowH = box.firstChild && box.firstChild.offsetHeight > 8 ? box.firstChild.offsetHeight : 14;
-    var maxRows = $("fl-board") && $("fl-board").classList.contains("one") ? 16 : Math.max(4, Math.min(30, Math.floor((box.clientHeight + 2) / (rowH + 2)) || 16));
+    var holder = box.closest(".board"), maxRows = holder && holder.classList.contains("one") ? 16 : Math.max(4, Math.min(30, Math.floor((box.clientHeight + 2) / (rowH + 2)) || 16));
     var bucket = Math.max(step || 0, niceStep(Math.max((hi - lo) / maxRows, lo * 0.00001)));
     function span(b) { return Math.round((Math.ceil(hi / b) * b - Math.floor(lo / b) * b) / b) + 1; }
     for (var g2 = 0; g2 < 12 && span(bucket) > maxRows; g2++) bucket = nextStep(bucket);

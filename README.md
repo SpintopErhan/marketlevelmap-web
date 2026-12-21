@@ -364,14 +364,22 @@ Time & Sales then touch the page only where something changed (each row remember
 and its ±50 bp balance come from one pass over the venues' books, and the card height comes from a ResizeObserver,
 so a redraw never forces a layout): the order book fell from 18 to 5 ms a second and the same view to about 34 ms.
 
-**Inside a personal board (21 Dec 2026).** `flow.html?embed=board&panels=cvd,book` shows only those panels, without the
-site header, the page head, the edit bar and the footer (class `embed` on `<html>`, set before the page draws). It
-keeps no layout (`mlm-flow-layout-*`) and no last asset (`mlm-flow-last`) in this browser, takes new panels, the
-language, the theme and whether the board shows it (`shown`) from the board page's messages (same origin only), and
-draws nothing while hidden. It closes its connections 3 minutes after the page goes to the background (a phone
-locked, the app in the background) and opens them again, with the history loaded anew, on coming back; a page the
-system froze for longer is restarted the same way. The live flow page itself is unchanged: it keeps running in a
-background tab. See "Personal board".
+**Inside a personal board (21 Dec 2026, panels as cards).** The page's code is one function, `CREATE(opts)` in
+`src/flow/00-head.js` … `62-board.js`: one call is one live flow with its own connections, state and timers. The
+page makes one for its address; a personal board makes one per flow it shows, with
+`MLMFlowCreate[market]({ root, asset })` (`flow-spot.js` and `flow-futures.js` each add their market; board.html sets
+`MLMFlowBoard` first so that they make no flow of their own). There `root` holds a copy of this page's `<main>`
+(fetched once from `/flow`): every element is found by the id it had in the copy (`$`, `QA` / `Q1` for queries over
+the copy and the panels' cards), so the board can move each panel's card (`c-cvd`, `c-book`, …) into a card of its
+own and two flows can share a page. Inside a board all cards start hidden and the board shows the ones it holds
+(`api.show(keys)`); hidden cards run no jobs while the connections and the history go on. No layout
+(`mlm-flow-layout-*`) and no last asset (`mlm-flow-last`) are kept, the page title and `data-market` stay the board's,
+the help dialog moves into the page, and the connections close 3 minutes after the page goes to the background (a
+phone locked, the app in the background) and open again, with the history loaded anew, on coming back.
+`api.destroy()` stops the connections and clears every repeating timer of that flow. The order book and the volume
+profile take their row counts from the board around them (the page's board or the card's, class `one` on phones).
+The live flow page itself is unchanged: it keeps running in a background tab. See "Personal board". (Stage 2 put the
+whole flow page in a frame, `flow.html?embed=board`; that mode is gone.)
 
 **Source files (21 Dec 2026).** The page's code lives in `src/flow/`, one file per part (venues, session data, each
 panel, the scheduler, the lifecycle, the board), joined in name order into one closure by
@@ -1256,7 +1264,8 @@ chart (that asset and the compared one, else BTC, on the same timeframe).
 
 `board.html` (`/board`): "My board" (Turkish "Panom"), a member's own page of the site's tools, in the site header
 after "Live flow". **Members only**, with the same cards for guests and for members waiting for approval as the
-multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026); more tools come in later stages.
+multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026), as one card a panel with the tools panel (21 Dec
+2026); more tools come in later stages. The page is meant as the member's own page built from independent cards.
 
 - **Boards:** up to 5, each with a name and the marks **PC** and **Mobile** (one or both). Computers show the
   boards as tabs (a board marked Mobile only is listed last, with its mark, so it can be edited there). Phones and
@@ -1270,26 +1279,38 @@ multi view. Stage 1 (21 Dec 2026); live flows stage 2 (21 Dec 2026); more tools 
   all rows: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
   map module draws one map a page, so one element moves into the open board's card). Each card has its settings and a
   link to its own page. Live prices come from the page's one feed (`assets/quotes.js`).
-- **Live flows** (stage 2): a "Live flow" card is one asset and market (crypto, spot or futures) with the live flow
-  panels chosen in its settings (CVD, order book and Time & Sales at first). Each flow runs once on the page, in a
-  frame of the live flow page with those panels only (`flow.html?embed=board&panels=…`), from the page's opening
-  on, so its connections and history go on while another board is open; the frame lies over its card on the open
-  board (one layer of frames that never move in the page, placed on their cards' rectangles) and is not drawn
-  otherwise (the board tells the frame `shown`, the flow page then skips its drawing). On phones only the Mobile
-  board's flows run and the card takes the panels' height. In edit mode the frames let the clicks through to the
-  cards. At most **3 flows in the account**, checked when a card is added or changed (the message names the flows in
-  use; the same flow can go on other boards) and by the server; a flow once a board.
-- **Edit mode:** drag a card onto another (computers) or move it left / right, choose its size (columns × rows of a
-  4-column grid with 300 px rows; 2 columns up to 1100 px, 1 column on phones, where sizes are ignored), remove it,
-  add a tool. Only the open board is drawn: switching boards closes the tools of the one left.
+- **Live flows:** every panel of the live flow page is a card of its own ("Live flow panel": asset, spot or futures,
+  and one panel: CVD, order book, Time & Sales, depth, liquidity heatmap, session volume profile, flow in the zone,
+  footprint, TPO, options; futures also liquidations, funding and open interest, long/short and basis, liquidation
+  map; the scanner and big trades are not offered, `assets/scanner.js` draws one of each a page). Each flow (asset and
+  market) runs once on the page, from the page's opening on (`src/flow` `CREATE`, see "Live order flow: Inside a
+  personal board"), with its own copy of the live flow page's markup parked out of sight; the cards of the open board
+  borrow that flow's panel cards and give them back when they close, so the connections and history go on while
+  another board is open and all the panels of one flow share one set of connections. The board card carries the
+  panel's name and the flow as a pill in the flow's colour (the account's flows in the order they were added: green,
+  violet, amber). On phones only the Mobile board's flows run and the cards take the panels' height. Saved boards of
+  stage 2 (one flow card with a list of panels) become one card a panel. At most **3 flows in the account**, checked
+  when a panel is added or changed (the message names the flows in use; any number of panels of those flows can be
+  added) and by the server; a flow's panel once a board.
+- **Tools panel:** "Tools" opens the panel beside the board (300 px; a sheet from the bottom up to 900 px). Site
+  tools and the live flow panels (asset, Spot / Futures, then the panels) each have "+": the card is added to the
+  open board at once, outlined for a moment and scrolled into view; "✓" marks what the board holds and removes it when
+  pressed. The flow count (x of 3) and the account's flows are listed under the panels. While the panel is open the
+  cards show their edit controls: drag a card onto another (computers) or move it left / right, choose its size
+  (columns × rows of a 4-column grid with 300 px rows; 2 columns up to 1100 px, 1 column on phones, where sizes are
+  ignored) and remove it. "Done" or Escape closes it. Only the open board is drawn: switching boards closes the tools
+  of the one left.
+- **Analysis chart:** in its own frame inside the card; the candles and the zones' report load side by side and the
+  zones go on as soon as both are in (as on the home page), not after the candles.
 - **Storage:** with the account, `GET` / `POST /api/auth/board` (D1 table `boards`, one row a member, at most
   32 KB), with a copy in this browser (`mlm-board-v1`, the open tab in `mlm-board-v1-tab`). The newer copy wins, as
   with the chart drawings: a save older than the stored one gets 409 and the stored boards. Changes are saved 0.8 s
   after the last one; the page takes the newer copy again when it comes back to the front.
 - **Rules** (`functions/_shared/board-rules.js`, checked by the server before storing; the page drops what does not
-  fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 tools a board, one heat map a board and
-  at most **3 live flows in the account** (a flow is an asset and a market: spot and futures of one asset are two; the
-  same flow on several boards is one; a flow once a board). Deleting the account deletes the boards.
+  fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 cards a board, one heat map a board and
+  at most **3 live flows in the account** (a flow is an asset and a market, whatever its panels: spot and futures of
+  one asset are two; the same flow on several boards is one; each flow card names one panel, `cfg.panel`, and a
+  flow's panel is once a board). Deleting the account deletes the boards.
 
 ## Quick comparison
 

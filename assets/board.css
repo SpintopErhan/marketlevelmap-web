@@ -79,16 +79,53 @@ main{padding:0 0 70px}
 .bd-add-card{display:grid;place-items:center;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;min-height:120px}
 .bd-add-card:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:640px){.bd-ed .grip{display:none}}
-/* Live flows: frames in one layer over their cards (assets/board.js "Live flows") */
-.bd-flows{position:absolute;top:0;left:0;width:0;height:0;z-index:1}
-.bd-flows iframe{position:absolute;border:0;background:var(--panel);border-radius:0 0 14px 14px}
-.bd-flows.editing iframe{pointer-events:none;opacity:.55}
-.bd-grid.one .bd-card[data-type=flow] .bd-body{flex:none}
-.bd-dlg fieldset.bd-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px}
-.bd-dlg fieldset.bd-panels legend{padding:0 4px;font-size:13px;font-weight:600}
-.bd-dlg fieldset.bd-panels .chk{margin:0;font-weight:500;font-size:12.5px}
-.bd-note-flat{margin:0 0 12px}
-@media(max-width:520px){.bd-dlg fieldset.bd-panels{grid-template-columns:minmax(0,1fr)}}
+/* Live flow panels: the flow's own panel card (src/flow) inside the board card, styled by flow.css's .board rules */
+.bd-park{display:none}
+.bd-fp.board{position:absolute;inset:0;display:flex;flex-direction:column;margin:0;gap:0}
+.bd-fp.board>.card{flex:1 1 auto;border:0;border-radius:0;background:none;padding:8px 12px 10px}
+.bd-fp .card>h2>span:first-child,.bd-fp #fl-png{display:none}
+.bd-fp .card>h2:empty{display:none}
+.bd-grid.one .bd-fp.board{position:static}
+.bd-grid.one .bd-card[data-type=flow]{min-height:0}
+.bd-grid.one .bd-card[data-type=flow] .bd-body{flex:none;min-height:120px}
+.bd-grid.editing .bd-fp{pointer-events:none}
+/* A flow's colour: its pill on the cards and its dot in the tools panel */
+.bd-pill.fc0{background:color-mix(in srgb,#1d9e75 18%,transparent);color:#0f6e56}
+.bd-pill.fc1{background:color-mix(in srgb,#7f77dd 20%,transparent);color:#534ab7}
+.bd-pill.fc2{background:color-mix(in srgb,#ba7517 20%,transparent);color:#854f0b}
+[data-theme=dark] .bd-pill.fc0{color:#5dcaa5}[data-theme=dark] .bd-pill.fc1{color:#afa9ec}[data-theme=dark] .bd-pill.fc2{color:#ef9f27}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bd-pill.fc0{color:#5dcaa5}:root:not([data-theme=light]) .bd-pill.fc1{color:#afa9ec}:root:not([data-theme=light]) .bd-pill.fc2{color:#ef9f27}}
+.bd-dot{flex:none;width:8px;height:8px;border-radius:50%}
+.bd-dot.fc0{background:#1d9e75}.bd-dot.fc1{background:#7f77dd}.bd-dot.fc2{background:#ba7517}
+/* The analysis chart in its own frame */
+.bd-card[data-type=chart] .bd-chart{inset:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bd-card.bd-fresh{outline:2px solid var(--accent);outline-offset:2px;transition:outline-color .3s}
+/* Tools panel: beside the board on computers, a sheet from the bottom on narrow screens */
+.bd-wrap.tools-open{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.bd-main{min-width:0}
+.bd-tools{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.bd-thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.bd-thead h2{margin:0;font-size:16px}
+.bd-thint{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5}
+.bd-tools h3{margin:14px 0 4px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.bd-trow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.bd-ttext{flex:1;min-width:0}.bd-ttext b{display:block;font-size:13px}.bd-ttext span{display:block;color:var(--muted);font-size:11.5px;line-height:1.4}
+.bd-plus{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:17px;line-height:1;cursor:pointer}
+.bd-plus:hover:not([aria-disabled=true]){border-color:var(--accent);color:var(--accent)}
+.bd-plus.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:14px}
+.bd-plus[aria-disabled=true]{opacity:.45;cursor:default}
+.bd-tpick{display:flex;gap:6px;margin:4px 0 4px}
+.bd-tpick select{flex:1;min-width:0;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:12.5px}
+.bd-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:9px}
+.bd-seg button{min-height:26px;padding:2px 9px;border:0;border-radius:7px;background:none;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
+.bd-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.bd-tnote{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.bd-tools .bd-err{margin:6px 0}
+@media(max-width:900px){
+  .bd-wrap.tools-open{display:block}
+  .bd-tools{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;max-height:62vh;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+  .bd-wrap.tools-open .bd-main{padding-bottom:62vh}
+}
 /* Dialogs */
 .bd-dlg{width:min(460px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg)}
 .bd-dlg::backdrop{background:rgba(0,0,0,.45)}
