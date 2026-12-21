@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <rect class="f-accent" x="24" y="176" width="512" height="44" opacity="0.16"/>
+  <line class="s-accent" x1="24" y1="176" x2="536" y2="176" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <line class="s-accent" x1="24" y1="220" x2="536" y2="220" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <polyline class="s-line" points="24,80 70,120 96,104 138,192 170,130 200,110 240,204 262,156 300,118 340,212 370,150 410,96 450,186 480,140 536,70" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g class="f-point"><circle cx="138" cy="192" r="3.5"/><circle cx="240" cy="204" r="3.5"/><circle cx="340" cy="212" r="3.5"/><circle cx="450" cy="186" r="3.5"/></g>
+</svg>

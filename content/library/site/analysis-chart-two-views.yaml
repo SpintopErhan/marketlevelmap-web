@@ -1,0 +1,12 @@
+id: analysis-chart-two-views
+kind: site
+order: 10
+updated: 2026-12-21
+tr:
+  slug: analiz-grafigi-iki-gorunum
+  name: "Analiz grafiği: iki görünüm"
+  summary: "Analiz sayfasında aynı grafiğe iki ayrı soruyla bakılır: Kritik Bölgeler fiyatın geçmişte nerede tepki verdiğini, Price Action fiyatın şu an hangi aralıkta olduğunu ve yapının hangi yöne işlediğini gösterir. İkisini birlikte okumak da bu sayfada."
+en:
+  slug: analysis-chart-two-views
+  name: "The analysis chart: two views"
+  summary: "The analysis page looks at the same chart with two questions: Critical Zones show where price reacted in the past, Price Action shows which range price is in now and which way the structure runs. Reading the two together is on this page too."

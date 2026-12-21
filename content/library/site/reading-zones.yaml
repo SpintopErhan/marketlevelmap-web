@@ -1,0 +1,12 @@
+id: reading-zones
+kind: site
+order: 20
+updated: 2026-12-21
+tr:
+  slug: bolgeler-nasil-okunur
+  name: "Bölgeler nasıl okunur?"
+  summary: "Bölgelerin neden çizgi değil bant olarak çizildiği, bandın içinde ve uzak kenarının ötesinde gelen kapanışların ne söylediği ve fiyat bir bölgeye yaklaştığında neye bakılacağı."
+en:
+  slug: how-to-read-a-zone
+  name: "How to read a zone"
+  summary: "Why zones are drawn as bands rather than lines, what a close inside a band or beyond its far edge says, and what to look at when price approaches a zone."

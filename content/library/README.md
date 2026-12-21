@@ -136,6 +136,23 @@ en: { … }                        # aynı yapı, alt_name yok
 - Aynı türden iki bölüm varsa birine `id` verilir; `id` sayfa içi bağlantıdır ("Bu sayfada").
 - Kavramlar da formasyonlarla aynı ilkelere uyar: al-sat dili yok, olasılık dili, ölçülebilir tanımlar, sahte veriyle elle çizilmiş SVG.
 
+## 3b. Site sayfaları (okuma rehberi)
+
+`content/library/site/` sitenin kendi grafiklerinin nasıl okunacağını anlatır ("Siteyi okumak" kategorisi, `kind: site`).
+Bu sayfalar YAML bölümleriyle değil, elle yazılmış HTML ile yazılır; kendi çizimleri, ekran görüntüleri ve tabloları vardır.
+
+```
+site/<id>.yaml        # id, kind: site, order, updated; tr/en: slug, name, summary
+site/<id>.tr.html     # sayfanın gövdesi (Türkçe); <section id="…"><h2>…</h2> … </section>
+site/<id>.en.html     # aynı gövde (İngilizce)
+svg/<id>.svg          # kartın çizimi; metin içermez
+```
+
+- Gövde güvenilir HTML'dir (kaçırılmaz). Biçimi `assets/library.css` içindeki `.doc-body` kuralları verir.
+- "Bu sayfada": birden çok bölümlü sayfada bölümlerin `h2`'leri; tek bölümlü sayfada yalnız bir kez geçen `h3`'ler (id'si
+  yoksa metninden üretilir).
+- Sağda kategorinin bütün sayfaları, altta önceki/sonraki bağlantıları. Haftanın konusu listesine girmezler.
+
 ## 4. SVG kuralları
 
 - `viewBox` tanımlı, sabit `width/height` yok. Sayfada `width: 100%` ile ölçeklenir.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <rect class="f-accent" x="24" y="70" width="240" height="30" opacity="0.16"/>
+  <rect class="f-accent" x="24" y="200" width="240" height="30" opacity="0.16"/>
+  <line class="s-accent" x1="24" y1="70" x2="264" y2="70" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <line class="s-accent" x1="24" y1="230" x2="264" y2="230" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <polyline class="s-line" points="24,170 58,120 84,140 118,84 150,150 182,214 214,176 240,196 264,150" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <line class="s-guide" x1="280" y1="40" x2="280" y2="280" stroke-width="1" stroke-dasharray="3 5"/>
+  <rect class="f-down" x="296" y="74" width="240" height="22" opacity="0.14"/>
+  <line class="s-guide" x1="296" y1="160" x2="536" y2="160" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <rect class="f-up" x="296" y="224" width="240" height="22" opacity="0.14"/>
+  <polyline class="s-line" points="296,230 330,190 352,206 384,120 410,150 440,96 470,170 500,140 536,186" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

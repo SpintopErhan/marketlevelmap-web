@@ -1,0 +1,7 @@
+# Cloudflare Pages redirects. The reading guide moved into the library (README "Pages").
+/tr/rehber /tr/kutuphane/siteyi-okumak/ 301
+/tr/rehber/ /tr/kutuphane/siteyi-okumak/ 301
+/tr/rehber/index.html /tr/kutuphane/siteyi-okumak/ 301
+/en/guide /en/library/reading-the-site/ 301
+/en/guide/ /en/library/reading-the-site/ 301
+/en/guide/index.html /en/library/reading-the-site/ 301
