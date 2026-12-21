@@ -26,7 +26,7 @@
       signIn: "Sign in", profile: "Your profile", newBoard: "New board", addTool: "Add tool", tools: "Tools", done: "Done", settings: "Board settings",
       toolsHint: "Press + to add a tool to this board: it appears at once. Move a card by ⠿ (or ← →) and choose its size on the card.", toolsHintOne: "Press + to add a tool to this board: it appears at once. Move a card up or down with ↑ ↓ on the card.",
       siteTools: "Site tools", flowTools: "Live flow panels", addThis: "Add to the board", onBoardRemove: "On the board: press to remove", panel: "Panel",
-      boardN: "Board {n}", firstBoard: "My board", mobileMark: "Mobile", pcMark: "PC",
+      boardN: "Board {n}", firstBoard: "My board", mobileMark: "Mobile", pcMark: "PC", onPc: "Shown on computers", onPhone: "Shown on phones",
       chart: "Analysis chart", chartDesc: "Candles with the zones of the asset's Critical Zones analysis and the live price.",
       table: "Market table", tableDesc: "Live prices with the 24-hour, week and month changes and the distance to the all-time high.",
       heat: "Market heat map", heatDesc: "Every asset by size and change: live, yesterday, last week, last month.",
@@ -66,7 +66,7 @@
       signIn: "Giriş yap", profile: "Profiliniz", newBoard: "Yeni pano", addTool: "Araç ekle", tools: "Araçlar", done: "Bitti", settings: "Pano ayarları",
       toolsHint: "+ ile aracı bu panoya ekleyin; hemen görünür. Kartı ⠿ ile (ya da ← →) taşıyın, boyutunu kartın üstünden seçin.", toolsHintOne: "+ ile aracı bu panoya ekleyin; hemen görünür. Kartı üstündeki ↑ ↓ ile yukarı ya da aşağı taşıyın.",
       siteTools: "Site araçları", flowTools: "Canlı akış panelleri", addThis: "Panoya ekle", onBoardRemove: "Panoda: kaldırmak için basın", panel: "Panel",
-      boardN: "Pano {n}", firstBoard: "Panom", mobileMark: "Mobil", pcMark: "PC",
+      boardN: "Pano {n}", firstBoard: "Panom", mobileMark: "Mobil", pcMark: "PC", onPc: "Bilgisayarda görünür", onPhone: "Telefonda görünür",
       chart: "Analiz grafiği", chartDesc: "Varlığın Kritik Bölgeler analizinin bölgeleriyle mumlar ve canlı fiyat.",
       table: "Piyasa tablosu", tableDesc: "Canlı fiyatlar; 24 saat, hafta ve ay değişimi, zirveye uzaklık.",
       heat: "Piyasa ısı haritası", heatDesc: "Tüm varlıklar büyüklük ve değişimle: canlı, dün, geçen hafta, geçen ay.",
@@ -110,6 +110,8 @@
   function uid() { return Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "a").padEnd(8, "a"); }
   var ICON = {
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    pc: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>',
     open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
   };
 
@@ -511,7 +513,12 @@
     list.forEach(function (b) {
       var tab = el("button", "bd-tab"); tab.type = "button"; tab.setAttribute("role", "tab"); tab.setAttribute("aria-selected", String(b.id === active));
       tab.appendChild(document.createTextNode(b.name));
-      if (b.mobile) tab.appendChild(el("span", "bd-mk", t.mobileMark));
+      // Where the board is shown: a computer and/or a phone icon.
+      var mk = el("span", "bd-mk"), on = [];
+      if (b.pc) { mk.insertAdjacentHTML("beforeend", ICON.pc); on.push(t.onPc); }
+      if (b.mobile) { mk.insertAdjacentHTML("beforeend", ICON.phone); on.push(t.onPhone); }
+      mk.title = on.join(" · "); tab.setAttribute("aria-label", b.name + " · " + on.join(", "));
+      tab.appendChild(mk);
       tab.addEventListener("click", function () { if (b.id !== active) open(b.id); });
       box.appendChild(tab);
     });
