@@ -1,7 +1,9 @@
 // Personal board rules (README "Personal board"), checked by /api/auth/board before a member's boards are stored;
 // assets/board.js applies the same rules on the page.
 export const BOARD_MAX = 5, BOARD_MAX_ITEMS = 24, BOARD_MAX_FLOWS = 3;
-const BOARD_TYPES = { chart: 1, table: 1, heat: 1, flow: 1 };
+const BOARD_TYPES = { chart: 1, table: 1, heat: 1, flow: 1, mctx: 1, etf: 1, stable: 1, fed: 1, events: 1, returns: 1 };
+// Tools a board holds once: the market table, the heat map and the site sections other than monthly returns.
+const BOARD_ONCE = { heat: 1, table: 1, mctx: 1, etf: 1, stable: 1, fed: 1, events: 1 };
 const BOARD_SIZE = /^[1-4]x[1-3]$/, BOARD_ID = /^[a-z0-9]{4,16}$/;
 export function boardProblem(data) {
   if (!data || data.v !== 1 || !Array.isArray(data.boards)) return "shape";
@@ -15,11 +17,12 @@ export function boardProblem(data) {
     if (!b.pc && !b.mobile) return "marks";
     if (b.mobile) mobile++;
     if (!Array.isArray(b.items) || b.items.length > BOARD_MAX_ITEMS) return "items";
-    let heat = 0;
+    const once = new Set();
     const here = new Set();
     for (const it of b.items) {
       if (!it || !BOARD_ID.test(String(it.id)) || !BOARD_TYPES[it.type] || !BOARD_SIZE.test(String(it.size)) || typeof it.cfg !== "object" || !it.cfg) return "item";
-      if (it.type === "heat" && ++heat > 1) return "heat";
+      if (BOARD_ONCE[it.type]) { if (once.has(it.type)) return it.type === "heat" ? "heat" : "once"; once.add(it.type); }
+      if (it.type === "returns" && !/^[A-Za-z0-9]{2,20}$/.test(String(it.cfg.asset || ""))) return "item";
       if (it.type === "flow") {
         // One card per panel of a flow (cfg.panel); a flow is an asset and market, whatever its panels.
         const asset = String(it.cfg.asset || ""), market = it.cfg.market === "futures" ? "futures" : "spot", panel = String(it.cfg.panel || "");

@@ -4,7 +4,7 @@
      the path the probabilities imply, and US inflation (CPI and core PCE, year on year).
    - [data-fed="line"] (home page): one line on the next meeting, linking to the card.
    The probabilities' positions: 0 = the current target range, each next one 25 bp higher (checked against CME
-   FedWatch, 28 Nov 2026). Descriptive only. Credit: SoSoValue (probabilities, inflation), FRED (target range). */
+   FedWatch, 28 Nov 2026). MLMWidgets.fed.mount(el) draws the card on the personal board. Descriptive only. Credit: SoSoValue (probabilities, inflation), FRED (target range). */
 (function () {
   "use strict";
   var W = {
@@ -161,16 +161,34 @@
     el.innerHTML = esc(t.next.replace("{d}", day(m.date)).replace(" ({c})", cur ? " ({c})" : "").replace("{r}", rangeOf(cur, k)).replace("{c}", change(k)).replace("{p}", pctTxt(m.probs[k]))) + ' · <a href="market-map#fed">' + esc(t.more) + "</a>";
     el.hidden = false;
   }
+  var own = [];
   function render() {
     document.querySelectorAll('[data-fed="card"]').forEach(renderCard);
     document.querySelectorAll('[data-fed="line"]').forEach(renderLine);
+    own.forEach(renderCard);
   }
-  var style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
-  if (!document.querySelector("[data-fed]")) return;
-  fetch("/api/fed").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && Array.isArray(d.meetings) && d.meetings.length) data = d; else failed = true;
-    render();
-    if (data && location.hash === "#fed") { var c = document.getElementById("fed"); if (c) c.scrollIntoView(); }
-  }).catch(function () { failed = true; render(); });
+  var asked = null;
+  function load() {
+    return asked || (asked = fetch("/api/fed").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && Array.isArray(d.meetings) && d.meetings.length) data = d; else failed = true;
+    }).catch(function () { failed = true; }).then(render));
+  }
+  var style = document.createElement("style");
+  style.textContent = CSS + ".fed-card.fed-in{margin:0;padding:0;background:none;container-type:inline-size}.fed-in>h2{display:none}" +
+    "@container (max-width:700px){.fed-in .fed-grid{grid-template-columns:minmax(0,1fr)}}";
+  document.head.appendChild(style);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  // MLMWidgets.fed.mount(el) (personal board): the card in el, without its own title (the board card has one).
+  window.MLMWidgets = window.MLMWidgets || {};
+  window.MLMWidgets.fed = {
+    mount: function (el) {
+      el.classList.add("fed-card", "fed-in"); own.push(el);
+      if (!data && !failed) el.innerHTML = '<p class="fed-sub">…</p>';
+      renderCard(el); load();
+      return { update: function () { renderCard(el); }, destroy: function () { own.splice(own.indexOf(el), 1); el.textContent = ""; el.classList.remove("fed-card", "fed-in"); } };
+    }
+  };
+  if (document.querySelector("[data-fed]")) load().then(function () {
+    if (data && location.hash === "#fed") { var c = document.getElementById("fed"); if (c) c.scrollIntoView(); }
+  });
 })();

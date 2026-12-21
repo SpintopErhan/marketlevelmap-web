@@ -15,13 +15,6 @@ main{padding:0 0 70px}
 .mm-sec{margin-top:36px;scroll-margin-top:16px}#harita{scroll-margin-top:16px}.mm-h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px}.wk-head{margin-top:0}
 .mm-more{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.mm-more:hover{text-decoration:underline}
 .mm-sec[hidden]{display:none}
-.etf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:800px){.etf-grid{grid-template-columns:minmax(0,1fr)}}
-.etf-box{padding:14px 16px;border-radius:14px;background:var(--panel);text-decoration:none;color:var(--fg);display:block}.etf-box:hover{outline:2px solid var(--accent);outline-offset:-2px}
-.etf-box h3{margin:0;font-size:14px}.etf-box .v{margin:6px 0 2px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.etf-box .s{color:var(--muted);font-size:12px}
-.etf-box .up{color:var(--up)}.etf-box .down{color:var(--down)}
-.etf-bars{display:flex;align-items:center;gap:4px;height:56px;margin-top:10px;position:relative}.etf-bars::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
-.etf-bars span{position:relative;flex:1;height:100%}.etf-bars i{position:absolute;left:0;right:0;border-radius:3px}.etf-bars small{position:absolute;bottom:-16px;left:0;right:0;text-align:center;color:var(--muted);font-size:10px}
-.etf-box .bars-pad{height:14px}
 #performans .page-head>.png-btn,#etf .page-head>.png-btn,#genel .page-head>.png-btn{align-self:flex-end}.pf-mode{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.pf-mode button{min-height:30px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:600 12px Inter,system-ui,sans-serif;cursor:pointer}.pf-mode button[aria-pressed=true]{background:var(--raise);color:var(--fg)}.pf-ctl{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-end}.pf-mode[hidden]{display:none}
 .pf-wrap{overflow-x:auto;border-radius:14px;background:var(--panel)}.pf{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 .pf th{padding:10px 12px;color:var(--muted);font-size:12px;font-weight:500;text-align:right;white-space:nowrap;cursor:pointer;user-select:none}.pf th:first-child{text-align:left;cursor:default}.pf th[aria-sort]{color:var(--fg)}

@@ -189,9 +189,8 @@
     else if (!on && timer) { clearInterval(timer); timer = null; }
   }
   function boot() {
-    var boxes = document.querySelectorAll("[data-mctx]");
     // The analysis card starts at once; the live flow panel waits for setActive.
-    active.page = [].some.call(boxes, function (b) { return b.dataset.mctx !== "panel"; });
+    active.page = pageOn();
     var l = document.getElementById("lang"); if (l) l.addEventListener("change", function () { setTimeout(render, 0); });
     window.addEventListener("storage", function (e) {
       if (e.key === SNAP) { var d = readSnap(SNAP, FRESH_MS); if (d) { data = d; render(); } }
@@ -200,6 +199,25 @@
     new MutationObserver(function () { render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     render(); sync();
   }
+  // MLMWidgets.mctx.mount(el) (personal board): a card in el, crypto beside macro and commodities when there is room.
+  var CSS = ".mctx-host{container-type:inline-size}.mctx-in{display:grid;gap:6px}.mctx-in.mctx-cols{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}" +
+    "@container (max-width:520px){.mctx-in.mctx-cols{grid-template-columns:minmax(0,1fr)}}.mctx-in .mctx-grp{display:grid;gap:6px;min-width:0}.mctx-in .mctx-grp .mctx-g:not(:first-child){margin-top:8px}.mctx-in>.mctx-src{grid-column:1 / -1}" +
+    ".mctx-in .mctx-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:baseline;padding:7px 9px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}" +
+    ".mctx-in .mctx-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.mctx-in a.mctx-l{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}" +
+    ".mctx-in .mctx-v{font-weight:700;font-variant-numeric:tabular-nums}.mctx-in .mctx-c{font-size:12px;min-width:50px;text-align:right}.mctx-in .up{color:var(--up)}.mctx-in .down{color:var(--down)}" +
+    ".mctx-in .mctx-g{margin:6px 0 0;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.mctx-in .mctx-g:first-child{margin-top:0}.mctx-in .mctx-gn{font-weight:400;text-transform:none;letter-spacing:0}" +
+    ".mctx-in .mctx-src{margin:2px 0 0;color:var(--muted);font-size:11px}";
+  function pageOn() { return [].some.call(document.querySelectorAll("[data-mctx]"), function (b) { return b.dataset.mctx !== "panel"; }); }
+  window.MLMWidgets = window.MLMWidgets || {};
+  window.MLMWidgets.mctx = {
+    mount: function (el) {
+      if (!document.getElementById("mctx-css")) { var st = document.createElement("style"); st.id = "mctx-css"; st.textContent = CSS; document.head.appendChild(st); }
+      var box = el.ownerDocument.createElement("div"); box.className = "mctx-card mctx-cols mctx-in"; box.dataset.mctx = "card"; box.dataset.mctxCols = "1";
+      el.classList.add("mctx-host"); el.appendChild(box);
+      active.page = true; render(); sync(); loadCorr();
+      return { update: render, destroy: function () { box.remove(); el.classList.remove("mctx-host"); active.page = pageOn(); sync(); } };
+    }
+  };
   window.MLMContext = { setActive: function (on) { active.panel = !!on; sync(); if (on && data) render(); }, _state: function () { return { data: data, timer: !!timer, active: active }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
