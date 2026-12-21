@@ -271,6 +271,9 @@ cache previews per link, so a link shared before a change keeps its old card for
   summary sentence, track, "Next week: …". The list is `content/library/weekly-topics.json` (page ids in week
   order from a Monday 00:00 UTC anchor; it repeats); `scripts/build-library.mjs` checks it and writes
   `assets/weekly-topics.json`, and the page picks the week in the browser (before the anchor: the first topic).
+  Its styles are in `assets/home.css` and the header, market table and topic-of-the-week scripts in `assets/home.js`
+  (21 Dec 2026; they were inline, and the HTML is downloaded in full on every visit: 21 → 5 KB compressed); the
+  small home chart script after `live-chart.js` stays inline.
 - `bulletin.html?asset=BTCUSDT&tf=4h` — analysis page: 1H/4H/1D chart, note, support/resistance zones,
   key levels and earlier analyses. A switch at the top chooses the discipline: Critical Zones (default) or
   Price Action (`&method=pa`, see "Price Action view").
