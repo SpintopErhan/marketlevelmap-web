@@ -293,7 +293,7 @@ cache previews per link, so a link shared before a change keeps its old card for
 Opened without an asset (the menu link), it shows the asset and market (spot/futures) looked at last in this browser
 (`localStorage` `mlm-flow-last`; BTC spot the first time).
 Members only: guests get a sign-in card and registered/pending accounts a profile link (admins count as members).
-The gate is in the page, because the data never passes through our server: `assets/flow.js` opens the exchanges'
+The gate is in the page, because the data never passes through our server: the page's script opens the exchanges'
 public spot WebSockets in the visitor's browser, and nothing is stored or recorded. The session starts when the
 page opens and keeps running in a background tab. Browsers slow background timers (Chrome and Opera to once a
 minute), but WebSocket messages keep arriving, so each message drives a once-a-second tick (heatmap column, the zone
@@ -308,7 +308,17 @@ the liquidation map and the scanner panels skip their redraws off screen the sam
 10 ms at the top of the page and 40 ms with the order book, CVD, depth and Time & Sales on screen. The order book and
 Time & Sales then touch the page only where something changed (each row remembers what it shows; the book's rows
 and its ±50 bp balance come from one pass over the venues' books, and the card height comes from a ResizeObserver,
-so a redraw never forces a layout): the order book fell from 18 to 5 ms a second and the same view to about 34 ms. A tab
+so a redraw never forces a layout): the order book fell from 18 to 5 ms a second and the same view to about 34 ms.
+
+**Source files (21 Dec 2026).** The page's code lives in `src/flow/`, one file per part (venues, session data, each
+panel, the scheduler, the lifecycle, the board), joined in name order into one closure by
+`scripts/build-flow.mjs` (`npm run flow` in `scripts/`). A file named `*.spot.js` goes only into
+`assets/flow-spot.js`, `*.futures.js` only into `assets/flow-futures.js`, every other file into both, so a spot
+visitor never downloads the futures venues, liquidation map, funding/open-interest and long/short panels, and a
+futures visitor never the spot venues and the Coinbase premium. The build writes the outputs' hashes into
+`flow.html`, whose inline loader picks the script with the same rule as the code (the market in the URL, or with no
+asset in it the market looked at last). Edit `src/flow/`, never the outputs; CI runs `build-flow.mjs --check`. The
+`flow.js` names in this section (`setupBoard`, `HELP`, …) are in those files. A tab
 the browser freezes or discards (memory/energy saver) stops; keep the site active in the browser's settings or the
 page in its own unminimised window.
 
