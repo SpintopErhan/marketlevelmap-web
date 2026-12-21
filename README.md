@@ -321,6 +321,15 @@ before, each of the 13 hand-written pages carried its own copy):
 - **Library and About/Privacy/Risk/Terms pages:** `build-library.mjs` uses the same menu list in one language per page.
 - A new menu link: add it in `site-shell.mjs`, run `build-pages.mjs` and `build-library.mjs`, commit the pages. CI
   runs `build-pages.mjs --check`.
+
+## Page styles
+
+Each hand-written page's own styles are in `assets/<page>.css` (21 Dec 2026; they were a `<style>` block in the page,
+downloaded again on every visit since the HTML is not cached): `account`, `admin`, `archive`, `etf`, `flow` (22 KB),
+`market-map`, `members`, `messages`, `multi`, `returns`, `weekly-events`; the home and analysis pages already had
+`home.css` and `bulletin.css`. The link sits right after `site.css`, where the block was, so the order is the same;
+its `?v=` is the first 8 hex of the file's sha256 (update it when the file changes). Left inline: the one-line
+`html.embed` rule of the embeddable pages and `offline.html` (the service worker's offline page has no network).
 - Reading guide (21 Dec 2026): a library category, "Siteyi okumak" / "Reading the site"
   (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": seven pages
   (the analysis chart's two views, how to read a zone, key levels and timeframes, a chart in five steps, real
