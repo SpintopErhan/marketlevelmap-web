@@ -12,19 +12,11 @@ var early=window.MLMEarly&&window.MLMEarly.asset===asset&&!q.get("at")?window.ML
 /* Live order flow (README "Live order flow"): crypto assets only; the page itself is members only. */
 (function(){var f=document.getElementById("flow-link");if(f&&/USDT$/.test(asset)){f.href="flow?asset="+encodeURIComponent(asset);f.hidden=false}})();
 function applyLanguage(value){
-  var t=copy[value]||copy.en;document.documentElement.lang=value;document.title=asset+" · "+t.title;
+  var t=copy[value]||copy.en;document.title=asset+" · "+t.title;
   document.querySelectorAll("[data-i18n]").forEach(function(el){if(t[el.dataset.i18n])el.textContent=t[el.dataset.i18n]});
-  document.querySelectorAll("[data-tr]").forEach(function(el){if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=value==="tr"?el.dataset.tr:el.dataset.en});
-  document.querySelectorAll("[data-href-tr]").forEach(function(el){if(!el.dataset.hrefEn)el.dataset.hrefEn=el.getAttribute("href");el.setAttribute("href",value==="tr"?el.dataset.hrefTr:el.dataset.hrefEn)});
-  document.querySelectorAll("[data-label-tr]").forEach(function(el){if(!el.dataset.labelEn)el.dataset.labelEn=el.getAttribute("aria-label");var l=value==="tr"?el.dataset.labelTr:el.dataset.labelEn;el.setAttribute("aria-label",l);el.title=l});
-  try{localStorage.setItem("mlm-lang",value)}catch(e){}
+  MLMPage.lang(value);
 }
-var lang=document.getElementById("lang"),savedLang;try{savedLang=localStorage.getItem("mlm-lang")}catch(e){}
-lang.value=savedLang==="tr"?"tr":"en";applyLanguage(lang.value);lang.addEventListener("change",function(){applyLanguage(this.value)});
-var toggle=document.getElementById("theme-toggle");
-function dark(){return document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
-function syncTheme(){var d=dark();toggle.setAttribute("aria-pressed",String(d));toggle.setAttribute("aria-label",d?"Switch to light theme":"Switch to dark theme")}
-toggle.addEventListener("click",function(){document.documentElement.dataset.theme=dark()?"light":"dark";try{localStorage.setItem("mlm-theme",document.documentElement.dataset.theme)}catch(e){}syncTheme()});syncTheme();
+var lang=MLMPage.init(applyLanguage);
 // Full-resolution PNG viewer: no download and no preview-image substitution.
 var zoomDialog=document.getElementById("chart-zoom"),zoomImage=document.getElementById("zoom-image");
 var zoomScroller=zoomDialog.querySelector(".zoom-scroll"),zoomScale=1,zoomMinScale=0.1,zoomGesture=null,zoomOpener=null;
