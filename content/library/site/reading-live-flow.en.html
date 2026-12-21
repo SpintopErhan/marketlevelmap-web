@@ -1,0 +1,219 @@
+<section id="what-it-is">
+  <h2>What is the live flow?</h2>
+  <p>The analysis page shows where price reacted in the past. The live flow shows what is happening <b>now</b>: how much is waiting at which price on the exchanges, and who is buying or selling with market orders. The aim is to see how a <a href="/en/library/how-to-read-a-zone/">Critical Zone</a> is met when price reaches it.</p>
+  <ul class="bullets">
+    <li><b>Members only.</b> Open it from “Live flow” in the menu or the link on the analysis page.</li>
+    <li><b>The data is gathered in your browser.</b> The page connects your browser to the exchanges’ public feeds; nothing is stored or sent to us.</li>
+    <li><b>It builds up from the moment the page opens.</b> The heatmap, the order book and the trade list start empty. Price, CVD and the volume profile are filled at once from the exchanges’ last 60 one-minute candles; on the heatmap that part shows as a dashed price line.</li>
+    <li>The tab keeps running in the background and draws when you come back. If the browser’s memory or energy saver freezes the tab, the flow stops.</li>
+  </ul>
+</section>
+
+<section id="the-top">
+  <h2>First the top: market, venues and context</h2>
+  <ul class="bullets">
+    <li><b>Spot | Futures:</b> the spot market or the USDT perpetual contracts. Switching starts a new session.</li>
+    <li><b>Venues:</b> Binance, OKX and Coinbase on spot, Binance, OKX and Bybit on futures, combined by default; one venue can be picked. A venue that does not list the asset is marked “not listed”.</li>
+    <li><b>Context bar:</b> whether price is inside an analysis zone, the nearest resistance above and support below. On spot the <a href="/en/library/coinbase-premium/">Coinbase premium</a>, on futures funding, open interest and the <a href="/en/library/spot-perp-basis/">basis</a> are here too.</li>
+    <li><b>Zone timeframe:</b> zones come from every timeframe together by default (“All”). Where zones of different timeframes overlap (e.g. 1D+1W) they are drawn stronger.</li>
+    <li><b>Layout:</b> “Edit layout” moves, resizes and hides panels. Each panel’s “?” opens a short explanation of it.</li>
+  </ul>
+</section>
+
+<section id="resting-orders">
+  <h2>Resting orders: heatmap, order book, depth</h2>
+  <p>Resting orders are buy and sell orders that have not traded yet. They show where price may slow down, but they are easily moved or cancelled. None of them shows direction on its own.</p>
+  <figure class="about-fig">
+  <svg role="img" aria-label="Liquidity heatmap sketch: ask and bid walls, an analysis zone, absorption and pulled-wall marks, big trades and the volume strip" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300">
+  <rect class="f-cz" x="20" y="150" width="580" height="34" opacity="0.14"/>
+  <line class="s-cz" x1="20" y1="150" x2="600" y2="150" stroke-width="1" stroke-dasharray="6 5"/><line class="s-cz" x1="20" y1="184" x2="600" y2="184" stroke-width="1" stroke-dasharray="6 5"/>
+  <rect class="f-down" x="20" y="26" width="58" height="10" opacity="0.06"/>
+  <rect class="f-down" x="136" y="26" width="58" height="10" opacity="0.10"/>
+  <rect class="f-down" x="194" y="26" width="58" height="10" opacity="0.05"/>
+  <rect class="f-down" x="310" y="26" width="58" height="10" opacity="0.09"/>
+  <rect class="f-down" x="368" y="26" width="58" height="10" opacity="0.05"/>
+  <rect class="f-down" x="542" y="26" width="58" height="10" opacity="0.07"/>
+  <rect class="f-down" x="194" y="38" width="58" height="10" opacity="0.16"/>
+  <rect class="f-down" x="252" y="38" width="58" height="10" opacity="0.14"/>
+  <rect class="f-down" x="310" y="38" width="58" height="10" opacity="0.06"/>
+  <rect class="f-down" x="368" y="38" width="58" height="10" opacity="0.08"/>
+  <rect class="f-down" x="484" y="38" width="58" height="10" opacity="0.11"/>
+  <rect class="f-down" x="20" y="50" width="58" height="10" opacity="0.11"/>
+  <rect class="f-down" x="78" y="50" width="58" height="10" opacity="0.05"/>
+  <rect class="f-down" x="136" y="50" width="58" height="10" opacity="0.12"/>
+  <rect class="f-down" x="252" y="50" width="58" height="10" opacity="0.11"/>
+  <rect class="f-down" x="368" y="50" width="58" height="10" opacity="0.14"/>
+  <rect class="f-down" x="484" y="50" width="58" height="10" opacity="0.11"/>
+  <rect class="f-down" x="136" y="62" width="58" height="10" opacity="0.16"/>
+  <rect class="f-down" x="194" y="62" width="58" height="10" opacity="0.09"/>
+  <rect class="f-down" x="310" y="62" width="58" height="10" opacity="0.10"/>
+  <rect class="f-down" x="368" y="62" width="58" height="10" opacity="0.12"/>
+  <rect class="f-down" x="20" y="74" width="58" height="10" opacity="0.12"/>
+  <rect class="f-down" x="484" y="74" width="58" height="10" opacity="0.12"/>
+  <rect class="f-down" x="136" y="86" width="58" height="10" opacity="0.09"/>
+  <rect class="f-down" x="252" y="86" width="58" height="10" opacity="0.10"/>
+  <rect class="f-down" x="310" y="86" width="58" height="10" opacity="0.05"/>
+  <rect class="f-down" x="368" y="86" width="58" height="10" opacity="0.13"/>
+  <rect class="f-down" x="426" y="86" width="58" height="10" opacity="0.07"/>
+  <rect class="f-down" x="484" y="86" width="58" height="10" opacity="0.14"/>
+  <rect class="f-down" x="542" y="86" width="58" height="10" opacity="0.09"/>
+  <rect class="f-down" x="252" y="98" width="58" height="10" opacity="0.09"/>
+  <rect class="f-down" x="310" y="98" width="58" height="10" opacity="0.15"/>
+  <rect class="f-down" x="426" y="98" width="58" height="10" opacity="0.06"/>
+  <rect class="f-down" x="484" y="98" width="58" height="10" opacity="0.07"/>
+  <rect class="f-down" x="78" y="110" width="58" height="10" opacity="0.04"/>
+  <rect class="f-down" x="194" y="110" width="58" height="10" opacity="0.11"/>
+  <rect class="f-down" x="542" y="110" width="58" height="10" opacity="0.15"/>
+  <rect class="f-up" x="194" y="122" width="58" height="10" opacity="0.09"/>
+  <rect class="f-up" x="252" y="122" width="58" height="10" opacity="0.12"/>
+  <rect class="f-up" x="310" y="122" width="58" height="10" opacity="0.05"/>
+  <rect class="f-up" x="368" y="122" width="58" height="10" opacity="0.06"/>
+  <rect class="f-up" x="426" y="122" width="58" height="10" opacity="0.05"/>
+  <rect class="f-up" x="484" y="122" width="58" height="10" opacity="0.06"/>
+  <rect class="f-up" x="542" y="122" width="58" height="10" opacity="0.08"/>
+  <rect class="f-up" x="20" y="134" width="58" height="10" opacity="0.14"/>
+  <rect class="f-up" x="136" y="134" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="194" y="134" width="58" height="10" opacity="0.08"/>
+  <rect class="f-up" x="252" y="134" width="58" height="10" opacity="0.14"/>
+  <rect class="f-up" x="484" y="134" width="58" height="10" opacity="0.05"/>
+  <rect class="f-up" x="542" y="134" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="78" y="146" width="58" height="10" opacity="0.04"/>
+  <rect class="f-up" x="252" y="146" width="58" height="10" opacity="0.11"/>
+  <rect class="f-up" x="310" y="146" width="58" height="10" opacity="0.10"/>
+  <rect class="f-up" x="542" y="146" width="58" height="10" opacity="0.08"/>
+  <rect class="f-up" x="20" y="158" width="58" height="10" opacity="0.13"/>
+  <rect class="f-up" x="194" y="158" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="20" y="170" width="58" height="10" opacity="0.10"/>
+  <rect class="f-up" x="78" y="170" width="58" height="10" opacity="0.04"/>
+  <rect class="f-up" x="136" y="170" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="194" y="170" width="58" height="10" opacity="0.12"/>
+  <rect class="f-up" x="542" y="170" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="20" y="182" width="58" height="10" opacity="0.06"/>
+  <rect class="f-up" x="78" y="182" width="58" height="10" opacity="0.11"/>
+  <rect class="f-up" x="426" y="182" width="58" height="10" opacity="0.12"/>
+  <rect class="f-up" x="136" y="194" width="58" height="10" opacity="0.13"/>
+  <rect class="f-up" x="194" y="194" width="58" height="10" opacity="0.14"/>
+  <rect class="f-up" x="310" y="194" width="58" height="10" opacity="0.09"/>
+  <rect class="f-up" x="484" y="194" width="58" height="10" opacity="0.06"/>
+  <rect class="f-up" x="542" y="194" width="58" height="10" opacity="0.15"/>
+  <rect class="f-up" x="78" y="206" width="58" height="10" opacity="0.14"/>
+  <rect class="f-up" x="252" y="206" width="58" height="10" opacity="0.11"/>
+  <rect class="f-up" x="310" y="206" width="58" height="10" opacity="0.04"/>
+  <rect class="f-up" x="194" y="218" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="252" y="218" width="58" height="10" opacity="0.07"/>
+  <rect class="f-up" x="368" y="218" width="58" height="10" opacity="0.09"/>
+  <rect class="f-up" x="426" y="218" width="58" height="10" opacity="0.15"/>
+  <rect class="f-up" x="484" y="218" width="58" height="10" opacity="0.09"/>
+  <rect class="f-up" x="368" y="230" width="58" height="10" opacity="0.09"/>
+  <rect class="f-up" x="426" y="230" width="58" height="10" opacity="0.04"/>
+  <rect class="f-up" x="542" y="230" width="58" height="10" opacity="0.10"/>
+  <rect class="f-up" x="136" y="242" width="58" height="10" opacity="0.10"/>
+  <rect class="f-up" x="310" y="242" width="58" height="10" opacity="0.11"/>
+  <rect class="f-up" x="368" y="242" width="58" height="10" opacity="0.07"/>
+  <rect class="f-down" x="20" y="62" width="380" height="10" opacity="0.75"/>
+  <rect class="f-up" x="20" y="170" width="580" height="10" opacity="0.8"/>
+  <rect class="f-up" x="140" y="218" width="460" height="10" opacity="0.45"/>
+  <polyline class="s-fg" fill="none" stroke-width="2" stroke-linejoin="round" points="20,110 80,104 120,122 160,118 200,140 240,150 280,166 320,168 360,160 400,100 420,88 460,120 500,150 540,166 580,140 600,132"/>
+  <path class="f-fg" d="M300 168 l6 7 l-6 7 l-6 -7 z"/>
+  <path class="f-fg" d="M540 168 l6 7 l-6 7 l-6 -7 z"/>
+  <path class="s-fg" d="M392 61 l12 12 M404 61 l-12 12" stroke-width="2"/>
+  <circle class="s-down" cx="240" cy="150" r="5" fill="none" stroke-width="2"/>
+  <circle class="s-up" cx="320" cy="168" r="7" fill="none" stroke-width="2"/>
+  <circle class="s-up" cx="420" cy="88" r="6" fill="none" stroke-width="2"/>
+  <circle class="s-up" cx="540" cy="166" r="8" fill="none" stroke-width="2"/>
+  <rect class="f-fg" x="634" y="26" width="6" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="632" y="38" width="8" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="630" y="50" width="10" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="628" y="62" width="12" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="622" y="74" width="18" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="618" y="86" width="22" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="614" y="98" width="26" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="610" y="110" width="30" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="616" y="122" width="24" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="606" y="134" width="34" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="600" y="146" width="40" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="594" y="158" width="46" height="10" opacity="0.55"/>
+  <rect class="f-fg" x="602" y="170" width="38" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="614" y="182" width="26" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="620" y="194" width="20" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="624" y="206" width="16" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="628" y="218" width="12" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="630" y="230" width="10" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="632" y="242" width="8" height="10" opacity="0.22"/>
+  <rect class="f-fg" x="634" y="254" width="6" height="10" opacity="0.22"/>
+  <line class="s-guide" x1="606" y1="20" x2="606" y2="260" stroke-width="1"/>
+  <text class="t-label" x="24" y="56" text-anchor="start" font-size="12">ask wall</text>
+  <text class="t-fg" x="410" y="56" text-anchor="start" font-size="12">× pulled wall</text>
+  <text class="t-cz" x="24" y="145" text-anchor="start" font-size="12">analysis zone (support)</text>
+  <text class="t-label" x="24" y="198" text-anchor="start" font-size="12">bid wall</text>
+  <text class="t-fg" x="300" y="200" text-anchor="middle" font-size="12">◆ absorption</text>
+  <text class="t-label" x="623" y="280" text-anchor="middle" font-size="12">volume</text>
+  <text class="t-label" x="310" y="286" text-anchor="middle" font-size="12">time →  ·  circles: big trades</text>
+</svg>
+  <figcaption>Heatmap sketch: price falls into a support zone where a bid wall sits. Trades hit the wall but it does not shrink (◆ absorption). Above, an ask wall vanishes without trading as price approaches (× pulled wall). The strip on the right shows how much traded at each price.</figcaption>
+  </figure>
+  <ul class="bullets">
+    <li><b><a href="/en/library/liquidity-heatmap/">Liquidity heatmap</a>:</b> price on the vertical axis, time on the horizontal; bright horizontal streaks are large resting orders (walls). A wall that melts slowly is being traded; one that vanishes suddenly may have been pulled. ◆ marks absorption (price leans on a wall, a lot trades into it, yet it does not shrink), × a pulled wall. Circles are big trades, squares (futures) liquidations. The coloured bands are analysis zones.</li>
+    <li><b>Wide range:</b> −/+ open the range beyond ±1%, up to ±35%, so orders far from the price show too. Far levels come only from venues that send deep books (on spot Coinbase, partly Binance). The line under the map gives how far each venue’s book reaches.</li>
+    <li><b>Volume strip and analysis chart:</b> the strip on the right shows, on the same price axis, how much traded at each price. The “Analysis chart” box draws the chosen timeframe’s candles faintly behind the map. The heatmap shows where orders wait now; the strip and the candles show where trading happened before.</li>
+    <li><b><a href="/en/library/order-book-and-liquidity/">Order book</a>:</b> sell orders above the price, buy orders below, grouped. Bold rows are walls; the coloured stripe on the left marks a level inside an analysis zone. The book balance is the buy and sell share within ±50 bp of the mid.</li>
+    <li><b>Depth:</b> buy and sell orders adding up away from the mid. A ±10 or ±25 bp ratio above 1 means the buy side is thicker nearby.</li>
+  </ul>
+</section>
+
+<section id="trades">
+  <h2>Trades: who is pushing?</h2>
+  <p>Resting orders show intent, trades show the result. The side that buys or sells with a market order is the “aggressive” side.</p>
+  <ul class="bullets">
+    <li><b>Time &amp; Sales:</b> every trade; green an aggressive buy, red an aggressive sell. Highlighted rows are trades far above that venue’s average size.</li>
+    <li><b><a href="/en/library/cvd/">CVD</a>:</b> aggressive buy volume minus aggressive sell volume, added up. Price and CVD rising together means buying backs the move. When they go opposite ways (divergence) one side is being met by the other’s orders; on its own that is not a reversal signal.</li>
+    <li><b>Spot vs perp CVD:</b> draws both CVDs together. Price rising on spot buying has real demand behind it; rising on perpetual buying alone rests on leveraged positions and can unwind faster.</li>
+    <li><b><a href="/en/library/volume-profile/">Session volume profile</a>:</b> how much traded at each price. The POC is the busiest level.</li>
+    <li><b><a href="/en/library/footprint-chart/">Footprint</a>:</b> splits each candle into price rows; volume sold with market orders on the left, bought on the right. It shows who dominated at which price inside a candle.</li>
+    <li><b><a href="/en/library/tpo-profile/">TPO profile</a>:</b> how long price spent at each level in today’s UTC session; the value area and the POC.</li>
+  </ul>
+</section>
+
+<section id="zone-flow">
+  <h2>Flow in the zone: how is the zone met?</h2>
+  <p>This panel is the page’s most direct link to the analysis. From the moment price enters a zone it counts the buys, sells and CVD inside the band and the orders resting on the zone’s side. After 30 seconds it writes a one-line summary: is buying lifting price, is selling being absorbed, is the flow balanced?</p>
+  <p>Example: at a support band, selling dominates yet price does not fall, so the selling is being absorbed inside the band. That <b>suggests the zone is holding but guarantees nothing</b>; a few minutes later the absorbing side can step away. The count resets when price leaves the band.</p>
+</section>
+
+<section id="futures-data">
+  <h2>Futures data: what is leverage doing?</h2>
+  <ul class="bullets">
+    <li><b><a href="/en/library/funding-rate/">Funding</a> and <a href="/en/library/open-interest/">open interest</a>:</b> funding, open interest and its session change per venue; after 5 minutes a short summary of the last 5. Open interest rising with price means new positions are opening; falling means the move comes from positions closing.</li>
+    <li><b><a href="/en/library/liquidations/">Liquidations</a>:</b> the forced closes the exchanges publish. They publish only part of them, so the totals are a floor.</li>
+    <li><b><a href="/en/library/long-short-ratio/">Long/short ratio</a> and basis:</b> the long and short share of accounts, and the perpetual price against the index price.</li>
+    <li><b><a href="/en/library/liquidation-map/">Liquidation map</a>:</b> an algorithm’s <b>probability estimate</b> of where open positions could be liquidated; not exchange data and not real positions.</li>
+    <li><b><a href="/en/library/options-data/">Options</a></b> (BTC and ETH): open interest by strike, max pain, put/call ratio and implied volatility.</li>
+  </ul>
+</section>
+
+<section id="scanner">
+  <h2>Scanner and big trades</h2>
+  <p>The <b>Scanner</b> panel lists every crypto asset: live price, whether it is inside or near a zone, the buy/sell share of the last 5 minutes; on futures funding and open interest. A row opens that asset’s live flow. The bell on a row alerts on this page when price enters or leaves a zone; it works only while the panel is shown. The <b>Big trades</b> panel lists trades far above each asset’s own average.</p>
+</section>
+
+<section id="reading-together">
+  <h2>Reading it together: as price nears a zone</h2>
+  <div class="aside"><h3>A short checklist</h3>
+  <ol>
+    <li><b>Zone:</b> in the context bar, which zone is price nearing, of which timeframe, and does it overlap other timeframes?</li>
+    <li><b>Orders:</b> is there a wall inside or just in front of the zone on the heatmap and the book? Does it stay as price approaches, or is it pulled (×)?</li>
+    <li><b>Trades:</b> when price enters, what does “Flow in the zone” say? Does CVD move with price? Is there absorption (◆) at the wall?</li>
+    <li><b>Leverage:</b> on futures, what are open interest and funding doing, and on which side are liquidations heavy?</li>
+    <li><b>The close:</b> the last word is the close on the analysis chart. The live flow is a snapshot; whether a zone broke is shown by the <a href="/en/library/why-the-candle-close-matters/">candle close</a>.</li>
+  </ol></div>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <ul class="bullets">
+    <li>The data comes from the exchanges; connections drop, a venue may be unreachable from some networks, data can be missing.</li>
+    <li>Resting orders can be cancelled; large walls can also be placed to mislead. The heatmap shows the order resting there now; it does not say price will stop there.</li>
+    <li>The page gathers data only while it is open; there is no order book for the hours before.</li>
+    <li>No panel is enough on its own to decide. The content is for information and is not investment advice (<a href="/en/risk-notice/">Risk notice</a>).</li>
+  </ul>
+</section>

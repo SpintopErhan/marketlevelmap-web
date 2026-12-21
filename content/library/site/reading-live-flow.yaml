@@ -1,0 +1,12 @@
+id: reading-live-flow
+kind: site
+order: 55
+updated: 2026-12-21
+tr:
+  slug: canli-akisi-okumak
+  name: "Canlı akışı okumak"
+  summary: "Canlı akış, borsalardaki bekleyen emirleri ve gerçekleşen işlemleri anlık gösterir. Bu sayfa panelleri sırayla anlatır ve en önemli soruya nasıl bakılacağını gösterir: fiyat bir analiz bölgesine geldiğinde nasıl karşılanıyor?"
+en:
+  slug: reading-the-live-flow
+  name: "Reading the live flow"
+  summary: "The live flow shows the exchanges' resting orders and trades as they happen. This page walks through the panels and shows how to look at the main question: how is price met when it reaches an analysis zone?"

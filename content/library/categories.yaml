@@ -9,12 +9,12 @@
     slug: siteyi-okumak
     name: Siteyi okumak
     singular: Site rehberi
-    summary: Sitedeki grafiklerde ne gördüğünüz ve onu hangi sırayla okuyacağınız; iki görünüm, bölgeler, anahtar seviyeler, beş adımlık kontrol listesi, gerçek örnekler ve kısa sözlük.
+    summary: Sitedeki grafiklerde ne gördüğünüz ve onu hangi sırayla okuyacağınız; iki görünüm, bölgeler, anahtar seviyeler, beş adımlık kontrol listesi, gerçek örnekler, canlı akışın okunması ve kısa sözlük.
   en:
     slug: reading-the-site
     name: Reading the site
     singular: Site guide
-    summary: What you see on the site's charts and in which order to read it; the two views, zones, key levels, a five-step checklist, real examples and a short glossary.
+    summary: What you see on the site's charts and in which order to read it; the two views, zones, key levels, a five-step checklist, real examples, reading the live flow and a short glossary.
 - kind: basics
   section: reading
   order: 10

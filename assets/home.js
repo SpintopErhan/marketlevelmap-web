@@ -151,7 +151,7 @@ if(marketRows&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
   function useLevels(sym,list,demo){var map={};(list||[]).forEach(function(l){if(l&&l.code&&Number(l.price)>0)map[String(l.code).toUpperCase()]=Number(l.price)});rows[sym].levels=map;if(demo)document.getElementById("table-demo").hidden=false;paint(sym)}
 
   // Every asset with candles is listed (README "Assets without analysis"); the published analyses mark which have one.
-  Promise.all([fetch("/api/publication",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),MarketUI.catalog()]).then(function(res){
+  Promise.all([window.MLMEarly&&MLMEarly.pub||fetch("/api/publication",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),MarketUI.catalog()]).then(function(res){
     var publication=res[0],cat=res[1]||{};
     var byAsset={};((publication&&publication.entries)||[]).forEach(function(e){var a=MarketUI.assetOf(e);if(/^[A-Z0-9]{2,20}$/.test(a)&&(e.image||e.report))(byAsset[a]||(byAsset[a]=[])).push(e)});
     Object.keys(cat).forEach(function(a){if(!byAsset[a])byAsset[a]=[]});
