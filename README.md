@@ -1309,6 +1309,14 @@ or timeframe) now sets all price scales back to fitting their data (`autoScale`)
 
 ## Analysis page loading
 
+**Page files (21 Dec 2026).** The page's styles, words and code are no longer inside `bulletin.html`:
+`assets/bulletin.css`, `assets/bulletin-words.js` (`copy`, EN/TR) and `assets/bulletin.js` (the page script; the
+"bulletin.html" names elsewhere in this README, such as `IND_PRO`, `isMember` or `shareText`, are in it). The HTML is
+served with `max-age=0` and no ETag, so it was downloaded in full on every visit (77 KB compressed, 253 KB raw); the
+files are cached like every other asset (four hours, then a 304 against their ETag). Now the page is 8 KB compressed
+on each visit and the 67 KB of styles, words and code come from the cache on later visits. Same order and timing as
+before: the stylesheet in the head, the two scripts where the inline ones were, at the end of the body.
+
 An inline script at the top of `bulletin.html` starts, before the page's scripts have loaded, the requests the page
 used to make one after another once they had run: `/api/publication`, every report of the asset in the address
 (as soon as the list is in) and the asset's `levels.json`. The page script takes the answers from `window.MLMEarly`.
