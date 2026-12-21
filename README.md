@@ -1311,13 +1311,9 @@ phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page b
   ETF flows), "Macro and calendar" (weekly events, Fed and inflation, stablecoins, ETF flows, market context) and
   "One asset" (with an asset list: analysis chart, CVD, order book, Time & Sales of its spot flow, monthly returns). A
   template adds its tools to the open board with the rules of "+"; what is already there or does not fit is named.
-- **"Add to my board" links** (`assets/board-add.js`, members only): a small link on the site's sections opens
-  `/board?add=<tool>&asset=&tf=&market=&panel=`; after the account's boards are in, a dialog asks which board (and,
-  for a live flow, which panels), adds the card with the rules of "+" and opens that board. Pages mark the sections with
-  `data-board-add` (settings from `data-board-<key>` or `data-board-<key>-from`): home (market table, heat map, next
-  events), analysis (the chart, asset and timeframe from the address), live flow (asset and market from its controls),
-  market map (market context, stablecoins, ETF flows, Fed), ETF flows, monthly returns (also inside the market map's
-  frame, opening the board in the whole window) and weekly events.
+- **Adding from an address:** `/board?add=<tool>&asset=&tf=&market=&panel=` asks which board (and, for a live flow,
+  which panels) and adds the card with the rules of "+". The "Add to my board" links on the site's pages were taken
+  out again (21 Dec 2026); nothing links here now.
 - **Phones:** one column; the move arrows become ↑ ↓, the size list and the drag handle are hidden, site section
   cards take their content's height (wide tables scroll sideways), and a card added from the tools sheet is scrolled
   to the top of the screen.
