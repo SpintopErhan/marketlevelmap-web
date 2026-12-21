@@ -250,7 +250,9 @@ The site is verified in Google Search Console (domain property) and `sitemap.xml
 
 ## Link previews
 
-`functions/_middleware.js` adds description, Open Graph and Twitter tags to every HTML page. Every page,
+`functions/_middleware.js` adds description, Open Graph and Twitter tags to every HTML page. It also answers 404 for
+repository files that are not part of the site (`README.md`, `scripts/`, `workers/`, `content/`, `research/`,
+`functions/`, and since 21 Dec 2026 `src/`, the flow and analysis script sources; the pages load the built files). Every page,
 analysis links included, previews the site image `assets/og-image.png` (logo only; linked with `?v=` so
 X/Telegram fetch a new version). Analysis links get a title and description for the shared chart, the same
 words as the page's share text: `/bulletin?asset=BTCUSDT&tf=1h` → "BTCUSDT 1H support and resistance zones ·
@@ -1542,7 +1544,8 @@ The chart repaints on every frame while it is panned or zoomed, so the code it c
 - The candle times list is rebuilt only when the candles change; event marks, zones and drawing tools reuse it.
 - Supertrend, VWAP, Parabolic SAR and Ichimoku draw only the points on screen (one point of margin each side);
   the dashed lagging line keeps its full length so its dashes do not move while panning.
-- The live price dot is placed during the chart's own paint, after the price axis has rescaled.
+- The live price dot is placed during the chart's own paint, after the price axis has rescaled; a 2 s fallback timer
+  (was 500 ms; skipped in a hidden tab) covers anything that does not repaint.
 - Live ticks of the forming candle redraw the indicators at most once a second.
 - `indicatorData()` (the indicator card) is computed once per candle list.
 

@@ -73,8 +73,9 @@ async function activeTimeframes(env, asset, priceAction = false) {
 }
 
 // Repository files that are not part of the site (documentation, build scripts, the Worker's source, library sources,
-// research notes, repository settings). Cloudflare Pages publishes the whole repository, so they are refused here.
-const PRIVATE_PATH = /^\/(readme\.md$|\.git|scripts(\/|$)|workers(\/|$)|content(\/|$)|research(\/|$)|functions(\/|$))/;
+// the live flow's and analysis page's script sources in src/ (the pages load the built assets/ files), research notes,
+// repository settings). Cloudflare Pages publishes the whole repository, so they are refused here.
+const PRIVATE_PATH = /^\/(readme\.md$|\.git|scripts(\/|$)|workers(\/|$)|content(\/|$)|research(\/|$)|functions(\/|$)|src(\/|$))/;
 export function isPrivatePath(pathname) {
   let path = pathname;
   try { path = decodeURIComponent(pathname); } catch (_) { /* keep it as sent */ }

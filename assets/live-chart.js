@@ -2032,7 +2032,8 @@ var LiveChart = (function () {
     // range-change event it read the old scale, sat off the candle after a zoom and jumped there up to half a second
     // later (seen as a flicker after pinch-zooming on phones).
     candles.attachPrimitive({ paneViews: function () { return [{ renderer: function () { return { draw: function () { placePulse(); } }; } }]; } });
-    pulseTimer = setInterval(placePulse, 500);
+    // The paint above places it whenever the chart redraws; this is only a slow fallback, skipped in a hidden tab.
+    pulseTimer = setInterval(function () { if (!document.hidden) placePulse(); }, 2000);
     var sized = 0, waitForSize = function () {
       if (touched || destroyed || sized++ > 20) return;
       if (chart.timeScale().width() > 0) { initialView(); return; }
