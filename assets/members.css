@@ -1,0 +1,29 @@
+/* members.html: this page's own styles (were inline; README "Page styles"). */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.5}
+button,select,input{font:inherit}button{color:inherit}
+main{padding:0 0 70px}[hidden]{display:none!important}
+.page-head{margin:34px 0 22px}.kicker{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent)}
+.page-head h1{margin:0;font-size:30px;letter-spacing:-.4px}.page-head p.lead{margin:8px 0 0;max-width:760px;color:var(--muted);font-size:15px}
+.ms-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ms-card{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ms-card.member{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.ms-card h2{margin:0 0 10px;font-size:17px}.ms-card h2 small{margin-left:8px;color:var(--muted);font-size:12px;font-weight:600}
+.ms-card ul{margin:0;padding:0;list-style:none}.ms-card li{position:relative;padding:7px 0 7px 22px;border-top:1px solid var(--line);font-size:14px}
+.ms-card li:first-child{border-top:0}.ms-card li:before{content:"";position:absolute;left:2px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.ms-card.member li:before{background:var(--accent)}
+.ms-steps{margin:26px 0 0}.ms-steps h2,.ms-tools h2{margin:0 0 4px;font-size:20px}.ms-steps>p,.ms-tools>p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.ms-steps ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.ms-steps li{counter-increment:s;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
+.ms-steps li:before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;margin-bottom:8px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700}
+.ms-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px}.ms-note{color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:10px;font-weight:700;text-decoration:none}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.ms-tools{margin:34px 0 0}
+.mb-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;gap:14px}
+.mb-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;text-decoration:none}
+.mb-card.big{grid-row:auto}.mb-card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.mb-body{padding:14px 18px 16px}.mb-body h3{margin:0 0 6px;font-size:16px}.mb-body p{margin:0;color:var(--muted);font-size:13.5px}
+.mb-sample{margin:10px 0 0;color:var(--muted);font-size:11px}
+@media(max-width:900px){.ms-cols,.mb-grid{grid-template-columns:minmax(0,1fr)}.mb-card.big{grid-row:auto}.ms-steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ms-steps ol{grid-template-columns:minmax(0,1fr)}}
