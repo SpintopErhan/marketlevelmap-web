@@ -1,0 +1,15 @@
+id: about
+tr:
+  path: /tr/hakkinda/
+  title: "MarketLevelMap Hakkında: veri tabanlı piyasa analizi"
+  description: "MarketLevelMap nedir? Piyasa grafiklerinde fiyatın tepki verdiği bölgeleri kurallarla ölçen veri tabanlı analiz: yaklaşım, sunulanlar, üyelik ve analiz zamanı."
+  eyebrow: "MarketLevelMap Hakkında"
+  name: "Grafiğin haritası."
+  lead: "Fiyat her gün yeni bir şey söylüyormuş gibi görünür. Oysa grafiğin büyük kısmı geçmişte zaten yazılmıştır: fiyatın durduğu, döndüğü, tereddüt ettiği yerler. MarketLevelMap bu yerleri tahmin etmez; **ölçer, tarihlendirir ve haritalar.**"
+en:
+  path: /en/about/
+  title: "About MarketLevelMap: data-driven market analysis"
+  description: "What is MarketLevelMap? Data-driven analysis that measures, by fixed rules, where price has reacted on the chart: the approach, what it offers, membership and analysis time."
+  eyebrow: "About MarketLevelMap"
+  name: "A map of the chart."
+  lead: "Price seems to say something new every day. Yet most of the chart was written long ago: the places where price stopped, turned and hesitated. MarketLevelMap does not predict those places; it **measures them, dates them and maps them.**"

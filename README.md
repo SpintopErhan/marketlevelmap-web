@@ -285,8 +285,14 @@ cache previews per link, so a link shared before a change keeps its old card for
 - `scanner.html` — forwards to `/flow` (the scanner is a panel of the live flow; see "Zone scanner").
 - `weekly-events.html` — this/next week's events. `archive.html` — placeholder until archives are published.
 - `tr/hakkinda/`, `en/about/` — About: what the site is and why (approach and engine steps, what it offers,
-  membership, analysis time, what it is not). Uses the library's type sizes and its sticky "On this page" card.
-  Edited by hand.
+  membership, analysis time, what it is not). `tr/gizlilik/`, `en/privacy/` — Privacy policy.
+  `tr/risk-bildirimi/`, `en/risk-notice/` — Information and Risk Notice (the same text as the notice window,
+  assets/disclaimer.js). Since 21 Dec 2026 all three are built by `scripts/build-library.mjs` from
+  `content/pages/<id>.yaml` (path, title, description, eyebrow, name, lead per language) and `<id>.<lang>.html` (the
+  body), with the library's page shell and "On this page" card but without the library menu. Edit those files, then
+  rebuild.
+- Header "About us" / "Hakkımızda" menu (every page, after Membership): About, Privacy, Risk notice and the X
+  account. On phones (≤ 520 px) only About shows in the link row; the footer keeps its links.
 - Reading guide (21 Dec 2026): a library category, "Siteyi okumak" / "Reading the site"
   (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": six pages
   (the analysis chart's two views, how to read a zone, key levels and timeframes, a chart in five steps, real
