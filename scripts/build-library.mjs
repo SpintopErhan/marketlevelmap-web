@@ -390,7 +390,7 @@ function crumbsFor(lang, category, last) {
   return list;
 }
 
-function page({ lang, path, alternates, title, description, body, jsonLd, crumbs, info = false }) {
+function page({ lang, path, alternates, title, description, body, jsonLd, crumbs, info = false, nav = "" }) {
   const w = WORDS[lang];
   const canonical = ORIGIN + path;
   const other = lang === "tr" ? "en" : "tr";
@@ -415,7 +415,7 @@ function page({ lang, path, alternates, title, description, body, jsonLd, crumbs
   ].join("\n");
   const header = staticHeader({ lang, path, library: !info, alternates, languageLabel: w.language, asset });
   const footer = staticFooter({ footnote: w.footer, riskNotice: w.riskNotice });
-  return `<!doctype html>\n${GENERATED}\n<html lang="${lang}"><head>\n${head}\n</head><body>\n${header}\n<main class="shell lib"><div class="lib-layout${info ? " no-nav" : ""}">\n${info ? "" : libNav(lang, path)}\n<div class="lib-main">\n${body}\n</div></div></main>\n${footer}\n</body></html>\n`;
+  return `<!doctype html>\n${GENERATED}\n<html lang="${lang}"><head>\n${head}\n</head><body>\n${header}\n<main class="shell lib"><div class="lib-layout">\n${nav || libNav(lang, path)}\n<div class="lib-main">\n${body}\n</div></div></main>\n${footer}\n</body></html>\n`;
 }
 
 // ---------------------------------------------------------------- pieces
@@ -705,18 +705,29 @@ const infoPages = readdirSync(PAGES).filter((n) => n.endsWith(".yaml")).sort().m
 for (const [key, paths] of Object.entries(INFO)) for (const lang of LANGS) if (!infoPages.some((p) => p[lang]?.path === paths[lang])) fail("content/pages", `no page for ${key} (${paths[lang]})`);
 if (errors.length) { console.error(`Build failed:\n  ${errors.join("\n  ")}`); process.exit(1); }
 
+// The left menu of the About, Privacy, Risk notice and Terms pages, in the library's style: the four pages as its groups,
+// the page being read open with its headings under it (they were an "On this page" card on the right).
+function infoNav(lang, path, toc) {
+  const title = ABOUT[lang];
+  const groups = ABOUT.items.map((i) => {
+    const here = i.path[lang] === path;
+    const list = here && toc.length ? `<ul>${toc.map((x) => `<li><a href="#${esc(x.id)}">${esc(x.text)}</a></li>`).join("")}</ul>` : "";
+    return `<div class="nav-group${here ? " open" : ""}"><div class="nav-cat-row"><a class="nav-cat" href="${esc(i.path[lang])}"${here ? ' aria-current="page"' : ""}>${esc(i[lang])}</a></div>${list}</div>`;
+  }).join("");
+  return `<details class="lib-nav info-nav"><summary>${esc(title)}</summary><nav aria-label="${esc(title)}"><p class="nav-section">${esc(title)}</p>${groups}</nav></details>`;
+}
+
 function infoPage(p, lang) {
-  const w = WORDS[lang], t = p[lang], other = lang === "tr" ? "en" : "tr";
+  const t = p[lang], other = lang === "tr" ? "en" : "tr";
   const { html, toc } = docToc(t.html);
-  const body = `<div class="lib-grid"><article class="pattern concept doc info">
+  const body = `<div class="lib-grid info-grid"><article class="pattern concept doc info">
 <div class="pattern-head"><p class="eyebrow">${esc(t.eyebrow)}</p><h1>${esc(t.name)}</h1><p class="summary">${inline(t.lead)}</p></div>
 <div class="doc-body">
 ${html}
 </div>
-</article>
-<aside class="side">${toc.length ? `<nav class="side-card toc" aria-label="${esc(w.onThisPage)}"><p class="eyebrow">${w.onThisPage}</p><ul>${toc.map((x) => `<li><a href="#${esc(x.id)}">${esc(x.text)}</a></li>`).join("")}</ul></nav>` : ""}</aside></div>`;
+</article></div>`;
   return page({
-    lang, body, info: true, path: t.path, title: t.title, description: t.description,
+    lang, body, info: true, nav: infoNav(lang, t.path, toc), path: t.path, title: t.title, description: t.description,
     alternates: { [lang]: t.path, [other]: p[other].path },
     jsonLd: { "@context": "https://schema.org", "@type": "WebPage", name: t.name, description: t.description, url: ORIGIN + t.path, inLanguage: lang },
   });

@@ -299,8 +299,9 @@ cache previews per link, so a link shared before a change keeps its old card for
   output carries certainty, data comes from third parties, explanations are compiled from public sources, not
   advice, everything is free (membership is the only condition), no payment is ever asked. Since 21 Dec 2026 all four are built by `scripts/build-library.mjs` from
   `content/pages/<id>.yaml` (path, title, description, eyebrow, name, lead per language) and `<id>.<lang>.html` (the
-  body), with the library's page shell and "On this page" card but without the library menu. Edit those files, then
-  rebuild.
+  body), with the library's page shell. Their left menu, in the library's style, lists the four pages, the one being read
+  open with its headings under it (21 Dec 2026; the headings were an "On this page" card on the right). Edit those
+  files, then rebuild.
 - Header "About us" / "Hakkımızda" menu (every page, after Membership): About, Privacy, Risk notice, Terms of use
   and the X account. On phones (≤ 520 px) only About shows in the link row; the footer keeps its links.
 
