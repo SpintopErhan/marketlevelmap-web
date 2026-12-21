@@ -6,7 +6,7 @@
 // Two requests from the SoSoValue minute budget shared with the ETF flows (`reserve`), stored in D1 (snapshots, key
 // "stablecoins:v1"), refreshed in the background when older than 6 hours (10 minutes after a failed try, a minute
 // while nothing was ever loaded). The last row of a day can still change until SoSoValue settles it.
-import { readSnapshot, writeSnapshot } from "./weekly.js";
+import { readSnapshot, writeSnapshot } from "../_shared/snapshots.js";
 import { reserve } from "./etf-flows.js";
 
 const API = "https://openapi.sosovalue.com/openapi/v1/analyses/";

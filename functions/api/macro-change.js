@@ -7,7 +7,7 @@
 // - month: against the open of this month's first session.
 // The yield's change is in basis points (changeBp). Answer: { at, macro: { dxy: { close, date, day, week, month } |
 // null, … } }, each change a number or null; cached 5 minutes at the edge. A source that fails leaves its item null.
-import { MACRO, YAHOO_HEADERS } from "./weekly.js";
+import { MACRO, YAHOO_HEADERS } from "../_shared/snapshots.js";
 
 const CACHE_SECONDS = 300;
 const DAY = 86400;

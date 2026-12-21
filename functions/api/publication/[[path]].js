@@ -1,5 +1,5 @@
 import { viewerAccess, isOpenEntry, guestReport } from "../auth/[[path]].js";
-import { readSnapshot, writeSnapshot } from "../weekly.js";
+import { readSnapshot, writeSnapshot } from "../../_shared/snapshots.js";
 
 const ACTIVE_POINTER_KEY = "site-publication/active.json";
 

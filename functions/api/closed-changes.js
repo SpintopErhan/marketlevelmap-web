@@ -15,7 +15,7 @@
 // Answer: { at, periods: { day: {from, to}, week: {from, to, isoWeek}, month: {from, to} } (ISO dates, `to`
 // exclusive), assets: { PAIR: { day, week, month, source? } }, macro: { dxy: { day, week, month, dayDate } … } }.
 // Kept at the edge until the next UTC midnight once every value is there, else 2 minutes.
-import { MACRO } from "./weekly.js";
+import { MACRO } from "../_shared/snapshots.js";
 import { yahooDaily, weekOf, monthOf } from "./macro-change.js";
 
 const CANDLES = "https://data.marketlevelmap.com/candles/";

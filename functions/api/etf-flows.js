@@ -9,7 +9,7 @@
 // Worker needed). The totals cost one request; the funds 2 + one per fund (BTC: about a dozen) and are refreshed only
 // for the one-asset answer. SoSoValue allows 20 requests a minute and 100,000 a month per key, so every refresh first
 // takes its requests from a shared minute budget (`etf:v1:rate`); what does not fit waits for a later visitor.
-import { readSnapshot, writeSnapshot } from "./weekly.js";
+import { readSnapshot, writeSnapshot } from "../_shared/snapshots.js";
 
 const API = "https://openapi.sosovalue.com/openapi/v1";
 export const ASSETS = ["BTC", "ETH", "SOL", "XRP", "LTC", "HBAR", "DOGE", "LINK", "AVAX", "DOT"];

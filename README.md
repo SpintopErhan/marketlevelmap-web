@@ -34,7 +34,7 @@ history whatever method made them.
 
 - Browser: `MarketUI.methodOf(entry)` reads `mark` first, then the prefix, then the old guess.
 - Server: `markOf(entry)` (`functions/api/auth/[[path]].js`) is used by the link previews (`functions/_middleware.js`),
-  the weekly outlook's Critical Zones 1D (`functions/api/weekly.js`) and the admin social plan (which before took only
+  the weekly outlook's Critical Zones 1D (removed 21 Dec 2026) and the admin social plan (which before took only
   the exact prefixes "cz" and "pa", so CZ_SHORT / CZ_MIN charts were left out).
 - `/api/publication` and `/api/archive` pass `mark` through when an entry has it.
 - The analysis page's archive list marks two records of the same close by chart (mark, asset, timeframe), not by
@@ -108,7 +108,7 @@ the jobs below. Nothing here is built yet.
   are not planned now (if wanted later: from Binance in the browser, no Worker).
 - **Fallback rule for every job:** the site reads what the Worker prepared; when it is missing or too old, it does
   what it does today (asks the source itself). A stopped Worker must never break anything that works now.
-- Storage: D1 `USERS_DB`, the `snapshots` table `/api/weekly` already uses (one row per key, JSON + time).
+- Storage: D1 `USERS_DB`, the `snapshots` table (`functions/_shared/snapshots.js`; one row per key, JSON + time).
 
 **Jobs, in this order**
 1. **Health watch** (with the alarms). Every few minutes: the homepage, the analysis page, `/api/publication`,
@@ -121,8 +121,7 @@ the jobs below. Nothing here is built yet.
    against 0.6 s cached, measured 19 Nov), and CoinGecko's free tier refuses frequent requests.
 3. **BTC correlation and monthly returns** (right after): Yahoo every few hours into snapshots; `/api/correlation`
    and `/api/monthly` read them (the monthly page downloads 11 years of closes per location today).
-4. **Weekly outlook** (right after): rebuild the `/api/weekly` snapshot after each weekly close and after a candle
-   upload is noticed, so no visitor triggers the rebuild.
+4. **Weekly outlook**: dropped (the endpoint was removed on 21 Dec 2026; no page used it).
 5. **Publication data** (measure first): notice a new `site-publication/active.json` within a minute and prepare
    the chart times; `/api/publication` took 0.8–1 s per call (19 Nov). Part of its answer depends on the viewer
    (member or guest), so not all of it can be prepared. Decide after measuring.
@@ -516,17 +515,8 @@ page in its own unminimised window.
 
 ## Flow summary
 
-2026-12-14: no longer on the analysis page (user); the script stays for other pages and the section below describes it.
-
-`assets/flow-mini.js`, on the analysis page of USDT assets for members (not in the admin desk embed): a card at the
-top of the side column with the last 5 min buy/sell share and the session CVD, funding and basis, liquidations of the
-last 15 min, the open-interest 1-hour change, a one-line "last 5 min: price, CVD" and a link to the live flow. One
-venue at a time, chosen on the card (Binance | OKX, remembered in `localStorage` `mlm-fm-venue`; switching closes the
-old sockets and starts over). Binance: spot `aggTrade`, USD-M `<sym>@markPrice@1s` and `<sym>@forceOrder`,
-`openInterestHist` (else its own minute samples of `/fapi/v1/openInterest`). OKX: one socket with spot `trades`, swap `funding-rate`, `mark-price`, `index-tickers` and
-`liquidation-orders` (sizes × `ctVal`), and `rubik/stat/contracts/open-interest-volume` (5-minute periods) for the
-1-hour change. When Binance sends no funding within 10 s, the card switches to OKX for that visit (the saved
-choice is kept). Read in the browser; nothing is stored.
+Removed (21 Dec 2026, code cleanup): the analysis page's live flow card (`assets/flow-mini.js`) was taken off the
+page on 14 Dec 2026 and the file deleted on 21 Dec; the live flow page (`/flow`) covers it.
 
 ## Zone scanner
 
@@ -776,47 +766,12 @@ range line says "· vs BTC". Kept in this browser (`mlm-heatmap-vsbtc`). The clo
 
 ## Weekly outlook
 
-the weekly outlook section of the market map page (`/market-map#haftalik`, formerly `weekly.html`) (README "Market heat map"). Data: `GET /api/weekly`
-(`functions/api/weekly.js`), one snapshot per week (Monday 00:00 UTC). The snapshot is stored in D1 (`USERS_DB`,
-table `snapshots`, key `weekly:<weekStart>:v2`) and kept at the edge for an hour once complete (every asset has
-**Outside-request limit (fixed 28 Nov 2026):** a Pages Function may make only about 50 outside requests (free plan),
-and each asset costs two or more (weekly candles, levels.json, sometimes an archive or OKX). With 33 assets the build
-ran out and the last assets showed "–" although their candles were there. Now one build fetches at most 12 assets;
-the others keep what the stored snapshot of the same week has (an asset with last week from the Binance candle files
-and levels from levels.json is final for the week), and last week's macro is kept once every item answered. An
-incomplete snapshot is rebuilt every two minutes, so the full outlook builds up within a few rebuilds.
-last week's candle and Yahoo answered). A visitor always gets the stored snapshot at once; when it is older than an
-hour (two minutes while incomplete) it is rebuilt in the background for the next visitor, so only the first request
-of a week waits for the build. Each source request gives up after a few seconds (Yahoo 3 s per host, candles 8 s);
-a source that does not answer leaves its item empty. Every analysed asset except PAXG:
-
-- **Last week** — open → close of the weekly candle that opened the Monday before (public candles,
-  `data.marketlevelmap.com/candles/<SYMBOL>/1w/latest.json`, else the newest 1W archive). If that candle is not
-  uploaded yet (the local program uploads now and then), the week comes from OKX's UTC weekly candle
-  (`/api/v5/market/candles?instId=<BASE>-USDT&bar=1Wutc`, closed and exactly that week; Cloudflare can reach OKX,
-  Binance refuses it) and is marked `lastWeek.source: "okx"`; the home card and the weekly page then say
-  "Source: OKX (the Binance candles are not uploaded yet)" (or which assets). Checked on 16 Nov 2026: OKX open/close
-  74,850.1 → 65,348.3, Binance 74,851.44 → 65,351.05, both −12.69 %. A snapshot with a week from OKX counts as
-  incomplete: it is not kept at the edge and is rebuilt every two minutes, so the Binance candles show within a few
-  minutes of their upload (the candle files themselves are cached up to five minutes). If OKX has no closed candle either, the asset shows "–"; an older week is
-  never used in its place.
-- **Levels and structure** — last week's close against the monthly open, yearly open and ATH: `keyLevels` of
-  `levels.json` (a level whose period began after the week closed is left out); until an asset's file has
-  them, its 1D Critical Zones report (`MO`, `YO`, `ATH` else `OATH`).
-- **Structure direction** (1D timeframe alignment) — `structure.state` of the 1W, 1D and 4H Price Action reports, with the analysis
-  page's rule (aligned / main trend with 4H against / conflict). Only these three states are public; the 4H
-  and 1W reports stay members-only.
-
-- **Macro and commodities** — last week's weekly candle (open → close) from Yahoo Finance: DXY, S&P 500 and Nasdaq
-  100 futures (`ES=F`, `NQ=F`), COMEX gold and silver futures (`GC=F`, `SI=F`), and the US 10-year yield (`^TNX`,
-  change in basis points). Their week is the Monday-to-Friday session (futures open on Sunday evening UTC); the bar
-  of the week before `weekStart` is used, never the current one. A symbol Yahoo does not answer for is `null` ("–").
-  `macro` in the response: `{dxy, us10y, spx, ndx, gold, silver}`.
-
-The page shows a heat map (BTC on top, then the usual market order) and one row per asset; under the heat map a
-"Macro and commodities" row of six tiles with its own colour scale (darkest at a 2 % week, 25 bp for the yield).
-"Download image" draws the same as a 1600×900 PNG (dark look, page language) for X. The home page's heat map shows
-the same six tiles in its macro block.
+Removed (21 Dec 2026, code cleanup): the weekly outlook (`GET /api/weekly`, `functions/api/weekly.js`) had no page
+calling it since the market map page took its place (`/weekly` redirects to `/market-map#ozet`, `functions/_middleware.js`).
+Its shared parts moved to `functions/_shared/snapshots.js`: `readSnapshot` / `writeSnapshot` (D1 `USERS_DB`, table
+`snapshots`, one JSON answer per key) and the macro list `MACRO` / `YAHOO_HEADERS`, used by the ETF flows, Fed, stablecoins,
+week summary, share check, closed changes, macro change and publication Functions. Old `weekly:*` rows in
+`snapshots` are no longer read.
 
 ## Assets without analysis
 
@@ -960,10 +915,6 @@ An asset that cannot be loaded hides the previous asset's figures and shows the 
   with the net flow alone (no net assets or value traded) and the cumulative inflow worked back from the oldest known
   day. `history` in the stored answer records the chart, first date, days added and the match. The page notes from
   which date net assets exist. The other eight assets have no such chart.
-- **Access check (admin only):** `GET /api/soso-probe?part=1|2|3` (`functions/api/soso-probe.js`) asks a fixed list of
-  SoSoValue endpoints (analysis charts, macro, treasuries, news, v3 stocks and perps; at most 12 requests a part, from
-  the same minute budget) and answers only the status, SoSoValue's code and message, row count, date range and field
-  names, never the data. Run the parts a minute apart while signed in as an admin.
 - **Storage:** D1 `snapshots`, key `etf:v1:<ASSET>`; days already fetched are kept and new ones merged in (a later
   value for a day replaces the earlier one), so the history grows past the 300 days one call returns. A visitor gets
   the stored copy at once; older than three hours it is refreshed in the background (no Worker needed); after a
@@ -1106,7 +1057,7 @@ keep probing Binance and switch back when it answers.
 `/api/prices` itself reads Binance's REST API, falling back to Coinbase (`stats` + daily candles for the
 opens); it always answers 200 with JSON and lists upstream status codes in `attempts` when it fell back.
 
-The old scrolling price strip is kept in `assets/price-strip.js` / `assets/price-strip.css` but no page loads it.
+The old scrolling price strip (`assets/price-strip.js` / `.css`) was deleted on 21 Dec 2026 (no page loaded it).
 
 ## Key levels on the analysis chart
 

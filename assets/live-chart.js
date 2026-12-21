@@ -2092,7 +2092,6 @@ var LiveChart = (function () {
       setCompareLive: function (price) { if (cmp && Number(price) > 0) { cmp.live = Number(price); if (forming) drawIndicatorsSoon(); } },
       // Zone bands (report zones, FVG, structure, Fibonacci) shown or not; the page turns them off while comparing.
       setZonesVisible: function (on) { zones.hidden = on === false; if (zones.hidden) { hideZoneTip(); closeZoneCard(); } if (zones.requestUpdate) zones.requestUpdate(); },
-      zonesVisible: function () { return !zones.hidden; },
       compareInfo: function () { return cmp ? { pair: cmp.pair, loaded: !!cmp.map } : null; },
       // US market session bands of the tokenized stocks on (default) or off.
       setSessions: function (on) { if (destroyed || showSessions === !!on) return; showSessions = !!on; paintSessions(); },
@@ -2129,7 +2128,6 @@ var LiveChart = (function () {
         try { return chart.takeScreenshot(true, false); }
         finally { chart.resize(w0, h0, true); chart.applyOptions({ autoSize: true }); }
       },
-      lastClosedAt: function () { var rows = allRows(), last = rows[rows.length - 1]; return new Date((last[0] + STEP[state.tf]) * 1000).toISOString(); },
       // The last closed candle as drawn (R2 or browser tail): open time (the chart's label) and close time.
       lastClosedCandle: function () {
         var rows = allRows(), last = rows[rows.length - 1];
@@ -2146,7 +2144,6 @@ var LiveChart = (function () {
         var n = Math.max(60, Number(span) || 120);
         chart.timeScale().setVisibleLogicalRange({ from: last - n, to: last + 4 });
       },
-      replaying: function () { return replayAt !== null; },
       // The side of a Critical Zone now ("support" | "resistance"), as the chart draws it; price: the live price.
       zoneSide: function (zone, price) {
         var bars = candles.data(), p = Number(price);
