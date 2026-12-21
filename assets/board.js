@@ -818,7 +818,7 @@
       }, del);
     });
   }
-  // ---- "Add to my board" links (assets/board-add.js on the site's pages): /board?add=<tool>&asset=&tf=&market=&panel=.
+  // ---- Adding from an address (no page links to it now): /board?add=<tool>&asset=&tf=&market=&panel=.
   // After the account's boards are in, a dialog asks which board (and, for a live flow without a panel, which
   // panels); the card is added with the rules of "+" and that board opens with the card outlined.
   function linkAdd() {
