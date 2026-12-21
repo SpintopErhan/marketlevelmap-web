@@ -2,30 +2,12 @@
   // Every panel is a card on a 4-column board (one unit = 360 px high). The visitor orders, sizes (within the sizes
   // that suit the panel) and hides panels; the layout is kept in localStorage per market. Holes stay holes (no
   // automatic packing), so the order is always the visitor's. Tablets use 2 columns, phones 1 (sizes ignored).
-  var PANELS = {
-    heat: { id: "c-heat", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] },
-    depth: { id: "c-depth", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    cvd: { id: "c-cvd", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    vp: { id: "c-vp", sizes: ["1x1", "1x2", "2x1"] },
-    liq: { id: "c-liq", sizes: ["1x1", "1x2", "2x1"], fut: true },
-    lmap: { id: "c-lmap", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"], fut: true },
-    book: { id: "c-book", sizes: ["1x1", "1x2", "2x2"] },
-    tape: { id: "c-tape", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    zf: { id: "c-zf", sizes: ["1x1", "1x2", "2x1"] },
-    fund: { id: "c-fund", sizes: ["2x1", "2x2", "4x1"], fut: true },
-    scan: { id: "c-scan", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] },
-    big: { id: "c-big", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    fp: { id: "c-fp", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2", "1x1", "1x2"] },
-    tpo: { id: "c-tpo", sizes: ["1x1", "1x2", "2x1", "2x2"] },
-    lsb: { id: "c-lsb", sizes: ["1x1", "1x2", "2x1", "2x2"], fut: true },
-    opt: { id: "c-opt", sizes: ["1x1", "1x2", "2x1", "2x2"] }
-  };
   var DEFAULTS = {
     spot: [["heat", "3x2"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["zf", "2x1"], ["big", "2x1"], ["scan", "4x1"], ["fp", "3x1"], ["tpo", "1x1"], ["opt", "2x1"]],
     futures: [["heat", "3x2"], ["vp", "1x1"], ["cvd", "1x1"], ["depth", "1x1"], ["tape", "1x1"], ["book", "1x1"], ["liq", "1x1"], ["zf", "1x1"], ["fund", "2x1"], ["scan", "2x2"], ["big", "2x2"], ["lmap", "4x2"], ["fp", "3x1"], ["tpo", "1x1"], ["lsb", "2x1"], ["opt", "2x1"]]
   };
   var layout = null, LKEY = "mlm-flow-layout-" + MARKET;
-  function panelKeys() { return Object.keys(PANELS).filter(function (k) { return !PANELS[k].fut || MARKET === "futures"; }); }
+  function panelKeys() { return PANEL_KEYS; }
   // v2: the heatmap is two rows high by default (its wide price range needs the height); a layout saved before that
   // with a one-row heatmap gets the second row once, and keeps whatever the visitor chooses after.
   var LAYOUT_V = 2;
@@ -34,26 +16,26 @@
     var l = null; try { l = JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) {}
     var keys = panelKeys(), seen = {}, out = { v: LAYOUT_V, items: [], hidden: [] };
     if (l && Array.isArray(l.items)) {
-      l.items.forEach(function (x) { if (x && keys.indexOf(x.k) > -1 && !seen[x.k]) { seen[x.k] = 1; out.items.push({ k: x.k, s: PANELS[x.k].sizes.indexOf(x.s) > -1 ? x.s : defSize(x.k) }); } });
+      l.items.forEach(function (x) { if (x && keys.indexOf(x.k) > -1 && !seen[x.k]) { seen[x.k] = 1; out.items.push({ k: x.k, s: PANEL[x.k].sizes.indexOf(x.s) > -1 ? x.s : defSize(x.k) }); } });
       (l.hidden || []).forEach(function (k) { if (keys.indexOf(k) > -1 && !seen[k]) { seen[k] = 1; out.hidden.push(k); } });
     } else return defaultLayout();
     keys.forEach(function (k) { if (!seen[k]) out.items.push({ k: k, s: defSize(k) }); }); // panels added in a later version
     if ((l.v || 1) < 2) out.items.forEach(function (x) { if (x.k === "heat" && /x1$/.test(x.s)) x.s = x.s.replace(/x1$/, "x2"); });
     return out;
   }
-  function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANELS[k].sizes[0]; }
+  function defSize(k) { var d = DEFAULTS[MARKET].filter(function (x) { return x[0] === k; })[0]; return d ? d[1] : PANEL[k].sizes[0]; }
   function saveLayout() { try { localStorage.setItem(LKEY, JSON.stringify(layout)); } catch (e) {} }
   function boardCols() { return matchMedia("(min-width: 1101px)").matches ? 4 : matchMedia("(min-width: 641px)").matches ? 2 : 1; }
   function applyLayout() {
     var board = $("fl-board"), cols = boardCols();
     board.classList.toggle("one", cols === 1);
     layout.items.forEach(function (it) {
-      var c = $(PANELS[it.k].id), wh = it.s.split("x"), wv = +wh[0], hv = +wh[1];
+      var c = $(PANEL[it.k].card), wh = it.s.split("x"), wv = +wh[0], hv = +wh[1];
       board.appendChild(c); c.hidden = false;
       c.style.gridColumn = "span " + Math.min(wv, cols); c.style.gridRow = cols === 1 ? "auto" : "span " + hv;
       var sel = c.querySelector(".ed select"); if (sel) sel.value = it.s;
     });
-    layout.hidden.forEach(function (k) { var c = $(PANELS[k].id); board.appendChild(c); c.hidden = true; });
+    layout.hidden.forEach(function (k) { var c = $(PANEL[k].card); board.appendChild(c); c.hidden = true; });
     renderEditBar(); watchCards(); dirty = true;
     // Hidden panels listen to nothing: the scanner opens its feeds only for the panels shown.
     if (window.MLMScanner && MLMScanner.setActive) MLMScanner.setActive(layout.hidden.indexOf("scan") < 0, layout.hidden.indexOf("big") < 0);
@@ -72,17 +54,17 @@
       box.appendChild(b);
     });
   }
-  function panelName(k) { var c = $(PANELS[k].id), sp = c && c.querySelector("h2>span:first-child"); return sp ? sp.textContent.trim() : k; }
+  function panelName(k) { var c = $(PANEL[k].card), sp = c && c.querySelector("h2>span:first-child"); return sp ? sp.textContent.trim() : k; }
   function setupBoard() {
     var board = document.createElement("div"); board.id = "fl-board"; board.className = "board";
     var anchor = $("c-heat"); anchor.parentNode.insertBefore(board, anchor);
     panelKeys().forEach(function (k) {
-      var c = $(PANELS[k].id); c.dataset.panel = k;
+      var c = $(PANEL[k].card); c.dataset.panel = k;
       // Edit tools (shown only in edit mode): drag handle, size, earlier/later, hide.
       var ed = document.createElement("div"); ed.className = "ed";
       ed.innerHTML = '<span class="grip" draggable="true" title="⠿">⠿</span><select></select><button type="button" data-d="-1">↑</button><button type="button" data-d="1">↓</button><button type="button" data-x="1">×</button>';
       var sel = ed.querySelector("select");
-      PANELS[k].sizes.forEach(function (sz) { var o = document.createElement("option"); o.value = sz; o.textContent = sz.replace("x", "×"); sel.appendChild(o); });
+      PANEL[k].sizes.forEach(function (sz) { var o = document.createElement("option"); o.value = sz; o.textContent = sz.replace("x", "×"); sel.appendChild(o); });
       sel.addEventListener("change", function () { layout.items.forEach(function (it) { if (it.k === k) it.s = sel.value; }); saveLayout(); applyLayout(); });
       ed.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;

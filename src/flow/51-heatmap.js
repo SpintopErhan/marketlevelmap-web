@@ -342,3 +342,4 @@
   }
 
 
+  panel("heat", { card: "c-heat", sizes: ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"], help: "heat", lib: ["heatmap"] });

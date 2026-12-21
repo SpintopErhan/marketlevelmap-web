@@ -39,3 +39,4 @@
     else read.textContent = (dp < -0.0003 ? t.zfDnDn : t.zfDnFlat) + move;
   }
 
+  panel("zf", { card: "c-zf", sizes: ["1x1", "1x2", "2x1"], jobs: [[500, renderZoneFlow]], help: "zf" });

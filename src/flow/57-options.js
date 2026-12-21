@@ -97,3 +97,4 @@
     live.lastChild.textContent = paused ? t.paused : any ? t.live : t.connecting;
   }
 
+  panel("opt", { card: "c-opt", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[4000, renderOpt]], help: "opt", lib: ["options"] });

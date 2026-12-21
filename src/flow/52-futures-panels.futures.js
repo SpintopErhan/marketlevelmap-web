@@ -72,3 +72,5 @@
     });
   }
 
+  panel("liq", { card: "c-liq", sizes: ["1x1", "1x2", "2x1"], jobs: [[500, renderLiq]], help: "liq", lib: ["liq"] });
+  panel("fund", { card: "c-fund", sizes: ["2x1", "2x2", "4x1"], jobs: [[500, renderFutures], [2000, drawOi]], help: "fund", lib: ["funding", "oi"] });

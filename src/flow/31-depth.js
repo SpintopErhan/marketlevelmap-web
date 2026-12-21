@@ -34,3 +34,4 @@
     [[0.001, "fl-r10"], [0.0025, "fl-r25"]].forEach(function (x) { var s = sideSums(bs, x[0]); $(x[1]).textContent = s && s.a > 0 ? nf(s.b / s.a, 2) + "×" : "—"; });
   }
 
+  panel("depth", { card: "c-depth", sizes: ["1x1", "1x2", "2x1", "2x2"], jobs: [[500, renderDepth]], help: "depth", lib: ["order-book"] });

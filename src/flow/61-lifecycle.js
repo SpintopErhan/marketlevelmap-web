@@ -57,7 +57,7 @@
     var all = document.querySelector('#fl-venue option[value="all"]'); if (all) all.textContent = MARKET === "futures" ? t.venueAllF : t.venueAll;
     if (MARKET === "futures") { var sb = document.querySelector('[data-fl="sub"]'); if (sb) sb.textContent = t.subF; var nt = document.querySelector('.fl-foot'); if (nt) nt.textContent = t.noteF; }
     var pr = $("fl-prem"); if (pr) pr.title = t.premTitle;
-    var hb = $("fl-help-btn"); if (hb) hb.textContent = HELP[lang()].btn;
+    var hb = $("fl-help-btn"); if (hb) hb.textContent = HELP_BTN[lang()];
     document.querySelectorAll(".ed").forEach(function (ed) { ed.querySelector("select").title = t.editSize; ed.querySelector('[data-d="-1"]').title = t.editUp; ed.querySelector('[data-d="1"]').title = t.editDown; ed.querySelector("[data-x]").title = t.editHide; });
     if (layout) renderEditBar();
     document.querySelectorAll(".heat-legend .fut").forEach(function (e) { e.hidden = MARKET !== "futures"; });
@@ -201,20 +201,34 @@
     "oi": { tr: "acik-pozisyon", en: "open-interest", ntr: "Açık pozisyon", nen: "Open interest" },
     "liq": { tr: "likidasyonlar", en: "liquidations", ntr: "Likidasyonlar", nen: "Liquidations" },
     "lmap": { tr: "likidasyon-haritasi", en: "liquidation-map", ntr: "Likidasyon haritası", nen: "Liquidation map" },
-    "vp": { tr: "hacim-profili", en: "volume-profile", ntr: "Hacim profili", nen: "Volume profile" }
+    "vp": { tr: "hacim-profili", en: "volume-profile", ntr: "Hacim profili", nen: "Volume profile" },
+    "footprint": { tr: "footprint-grafik", en: "footprint-chart", ntr: "Footprint", nen: "Footprint" },
+    "tpo": { tr: "tpo-profili", en: "tpo-profile", ntr: "TPO profili", nen: "TPO profile" },
+    "lsr": { tr: "long-short-orani", en: "long-short-ratio", ntr: "Long/short oranı", nen: "Long/short ratio" },
+    "basis": { tr: "spot-vadeli-fark", en: "spot-perp-basis", ntr: "Spot–vadeli fark", nen: "Spot–perp basis" },
+    "options": { tr: "opsiyon-verisi", en: "options-data", ntr: "Opsiyon verisi", nen: "Options data" },
+    "premium": { tr: "coinbase-primi", en: "coinbase-premium", ntr: "Coinbase primi", nen: "Coinbase premium" }
   };
-  var HELP_LIB = { heat: ["heatmap"], book: ["order-book"], tape: ["cvd"], cvd: ["cvd"], depth: ["order-book"], vp: ["vp"], fund: ["funding", "oi"], liq: ["liq"], lmap: ["lmap", "liq"] };
-  var HELP_OF = { "c-heat": "heat", "c-book": "book", "c-tape": "tape", "c-cvd": "cvd", "c-depth": "depth", "c-vp": "vp", "c-zf": "zf", "c-fund": "fund", "c-liq": "liq", "c-lmap": "lmap", "c-fp": "fp", "c-tpo": "tpo", "c-lsb": "lsb", "c-opt": "opt" };
-  function openHelp(key) {
+  // Help sections and their library links come from the panels (PANEL: help, lib); the intro and the Coinbase premium
+  // (spot, above the board) are not panels.
+  function helpLib(key) { if (key === "prem") return ["premium"]; for (var k in PANEL) if (PANEL[k].help === key) return PANEL[k].lib || []; return []; }
+  function helpShown(key) { if (key === "intro") return true; if (key === "prem") return MARKET === "spot"; for (var k in PANEL) if (PANEL[k].help === key) return true; return false; }
+  var helpLoading = null;
+  function loadHelp() {
+    if (HELP) return Promise.resolve(HELP);
+    return helpLoading || (helpLoading = fetch(HELP_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (h) { HELP = h; return h; }, function (e) { helpLoading = null; throw e; }));
+  }
+  function openHelp(key) { loadHelp().then(function () { showHelp(key); }, function () {}); }
+  function showHelp(key) {
     var h = HELP[lang()], dlg = $("fl-help"), body = $("fl-help-body");
     $("fl-help-title").textContent = h.title; $("fl-help-close").textContent = h.close; $("fl-help-foot").textContent = h.foot;
     body.textContent = "";
     h.s.forEach(function (x) {
-      if (MARKET === "futures" ? x[0] === "prem" : x[0] === "fund" || x[0] === "liq" || x[0] === "lmap") return;
+      if (!helpShown(x[0])) return;
       var sec = document.createElement("section"); sec.id = "help-" + x[0];
       var t = document.createElement("h3"); t.textContent = x[1]; var p = document.createElement("p"); p.textContent = x[2];
       sec.appendChild(t); sec.appendChild(p);
-      (HELP_LIB[x[0]] || []).forEach(function (id) {
+      helpLib(x[0]).forEach(function (id) {
         var lib = LIB[id]; if (!lib) return;
         var a = document.createElement("a"); a.className = "help-lib"; a.href = (lang() === "tr" ? "/tr/kutuphane/" : "/en/library/") + lib[lang()] + "/"; a.target = "_blank"; a.rel = "noopener";
         a.textContent = (lang() === "tr" ? "Kütüphanede: " : "In the library: ") + lib["n" + lang()] + " →"; sec.appendChild(a);
@@ -229,10 +243,11 @@
   function setupHelp() {
     var btn = $("fl-help-btn"); btn.hidden = false;
     btn.addEventListener("click", function () { openHelp(); });
-    Object.keys(HELP_OF).forEach(function (id) {
-      var card = $(id), span = card && card.querySelector("h2>span:first-child"); if (!span) return;
-      var q = document.createElement("button"); q.type = "button"; q.className = "q"; q.textContent = "?"; q.setAttribute("aria-label", HELP[lang()].btn);
-      q.addEventListener("click", function () { openHelp(HELP_OF[id]); }); span.parentNode.insertBefore(q, span.nextSibling);
+    PANEL_KEYS.forEach(function (k) {
+      var p = PANEL[k]; if (!p.help) return;
+      var card = $(p.card), span = card && card.querySelector("h2>span:first-child"); if (!span) return;
+      var q = document.createElement("button"); q.type = "button"; q.className = "q"; q.textContent = "?"; q.setAttribute("aria-label", HELP_BTN[lang()]);
+      q.addEventListener("click", function () { openHelp(p.help); }); span.parentNode.insertBefore(q, span.nextSibling);
     });
     var pr = $("fl-prem"); if (pr) { var q = document.createElement("button"); q.type = "button"; q.className = "q"; q.textContent = "?"; q.addEventListener("click", function () { openHelp("prem"); }); pr.appendChild(q); }
     $("fl-help-close").addEventListener("click", function () { var d = $("fl-help"); if (d.close) d.close(); else d.removeAttribute("open"); });
