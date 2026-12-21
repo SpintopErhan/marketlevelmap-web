@@ -1312,6 +1312,14 @@ or timeframe) now sets all price scales back to fitting their data (`autoScale`)
 
 ## Analysis page loading
 
+**Source files (21 Dec 2026).** `assets/bulletin.js` is built from `src/bulletin/`: one closure split into 20 files
+joined in name order (head and page elements, archive and level state, chart levels, side cards, Price Action and
+"at a glance", Fibonacci and structure, alarms, volume profile, chart labels, indicators and events, comparison,
+replay and locked timeframes, indicator summary, live ticks, fallback / zone switch / shared analyses, download,
+share menu and expanded chart, earlier analyses, assets without analysis, asset switch). Edit `src/bulletin/`, then
+`cd scripts && node build-bulletin.mjs` (writes the output and its `?v=` in `bulletin.html`); CI runs it with
+`--check`. The split is the first step towards the personal board, which will reuse the chart and report parts.
+
 **No opening animation (21 Dec 2026).** The analysis, home and multi-view charts used to uncover the candles from left
 to right and grow the zones in over about 1.2 s on every first view and timeframe switch; the chart is now drawn
 complete as soon as its data is in (`live-chart.js`, the `lc-reveal` styles removed).
