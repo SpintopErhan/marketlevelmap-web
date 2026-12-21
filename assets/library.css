@@ -28,7 +28,6 @@ button,select,input{font:inherit}button{color:inherit}
 .lib-nav ul{margin:4px 0 0;padding:0 0 0 10px;list-style:none;border-left:1px solid var(--line)}
 @media(min-width:1100px){
   .lib-layout{grid-template-columns:220px minmax(0,1fr)}
-  .lib-layout.no-nav{grid-template-columns:minmax(0,1fr)}
   .lib-nav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;margin-top:26px;border:0;border-radius:0;background:none}
   .lib-nav>summary{display:none}
   .lib-nav nav{padding:0}
@@ -279,6 +278,8 @@ button,select,input{font:inherit}button{color:inherit}
 .side-card strong[aria-current]{color:var(--fg);font-weight:600}
 @media(max-width:600px){.doc-steps{grid-template-columns:1fr}.doc-steps .doc-next{grid-column:auto}}
 /* About, Privacy, Risk notice (content/pages): principles, cards, buttons. */
+.info-grid{grid-template-columns:minmax(0,1fr)}
+.info-grid .pattern{max-width:900px}
 .info .pattern-head .eyebrow{color:var(--accent);font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:11px;margin:0 0 10px}
 .doc-body .intro{margin:0 0 36px}
 .doc-body .principles{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
