@@ -15,6 +15,7 @@ const PAGES = {
   "index.html": { current: "market", riskButton: false },
   "bulletin.html": { current: "analysis" },
   "flow.html": { current: "flow" },
+  "board.html": { current: "board" },
   "market-map.html": { current: "market-map" },
   "weekly-events.html": { current: "weekly-events" },
   "etf.html": { current: "etf" },

@@ -1243,6 +1243,36 @@ chart (that asset and the compared one, else BTC, on the same timeframe).
 - The layout (2 or 4, and each chart's asset and timeframe) is kept in this browser (`mlm-multi-v1`);
   `?assets=ETHUSDT,BTCUSDT&tf=4h` opens with those charts.
 
+## Personal board
+
+`board.html` (`/board`): "My board" (Turkish "Panom"), a member's own page of the site's tools, in the site header
+after "Live flow". **Members only**, with the same cards for guests and for members waiting for approval as the
+multi view. Stage 1 (21 Dec 2026); live flow panels and more tools come in later stages.
+
+- **Boards:** up to 5, each with a name and the marks **PC** and **Mobile** (one or both). Computers show the
+  boards as tabs (a board marked Mobile only is listed last, with its mark, so it can be edited there). Phones and
+  tablets show only the one board marked Mobile, without tabs; only one board carries the mark, and marking another
+  moves it. With no board marked, a phone asks which board to show. A device counts as mobile when its main input is
+  a touch screen without hover (also when the browser asks for the desktop site), when Chromium reports a mobile
+  device, on iPads (MacIntel with touch points) and by the user agent; an app installed on a computer is a computer.
+  The Mobile checkbox carries the note on battery and mobile data.
+- **Tools** (`TOOLS` in `assets/board.js`): analysis chart (asset, timeframe, the zones of the asset's Critical
+  Zones report and the live price, as in the multi view), market table (crypto / tokenized stocks / all, 10 / 20 /
+  all rows: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
+  map module draws one map a page, so one element moves into the open board's card). Each card has its settings and a
+  link to its own page. Live prices come from the page's one feed (`assets/quotes.js`).
+- **Edit mode:** drag a card onto another (computers) or move it left / right, choose its size (columns × rows of a
+  4-column grid with 300 px rows; 2 columns up to 1100 px, 1 column on phones, where sizes are ignored), remove it,
+  add a tool. Only the open board is drawn: switching boards closes the tools of the one left.
+- **Storage:** with the account, `GET` / `POST /api/auth/board` (D1 table `boards`, one row a member, at most
+  32 KB), with a copy in this browser (`mlm-board-v1`, the open tab in `mlm-board-v1-tab`). The newer copy wins, as
+  with the chart drawings: a save older than the stored one gets 409 and the stored boards. Changes are saved 0.8 s
+  after the last one; the page takes the newer copy again when it comes back to the front.
+- **Rules** (`functions/_shared/board-rules.js`, checked by the server before storing; the page drops what does not
+  fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 tools a board, one heat map a board and
+  at most **3 live flows in the account** (a flow is an asset and a market: spot and futures of one asset are two; the
+  same flow on several boards is one). Deleting the account deletes the boards.
+
 ## Quick comparison
 
 "Compare" next to "Indicators" on the analysis chart puts another analysed asset on the chart. The choice belongs to
