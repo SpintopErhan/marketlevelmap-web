@@ -181,11 +181,12 @@
   // MLMWidgets.fed.mount(el) (personal board): the card in el, without its own title (the board card has one).
   window.MLMWidgets = window.MLMWidgets || {};
   window.MLMWidgets.fed = {
-    mount: function (el) {
-      el.classList.add("fed-card", "fed-in"); own.push(el);
+    mount: function (host) {
+      // Its own element inside the host, so the card's styles do not touch the host's padding.
+      var el = document.createElement("div"); el.className = "fed-card fed-in"; host.appendChild(el); own.push(el);
       if (!data && !failed) el.innerHTML = '<p class="fed-sub">…</p>';
       renderCard(el); load();
-      return { update: function () { renderCard(el); }, destroy: function () { own.splice(own.indexOf(el), 1); el.textContent = ""; el.classList.remove("fed-card", "fed-in"); } };
+      return { update: function () { renderCard(el); }, destroy: function () { own.splice(own.indexOf(el), 1); el.remove(); } };
     }
   };
   if (document.querySelector("[data-fed]")) load().then(function () {

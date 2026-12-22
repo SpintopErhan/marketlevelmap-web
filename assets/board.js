@@ -39,6 +39,7 @@
       mctx: "Market context", mctxDesc: "Dominance, total market cap, DXY, yields, index futures, gold and silver, BTC correlation.",
       etf: "ETF flows", etfDesc: "Net flows of the US spot ETFs: the latest trading day and the last five.",
       stable: "Stablecoins", stableDesc: "Total stablecoin value, the daily net inflow and the coins.",
+      rot: "Relative strength map", rotDesc: "Each crypto asset against BTC over 30 and 7 days, with one coin followed week by week.", vol: "Volatility", volDesc: "A usual day and the roughest day of each asset, and where today stands in its own year.",
       fed: "Fed and inflation", fedDesc: "The coming FOMC meetings with the probabilities the market prices, the target range and inflation.",
       events: "Weekly events", eventsDesc: "This week's and next week's economic events (UTC).",
       returns: "Monthly returns", returnsDesc: "Every month's change, year by year: a crypto asset, an index or a commodity.",
@@ -79,6 +80,7 @@
       mctx: "Piyasa bağlamı", mctxDesc: "Dominans, toplam piyasa değeri, DXY, tahvil faizi, endeks vadelileri, altın ve gümüş, BTC korelasyonu.",
       etf: "ETF akışları", etfDesc: "ABD spot ETF'lerinin net akışı: son işlem günü ve son beş gün.",
       stable: "Stabilcoinler", stableDesc: "Stabilcoinlerin toplam değeri, günlük net giriş ve coinler.",
+      rot: "Göreli güç haritası", rotDesc: "Her kripto varlık BTC'ye göre 30 ve 7 günde; seçilen coin hafta hafta izlenir.", vol: "Oynaklık", volDesc: "Her varlığın olağan günü, en sert günü ve bugünün kendi yılı içindeki yeri.",
       fed: "Fed ve enflasyon", fedDesc: "Gelecek FOMC toplantıları ve piyasanın fiyatladığı olasılıklar, hedef faiz ve enflasyon.",
       events: "Haftalık olaylar", eventsDesc: "Bu haftanın ve gelecek haftanın ekonomik olayları (UTC).",
       returns: "Aylık getiriler", returnsDesc: "Her ayın değişimi, yıl yıl: bir kripto varlık, endeks ya da emtia.",
@@ -161,12 +163,14 @@
   widget("mctx", ["1x2", "2x1", "2x2", "3x1", "4x1"], "2x2", function () { return "market-map#genel"; });
   widget("etf", ["1x2", "2x1", "2x2", "3x1", "4x1"], "3x1", function () { return "etf"; });
   widget("stable", ["2x2", "2x3", "3x2", "4x2", "4x3"], "3x2", function () { return "market-map#stabil"; });
+  widget("rot", ["2x2", "3x2", "4x2", "4x3"], "3x2", function () { return "market-map#rotasyon"; });
+  widget("vol", ["2x2", "3x2", "4x2", "4x3"], "3x2", function () { return "market-map#oynaklik"; });
   widget("fed", ["2x2", "2x3", "3x2", "4x2", "4x3"], "3x2", function () { return "market-map#fed"; });
   widget("events", ["1x2", "2x1", "2x2", "2x3", "3x2", "4x2"], "2x2", function () { return "weekly-events"; });
   widget("returns", ["2x1", "2x2", "3x2", "4x1", "4x2"], "4x2", function (c) { return "returns?asset=" + encodeURIComponent(c.asset); },
     { single: false, gear: true, cfg: function () { return { asset: "BTCUSDT" }; } });
   TOOLS.chart.gear = TOOLS.flow.gear = true;
-  var TOOL_ORDER = ["chart", "table", "heat", "mctx", "etf", "stable", "fed", "events", "returns"];
+  var TOOL_ORDER = ["chart", "table", "heat", "mctx", "etf", "stable", "rot", "vol", "fed", "events", "returns"];
   // The live flow page's panels (src/flow, panel()) a board can hold: key → [en, tr, size]; the last four are futures
   // only. The scanner and big trades are left out (assets/scanner.js draws them, one per page).
   var FLOW_PANELS = {
@@ -303,7 +307,7 @@
   function widgetScript(name) {
     var src = window.MLMWidgetSrc && window.MLMWidgetSrc[name];
     if (!src) return Promise.reject(new Error("no script"));
-    return widgetJs[name] || (widgetJs[name] = loadScript(src).catch(function (e) { widgetJs[name] = null; throw e; }));
+    return widgetJs[src] || (widgetJs[src] = loadScript(src).catch(function (e) { widgetJs[src] = null; throw e; })); // one load per file (rot and vol share one)
   }
   function mountWidget(name) {
     return function (card, item) {
@@ -564,7 +568,7 @@
     root.dataset.type = it.type; root.dataset.id = it.id;
     var icons = el("span", "bd-icons"), gear = el("button", "bd-icon"), link = el("a", "bd-icon");
     gear.type = "button"; gear.innerHTML = ICON.gear; gear.setAttribute("aria-label", t.toolSettings); gear.title = t.toolSettings;
-    link.innerHTML = ICON.open; link.setAttribute("aria-label", t.open); link.title = t.open;
+    link.innerHTML = ICON.open; link.target = "_blank"; link.rel = "noopener"; link.setAttribute("aria-label", t.open); link.title = t.open;
     if (TOOLS[it.type].gear) icons.appendChild(gear);
     icons.appendChild(link);
     headEl.appendChild(title); headEl.appendChild(pills); headEl.appendChild(extra); headEl.appendChild(icons);
