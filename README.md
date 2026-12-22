@@ -1357,7 +1357,10 @@ phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page b
 - **Storage:** with the account, `GET` / `POST /api/auth/board` (D1 table `boards`, one row a member, at most
   32 KB), with a copy in this browser (`mlm-board-v1`, the open tab in `mlm-board-v1-tab`). The newer copy wins, as
   with the chart drawings: a save older than the stored one gets 409 and the stored boards. Changes are saved 0.8 s
-  after the last one; the page takes the newer copy again when it comes back to the front.
+  after the last one; the page takes the newer copy again when it comes back to the front. A browser without a copy
+  (a new device) starts from the example board, dated as never saved: it takes the account's boards when they come,
+  even if changed before, and is not sent until it is changed. The browser's copy carries the member's email
+  (`owner`) and is not used for another member on the same browser.
 - **Rules** (`functions/_shared/board-rules.js`, checked by the server before storing; the page drops what does not
   fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 cards a board, the market table, the heat map
 and each site section except monthly returns once a board (a monthly returns card names its asset, `cfg.asset`) and
