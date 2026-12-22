@@ -293,7 +293,7 @@
     var sel = chosen(list).s;
     return '<label>' + esc(w().rotPick) + ' <select id="mr-rot-pick">' + list.map(function (a) { return '<option value="' + esc(a.s) + '"' + (a.s === sel ? " selected" : "") + ">" + esc(base(a.s) + " · " + MarketUI.nameOf(a.s)) + "</option>"; }).join("") + "</select></label>";
   }
-  function follow(s) { rotSel = s; try { localStorage.setItem("mlm-rot-coin", s); } catch (e) {} render("rotasyon"); }
+  function follow(s) { rotSel = s; try { localStorage.setItem("mlm-rot-coin", s); } catch (e) {} render("rotasyon"); redrawWidgets("rot"); }
 
   // ─── Volatility ─────────────────────────────────────────────────────────
   function volRank(s) {
@@ -494,17 +494,55 @@
       try { c.draw(box); } catch (e) { box.textContent = t.none; }
     });
   }
+  // ─── Board tools (README "Site section modules"): the relative strength map and the volatility table as
+  // MLMWidgets.rot / .vol. On a page without the market map's sections only the candles (and, for volatility, the
+  // share check) are fetched, once, when a card asks.
+  var widgets = [], wLoad = null;
+  function redrawWidgets(kind) { widgets.forEach(function (x) { if (!kind || x.kind === kind) x.draw(); }); }
+  function wReady() {
+    if (!wLoad) {
+      wLoad = load();
+      getJson("/api/share-check").then(function (d) { if (d && d.stocks) { shareCheck = d.stocks; redrawWidgets("vol"); } });
+    }
+    return wLoad;
+  }
+  function mountWidget(kind, el) {
+    injectCss();
+    var host = document.createElement("div"); host.className = "mr-w mr-w-" + kind; el.appendChild(host);
+    var me = { kind: kind, draw: function () {
+      var t = w();
+      if (S.state !== "ok") { host.textContent = S.state === "loading" ? t.loading : t.none; return; }
+      host.innerHTML = (kind === "rot" ? '<div class="mr-tools mr-wtools">' + rotTools() + "</div>" : "") + '<div class="mr-box"></div>';
+      try { (kind === "rot" ? drawRotation : drawVol)(host.querySelector(".mr-box")); } catch (e) { host.querySelector(".mr-box").textContent = t.none; }
+    } };
+    widgets.push(me); me.draw(); wReady().then(me.draw);
+    var lastW = 0, ro = window.ResizeObserver && kind === "rot" ? new ResizeObserver(function () { var x = host.clientWidth; if (Math.abs(x - lastW) >= 40) { lastW = x; me.draw(); } }) : null;
+    if (ro) ro.observe(host);
+    return { update: me.draw, destroy: function () { widgets.splice(widgets.indexOf(me), 1); if (ro) ro.disconnect(); host.remove(); } };
+  }
+  window.MLMWidgets = window.MLMWidgets || {};
+  window.MLMWidgets.rot = { mount: function (el) { return mountWidget("rot", el); } };
+  window.MLMWidgets.vol = { mount: function (el) { return mountWidget("vol", el); } };
+  var cssIn = false;
+  function injectCss() {
+    if (cssIn) return; cssIn = true;
+    var st = document.createElement("style");
+    st.textContent = CSS + ".mr-w .mr-box{padding:0;border:0;background:none}.mr-wtools{margin:0 0 8px}.mr-w .mr-vscroll{max-height:none}";
+    document.head.appendChild(st);
+  }
   function start() {
-    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    injectCss();
     document.addEventListener("click", function (e) {
-      var d = e.target.closest && e.target.closest("#rotasyon .dot[data-coin]"); if (d) follow(d.getAttribute("data-coin"));
+      var d = e.target.closest && e.target.closest("#rotasyon .dot[data-coin], .mr-w-rot .dot[data-coin]"); if (d) follow(d.getAttribute("data-coin"));
       var c = e.target.closest && e.target.closest("#ozet .mr-copy"); if (c) copy(c);
     });
     document.addEventListener("change", function (e) {
       if (e.target && e.target.id === "mr-rot-pick") follow(e.target.value);
     });
+    new MutationObserver(function () { redrawWidgets(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "data-theme"] });
+    if (!SECS.some(function (c) { return document.getElementById(c.id); })) return; // not the market map: board tools only
     render();
-    load().then(function () { render(); trySave(); });
+    (wLoad = load()).then(function () { render(); trySave(); redrawWidgets(); });
     loadWeeks();
     getJson("/api/auth/me").then(function (d) { arc.admin = !!(d && d.user && d.user.isAdmin); trySave(); });
     // BTC and ETH sit in different parts of the closed changes; the summary needs all three for the "n of m" count.

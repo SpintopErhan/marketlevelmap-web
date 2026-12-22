@@ -1314,6 +1314,7 @@ phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page b
 - **Adding from an address:** `/board?add=<tool>&asset=&tf=&market=&panel=` asks which board (and, for a live flow,
   which panels) and adds the card with the rules of "+". The "Add to my board" links on the site's pages were taken
   out again (21 Dec 2026); nothing links here now.
+- **Open link:** the ↗ of every card opens its page in a new tab (22 Dec 2026).
 - **Phones:** one column; the move arrows become ↑ ↓, the size list and the drag handle are hidden, site section
   cards take their content's height (wide tables scroll sideways), and a card added from the tools sheet is scrolled
   to the top of the screen.
@@ -1552,7 +1553,11 @@ destroy() }`, injects its own styles and makes its requests once per page, whate
 - `assets/stable-card.js` (`stable`): the stablecoin figures, charts and coin table (`MLMStable`); the market map
   page's section (`assets/market-report.js`) writes its title and note around it and uses its figures for the week
   summary.
-- `assets/fed-card.js` (`fed`): "Fed meetings"; pages use `data-fed`.
+- `assets/fed-card.js` (`fed`): "Fed meetings"; pages use `data-fed`. On the board the card is its own element inside
+  the card's box (the box keeps its padding).
+- `assets/market-report.js` (`rot`, `vol`; 22 Dec 2026): the market map's relative strength map (with its coin list;
+  clicking a dot follows that coin) and volatility table. On a page without the market map's sections it only
+  fetches the candles and the share check, once, when a card asks. The board loads one file once for both tools.
 - `assets/events-table.js` (`events`): the weekly events table (`MLMEventsTable`; the page keeps its week switch,
   dates and sample data badge), was inline in `weekly-events.html`.
 - `assets/returns-table.js` (`returns`): the monthly returns table and its image (`MLMReturnsTable`; the page keeps

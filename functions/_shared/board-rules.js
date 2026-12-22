@@ -1,9 +1,9 @@
 // Personal board rules (README "Personal board"), checked by /api/auth/board before a member's boards are stored;
 // assets/board.js applies the same rules on the page.
 export const BOARD_MAX = 5, BOARD_MAX_ITEMS = 24, BOARD_MAX_FLOWS = 3;
-const BOARD_TYPES = { chart: 1, table: 1, heat: 1, flow: 1, mctx: 1, etf: 1, stable: 1, fed: 1, events: 1, returns: 1 };
+const BOARD_TYPES = { chart: 1, table: 1, heat: 1, flow: 1, mctx: 1, etf: 1, stable: 1, fed: 1, events: 1, returns: 1, rot: 1, vol: 1 };
 // Tools a board holds once: the market table, the heat map and the site sections other than monthly returns.
-const BOARD_ONCE = { heat: 1, table: 1, mctx: 1, etf: 1, stable: 1, fed: 1, events: 1 };
+const BOARD_ONCE = { heat: 1, table: 1, mctx: 1, etf: 1, stable: 1, fed: 1, events: 1, rot: 1, vol: 1 };
 const BOARD_SIZE = /^[1-4]x[1-3]$/, BOARD_ID = /^[a-z0-9]{4,16}$/;
 export function boardProblem(data) {
   if (!data || data.v !== 1 || !Array.isArray(data.boards)) return "shape";
