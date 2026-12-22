@@ -51,7 +51,8 @@ tr:
         - >-
           Analiz grafiğinde **Göstergeler → Spot-vadeli fark**, her mumun Binance vadeli kapanışını aynı
           mumun Binance spot kapanışıyla karşılaştırır (Binance vadeliye erişilemeyen yerde Bybit vadeli
-          kullanılır; o zaman iki borsa arasındaki küçük sabit fark da sayıya girer). Pozitif çubuklar
+          kullanılır; o zaman iki borsa arasındaki küçük sabit fark da sayıya girer). Fark, canlı akış
+          sayfasındaki gibi baz puanı (bp; 1 bp = %0,01) olarak gösterilir. Pozitif çubuklar
           yeşil, negatifler kırmızıdır. Bir Kritik Bölgedeki hareketin prim büyürken mi, spot önde giderken
           mi olduğu, hareketin kimin tarafından taşındığını gösterir; sonucunu belirlemez.
   confusions:
@@ -114,7 +115,8 @@ en:
         - >-
           On the analysis chart, **Indicators → Spot–perp basis** compares each candle's Binance futures
           close with the same candle's Binance spot close (where Binance futures cannot be reached, Bybit's
-          perpetual is used; the small constant gap between the two exchanges then joins the figure). Positive
+          perpetual is used; the small constant gap between the two exchanges then joins the figure), in basis
+          points (bp; 1 bp = 0.01%) as on the live flow page. Positive
           bars are green, negative red. Whether a move in a Critical Zone comes with a growing premium or with
           spot in the lead shows who carries it; it does not decide its outcome.
   confusions:

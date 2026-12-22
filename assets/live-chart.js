@@ -868,7 +868,7 @@ var LiveChart = (function () {
         { text: "marketlevelmap.com", color: pal().watermark2, fontSize: Math.round(big * 0.4), fontFamily: WATERMARK_FONT, fontStyle: "" }
       ] });
     }
-    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, oi: false, fund: false, lsr: false, basis: false, liq: false, ichi: false, vwap: false, fp: false, tpo: false }, indSeries = {};
+    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, oi: false, fund: false, lsr: false, basis: false, ichi: false, vwap: false, fp: false, tpo: false }, indSeries = {};
     function sizePanes() {
       var panes = chart.panes(), height = container.clientHeight;
       // Stretch factors are relative, so each pane gets its height in pixels and the price pane the rest.
@@ -1224,7 +1224,7 @@ var LiveChart = (function () {
       if (indSeries.srsiK) { indSeries.srsiK.setData(points(x.srsiK, warm)); indSeries.srsiD.setData(points(x.srsiD, warm)); }
       if (indSeries.obv) indSeries.obv.setData(points(x.obv, 1));
       if (indSeries.delta) drawFlow(rows);
-      if (indSeries.oi || indSeries.fund || indSeries.lsr || indSeries.basis || indSeries.liqLong) drawDeriv(rows);
+      if (indSeries.oi || indSeries.fund || indSeries.lsr || indSeries.basis) drawDeriv(rows);
       drawCompare(rows);
     }
     // ---- Candle delta and CVD (README roadmap "Candle delta and CVD") ----
@@ -1331,16 +1331,14 @@ var LiveChart = (function () {
     // candles. Binance futures (open to browsers, closed in some countries; then Bybit): funding (every 8 h; a candle
     // shows the mean of the fundings in it, in %) and the perp klines for the basis: perp close against the spot close
     // of the same candle, in basis points (as on the live flow page). Bybit (Binance keeps only 30 days of these): open interest (coins, shown in USD at the
-    // candle's close) and the account long/short ratio (longs / shorts). Gate (open to browsers):
-    // realized liquidations in USD per candle, longs below zero, shorts above; Gate's own only, a sample of the market.
-    // Binance keeps no liquidation history; OKX's statistics are not open to browsers. Weeks: from days (Bybit, Gate). Each
+    // candle's close) and the account long/short ratio (longs / shorts). A Gate liquidation pane was removed on
+    // 22 Dec 2026 (one small exchange's figures read as the market's). Weeks: from days (Bybit). Each
     // point goes to the candle it falls in. Refreshed every 5 minutes while a pane is on. Nothing for tokenized stocks.
     var DERIV_CANDLES = 1000, derivData = { key: null }, derivTimer = null;
     function derivWords() {
       var tr = document.documentElement.lang === "tr";
       return { oi: tr ? "Açık pozisyon" : "Open interest", fund: tr ? "Fonlama" : "Funding", lsr: "Long/short",
-        basis: tr ? "Spot-vadeli fark" : "Perp basis", liqLong: tr ? "Long likidasyon" : "Long liq.", liqShort: tr ? "Short likidasyon" : "Short liq.",
-        sample: tr ? "{src} örneği" : "{src} sample" };
+        basis: tr ? "Spot-vadeli fark" : "Perp basis" };
     }
     function getJson(url) { return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
     function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
@@ -1412,39 +1410,23 @@ var LiveChart = (function () {
         });
       }, derivStart(), 3);
     }
-    function loadLiq(base) {
-      var iv = state.tf === "1w" ? "1d" : state.tf, step = STEP[iv], start = derivStart() / 1000, to = Math.floor(Date.now() / 1000) + step, out = [], n = 0;
-      function next() {
-        return getJson("https://api.gateio.ws/api/v4/futures/usdt/contract_stats?contract=" + base + "_USDT&interval=" + iv + "&limit=100&from=" + (to - 100 * step))
-          .then(function (list) {
-            list = Array.isArray(list) ? list.filter(function (x) { return x.time < to; }) : [];
-            list.forEach(function (x) { out.push([x.time, Number(x.long_liq_usd) || 0, Number(x.short_liq_usd) || 0]); });
-            n++;
-            if (!list.length || n >= 12) return out;
-            to = Math.min.apply(null, list.map(function (x) { return x.time; }));
-            if (to <= start) return out;
-            return wait(250).then(next);
-          }, function (error) { if (n) return out; throw error; });
-      }
-      return next();
-    }
     function loadDeriv(force) {
       var key = state.pair + "|" + state.tf, sym = state.pair, base = state.pair.replace(/USDT$/, "");
       if (onchain() || !/USDT$/.test(sym)) return;
       var fresh = derivData.key !== key, data = fresh ? (derivData = { key: key }) : derivData;
-      var want = { oi: indPrefs.oi, fund: indPrefs.fund, lsr: indPrefs.lsr, basis: indPrefs.basis, liq: indPrefs.liq };
-      var jobs = { oi: loadOi, fund: loadFund, lsr: loadLsr, basis: loadPerpClose, liq: loadLiq };
-      var SRC = { oi: "Bybit", lsr: "Bybit", liq: "Gate.io" }; // the sources with no fallback
+      var want = { oi: indPrefs.oi, fund: indPrefs.fund, lsr: indPrefs.lsr, basis: indPrefs.basis };
+      var jobs = { oi: loadOi, fund: loadFund, lsr: loadLsr, basis: loadPerpClose };
+      var SRC = { oi: "Bybit", lsr: "Bybit" }; // the sources with no fallback
       Object.keys(want).forEach(function (k) {
         if (!want[k] || data[k + "Busy"] || (data[k] && !force)) return;
         data[k + "Busy"] = true;
-        jobs[k](k === "liq" ? base : sym).then(function (list) { if (derivData === data) { data[k] = list; data[k + "Src"] = list.src || SRC[k]; } })
+        jobs[k](sym).then(function (list) { if (derivData === data) { data[k] = list; data[k + "Src"] = list.src || SRC[k]; } })
           .catch(function () { if (derivData === data && !data[k]) data[k] = []; })
           .then(function () { data[k + "Busy"] = false; if (derivData === data && !destroyed) drawIndicators(); });
       });
       if (fresh) {
         clearInterval(derivTimer);
-        derivTimer = setInterval(function () { if (!destroyed && (indPrefs.oi || indPrefs.fund || indPrefs.lsr || indPrefs.basis || indPrefs.liq)) loadDeriv(true); }, 5 * 60000);
+        derivTimer = setInterval(function () { if (!destroyed && (indPrefs.oi || indPrefs.fund || indPrefs.lsr || indPrefs.basis)) loadDeriv(true); }, 5 * 60000);
       }
     }
     // Points [tSec, value…] into the candles they fall in: "last", "mean" or "sum" per candle.
@@ -1470,9 +1452,9 @@ var LiveChart = (function () {
       rows.forEach(function (r) { close[r[0]] = r[4]; });
       // Each pane says where its figures come from (one exchange, not the market; the live flow page sums its venues).
       var dw = derivWords();
-      [["oi", "oi"], ["fund", "fund"], ["lsr", "lsr"], ["basis", "basis"], ["liqShort", "liq"], ["liqLong", "liq"]].forEach(function (x) {
+      [["oi", "oi"], ["fund", "fund"], ["lsr", "lsr"], ["basis", "basis"]].forEach(function (x) {
         var sr = indSeries[x[0]], src = d[x[1] + "Src"]; if (!sr || !src) return;
-        var title = dw[x[0]] + " · " + (x[1] === "liq" ? dw.sample.replace("{src}", src) : src);
+        var title = dw[x[0]] + " · " + src;
         if (sr.__title !== title) { sr.__title = title; sr.applyOptions({ title: title }); }
       });
       var shown = function (t) { return replayAt === null || t <= replayAt; };
@@ -1487,11 +1469,6 @@ var LiveChart = (function () {
       if (indSeries.basis) {
         var pc = perCandle(T, d.basis, 1, "last");
         indSeries.basis.setData(series(pc, function (t, v) { var b = (v / close[t] - 1) * 10000; return { time: t, value: b, color: rgba(b >= 0 ? P.upRgb : P.downRgb, 0.7) }; }));
-      }
-      if (indSeries.liqLong) {
-        var ll = perCandle(T, d.liq, 1, "sum"), ls = perCandle(T, d.liq, 2, "sum");
-        indSeries.liqLong.setData(series(ll, function (t, v) { return { time: t, value: -v }; }));
-        indSeries.liqShort.setData(series(ls, function (t, v) { return { time: t, value: v }; }));
       }
     }
     // ---- Footprint and TPO (README "Footprint and TPO") ----
@@ -1767,10 +1744,6 @@ var LiveChart = (function () {
       if (indPrefs.basis) {
         // In basis points, as on the live flow page (1 bp = 0.01%).
         indSeries.basis = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.basis, priceFormat: { type: "custom", minMove: 0.1, formatter: function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + " bp"; } } }, pane++);
-      }
-      if (indPrefs.liq) {
-        indSeries.liqShort = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqShort, priceFormat: usdShort, color: rgba(pal().upRgb, 0.7) }, pane);
-        indSeries.liqLong = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqLong, priceFormat: usdShort, color: rgba(pal().downRgb, 0.7) }, pane++);
       }
       if (cmp) {
         indSeries.cmpLine = add(LC.LineSeries, line(pal().cmp, Object.assign({ lineWidth: 1.5, autoscaleInfoProvider: function () { return null; } }, priceFormat ? { priceFormat: priceFormat } : {})), 0);

@@ -90,8 +90,8 @@
   }
   // Names of the indicators shown on the chart now (menu order).
   function activeIndicatorNames(){
-    var names={ema:"EMA 20/50/200",bb:"Bollinger 20/2",st:"Supertrend 10/3",psar:"Parabolic SAR",ichi:"Ichimoku",vwap:"VWAP",rsi:"RSI 14",srsi:words().srsiMenu,macd:"MACD 12/26/9",obv:"OBV",cvd:"Delta / CVD",oi:words().oiMenu,fund:words().fundMenu,lsr:words().lsrMenu,basis:words().basisMenu,liq:words().liqMenu,fp:words().fpMenu,tpo:words().tpoMenu};
-    var list=["ema","bb","st","psar","ichi","vwap","rsi","srsi","macd","obv","cvd","oi","fund","lsr","basis","liq","fp","tpo"].filter(function(k){var e=effIndPrefs();return k==="ema"?e.ema!==false:!!e[k]}).map(function(k){return names[k]});
+    var names={ema:"EMA 20/50/200",bb:"Bollinger 20/2",st:"Supertrend 10/3",psar:"Parabolic SAR",ichi:"Ichimoku",vwap:"VWAP",rsi:"RSI 14",srsi:words().srsiMenu,macd:"MACD 12/26/9",obv:"OBV",cvd:"Delta / CVD",oi:words().oiMenu,fund:words().fundMenu,lsr:words().lsrMenu,basis:words().basisMenu,fp:words().fpMenu,tpo:words().tpoMenu};
+    var list=["ema","bb","st","psar","ichi","vwap","rsi","srsi","macd","obv","cvd","oi","fund","lsr","basis","fp","tpo"].filter(function(k){var e=effIndPrefs();return k==="ema"?e.ema!==false:!!e[k]}).map(function(k){return names[k]});
     var cmpOn=liveChart&&liveChart.compareInfo&&liveChart.compareInfo();if(cmpOn)list.push(words().compare+": "+MarketUI.baseOf(cmpOn.pair));
     return list;
   }

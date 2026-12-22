@@ -552,8 +552,8 @@
   // Indicators (Price Action charts): Bollinger 20/2 in the price pane, RSI 14 and MACD 12/26/9 in panes
   // under the volume. The choice is remembered; first visit: RSI and MACD on wide screens, Bollinger off.
   var IND_KEY="mlm-indicators-v1",indWrap=document.getElementById("ind-wrap"),indBtn=document.getElementById("ind-btn"),indMenu=document.getElementById("ind-menu");
-  var indPrefs=(function(){var wide=!window.matchMedia||matchMedia("(min-width:701px)").matches,def={ema:true,bb:false,rsi:wide,macd:wide,ev:true,sess:true};try{var v=JSON.parse(localStorage.getItem(IND_KEY)||"null");if(v&&typeof v==="object")return{ema:v.ema!==false,bb:!!v.bb,rsi:!!v.rsi,macd:!!v.macd,st:!!v.st,psar:!!v.psar,srsi:!!v.srsi,obv:!!v.obv,cvd:!!v.cvd,oi:!!v.oi,fund:!!v.fund,lsr:!!v.lsr,basis:!!v.basis,liq:!!v.liq,fp:!!v.fp,tpo:!!v.tpo,ichi:!!v.ichi,vwap:!!v.vwap,ev:v.ev!==false,sess:v.sess!==false}}catch(e){}return def})();
-  var IND_PRO=["cvd","oi","fund","lsr","basis","liq","fp","tpo"];
+  var indPrefs=(function(){var wide=!window.matchMedia||matchMedia("(min-width:701px)").matches,def={ema:true,bb:false,rsi:wide,macd:wide,ev:true,sess:true};try{var v=JSON.parse(localStorage.getItem(IND_KEY)||"null");if(v&&typeof v==="object")return{ema:v.ema!==false,bb:!!v.bb,rsi:!!v.rsi,macd:!!v.macd,st:!!v.st,psar:!!v.psar,srsi:!!v.srsi,obv:!!v.obv,cvd:!!v.cvd,oi:!!v.oi,fund:!!v.fund,lsr:!!v.lsr,basis:!!v.basis,fp:!!v.fp,tpo:!!v.tpo,ichi:!!v.ichi,vwap:!!v.vwap,ev:v.ev!==false,sess:v.sess!==false}}catch(e){}return def})();
+  var IND_PRO=["cvd","oi","fund","lsr","basis","fp","tpo"];
   function effIndPrefs(){if(isMember())return indPrefs;var o={};Object.keys(indPrefs).forEach(function(k){o[k]=IND_PRO.indexOf(k)>-1?false:indPrefs[k]});return o}
   function applyIndicators(){
     var on=!!liveChart&&!!liveChart.setIndicators;indWrap.hidden=!on;if(!on&&indMenu)closeIndMenu();
@@ -667,7 +667,7 @@
   indMenu.querySelector("input[data-fib]").addEventListener("change",function(e){setFibOn(e.target.checked)});
   // A book icon after each indicator that has a library page (README "Library links from the chart"); it opens the page in the
   // visitor's language in a new tab, so the chart stays as it is.
-  var IND_LIB={ema:["hareketli-ortalamalar","moving-averages"],bb:["bollinger-bantlari","bollinger-bands"],st:["supertrend","supertrend"],psar:["parabolic-sar","parabolic-sar"],ichi:["ichimoku","ichimoku"],vwap:["vwap","vwap"],rsi:["rsi","rsi"],srsi:["stokastik-rsi","stochastic-rsi"],macd:["macd","macd"],obv:["obv","obv"],cvd:["cvd-kumulatif-hacim-farki","cvd"],oi:["acik-pozisyon","open-interest"],fund:["fonlama-orani","funding-rate"],lsr:["long-short-orani","long-short-ratio"],basis:["spot-vadeli-fark","spot-perp-basis"],liq:["likidasyonlar","liquidations"],fp:["footprint-grafik","footprint-chart"],tpo:["tpo-profili","tpo-profile"]};
+  var IND_LIB={ema:["hareketli-ortalamalar","moving-averages"],bb:["bollinger-bantlari","bollinger-bands"],st:["supertrend","supertrend"],psar:["parabolic-sar","parabolic-sar"],ichi:["ichimoku","ichimoku"],vwap:["vwap","vwap"],rsi:["rsi","rsi"],srsi:["stokastik-rsi","stochastic-rsi"],macd:["macd","macd"],obv:["obv","obv"],cvd:["cvd-kumulatif-hacim-farki","cvd"],oi:["acik-pozisyon","open-interest"],fund:["fonlama-orani","funding-rate"],lsr:["long-short-orani","long-short-ratio"],basis:["spot-vadeli-fark","spot-perp-basis"],fp:["footprint-grafik","footprint-chart"],tpo:["tpo-profili","tpo-profile"]};
   function indLibHref(k){var tr=document.getElementById("lang").value==="tr";return(tr?"/tr/kutuphane/":"/en/library/")+IND_LIB[k][tr?0:1]+"/"}
   function indLibLinks(){indMenu.querySelectorAll("a.ind-lib").forEach(function(a){var tr=document.getElementById("lang").value==="tr";a.href=indLibHref(a.dataset.k);a.title=tr?"Kütüphanede aç":"Open in the library";a.setAttribute("aria-label",a.parentNode.textContent.trim()+" · "+a.title)})}
   indMenu.querySelectorAll("input[data-ind]").forEach(function(box){var k=box.dataset.ind;if(!IND_LIB[k])return;var a=document.createElement("a");a.className="ind-lib";a.dataset.k=k;a.target="_blank";a.rel="noopener";
@@ -1213,8 +1213,8 @@
   }
   // Names of the indicators shown on the chart now (menu order).
   function activeIndicatorNames(){
-    var names={ema:"EMA 20/50/200",bb:"Bollinger 20/2",st:"Supertrend 10/3",psar:"Parabolic SAR",ichi:"Ichimoku",vwap:"VWAP",rsi:"RSI 14",srsi:words().srsiMenu,macd:"MACD 12/26/9",obv:"OBV",cvd:"Delta / CVD",oi:words().oiMenu,fund:words().fundMenu,lsr:words().lsrMenu,basis:words().basisMenu,liq:words().liqMenu,fp:words().fpMenu,tpo:words().tpoMenu};
-    var list=["ema","bb","st","psar","ichi","vwap","rsi","srsi","macd","obv","cvd","oi","fund","lsr","basis","liq","fp","tpo"].filter(function(k){var e=effIndPrefs();return k==="ema"?e.ema!==false:!!e[k]}).map(function(k){return names[k]});
+    var names={ema:"EMA 20/50/200",bb:"Bollinger 20/2",st:"Supertrend 10/3",psar:"Parabolic SAR",ichi:"Ichimoku",vwap:"VWAP",rsi:"RSI 14",srsi:words().srsiMenu,macd:"MACD 12/26/9",obv:"OBV",cvd:"Delta / CVD",oi:words().oiMenu,fund:words().fundMenu,lsr:words().lsrMenu,basis:words().basisMenu,fp:words().fpMenu,tpo:words().tpoMenu};
+    var list=["ema","bb","st","psar","ichi","vwap","rsi","srsi","macd","obv","cvd","oi","fund","lsr","basis","fp","tpo"].filter(function(k){var e=effIndPrefs();return k==="ema"?e.ema!==false:!!e[k]}).map(function(k){return names[k]});
     var cmpOn=liveChart&&liveChart.compareInfo&&liveChart.compareInfo();if(cmpOn)list.push(words().compare+": "+MarketUI.baseOf(cmpOn.pair));
     return list;
   }
