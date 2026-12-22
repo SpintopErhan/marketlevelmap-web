@@ -46,48 +46,87 @@
   function load(k) { try { var v = JSON.parse(localStorage.getItem(store(k)) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   // Fields starting with "_" are drawing-time scratch (text width, the first click) and are not stored.
   function plain(v) { return JSON.stringify(v, function (k, x) { return k.charAt(0) === "_" ? undefined : x; }); }
-  // When the browser copy last changed ("mlm-draw-at:<key>", ISO); compared with the account copy's time.
+  // When the browser copy last changed ("mlm-draw-at:<key>", ISO, this device's clock).
   function localAt(k) { try { return localStorage.getItem("mlm-draw-at:" + k) || null; } catch (e) { return null; } }
+  // The account copy's time the browser copy was last in step with ("mlm-draw-base:<key>", the server's time; missing:
+  // never, or a copy from before this), and whether it changed here since ("mlm-draw-dirty:<key>").
+  function baseOf(k) { try { return localStorage.getItem("mlm-draw-base:" + k); } catch (e) { return null; } }
+  // A chart with no browser copy at all when opened (a new device) counts as "never had the account's copy", not as a
+  // copy from before the base mark: the account's drawings win over drawings made before they came.
+  var fresh = {};
+  function baseFor(k) { var b = baseOf(k); return b === null && fresh[k] ? "" : b; }
+  function setBase(k, at) { try { localStorage.setItem("mlm-draw-base:" + k, at); } catch (e) {} }
+  function isDirty(k) { try { return localStorage.getItem("mlm-draw-dirty:" + k) === "1"; } catch (e) { return false; } }
+  function setDirty(k, on) { try { if (on) localStorage.setItem("mlm-draw-dirty:" + k, "1"); else localStorage.removeItem("mlm-draw-dirty:" + k); } catch (e) {} }
   function keepLocal(k, items, at) {
     try {
       if (items.length) localStorage.setItem(store(k), plain(items)); else localStorage.removeItem(store(k));
       localStorage.setItem("mlm-draw-at:" + k, at);
     } catch (e) {}
   }
-  function save() { if (!key) return; var at = new Date().toISOString(); keepLocal(key, list, at); edits++; schedulePush(key); }
+  function save() { if (!key) return; var at = new Date().toISOString(); keepLocal(key, list, at); setDirty(key, true); edits++; schedulePush(key); }
+  // The browser copies belong to the member who made them ("mlm-draw-owner", their e-mail): when another member signs
+  // in on this browser, the copies of the one before are removed (theirs are kept with their account). Copies from
+  // before the mark belong to the member who opens them first.
+  var PREFIXES = ["mlm-draw:", "mlm-draw-at:", "mlm-draw-base:", "mlm-draw-dirty:"];
+  function checkOwner() {
+    var u = window.MLMAccount && MLMAccount.user && MLMAccount.user(), me = u && u.email ? String(u.email) : "";
+    if (!me) return;
+    try {
+      var was = localStorage.getItem("mlm-draw-owner");
+      if (was !== null && was !== me) {
+        for (var i = localStorage.length - 1; i >= 0; i--) { var n = localStorage.key(i); if (n && PREFIXES.some(function (p) { return n.indexOf(p) === 0; })) localStorage.removeItem(n); }
+      }
+      if (was !== me) localStorage.setItem("mlm-draw-owner", me);
+    } catch (e) {}
+  }
 
   // ---- account copy (README "Chart drawing tools"): /api/auth/drawings, members only ----
-  // On opening a chart the browser copy shows at once; the account copy then replaces it when it is newer, or the
-  // browser copy is sent when it is newer (or the account has none yet: drawings made before this existed move up).
-  // Changes are sent 1.5 s after the last one. A failed send leaves the browser copy newer, so it goes up next time.
-  var edits = 0, pushTimer = null, pushKey = null;
+  // On opening a chart the browser copy shows at once. The account copy then replaces it unless the browser copy is in
+  // step with it (same base); changes made here go up 1.5 s after the last one. A save names the account copy it
+  // starts from (base) and the server, which stamps the time itself, refuses it when that copy changed meanwhile (on
+  // another device): the account's copy is then taken. Saves of a chart go one at a time. A failed send leaves the
+  // copy marked changed, so it goes up next time.
+  var edits = 0, pushTimer = null, pushKey = null, sending = {}, again = {};
   function schedulePush(k) { if (pushKey && pushKey !== k) flush(); clearTimeout(pushTimer); pushKey = k; pushTimer = setTimeout(flush, 1500); }
   // Send a waiting change now (switching charts, leaving the page).
   function flush() { if (!pushKey) return; clearTimeout(pushTimer); var k = pushKey; pushTimer = null; pushKey = null; push(k); }
   function push(k) {
-    var items = k === key ? JSON.parse(plain(list)) : load(k), at = localAt(k) || new Date().toISOString();
-    return fetch("/api/auth/drawings", { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: k, list: items, updatedAt: at }) })
+    if (sending[k]) { again[k] = true; return; }
+    sending[k] = true; again[k] = false;
+    var items = k === key ? JSON.parse(plain(list)) : load(k), at = localAt(k) || new Date().toISOString(), base = baseFor(k), seen = edits;
+    var body = { key: k, list: items, updatedAt: at };
+    if (base !== null) body.base = base === "" ? null : base;
+    return fetch("/api/auth/drawings", { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
-      .then(function (res) { if (res.status === 409 && res.body && Array.isArray(res.body.list)) adopt(k, res.body.list, res.body.updatedAt); })
-      .catch(function () {});
+      .then(function (res) {
+        if (res.status === 409 && res.body && Array.isArray(res.body.list)) { adopt(k, res.body.list, res.body.updatedAt); again[k] = false; }
+        else if (res.status === 200 && res.body && res.body.updatedAt) { setBase(k, res.body.updatedAt); if (edits === seen || k !== key) setDirty(k, false); }
+      })
+      .catch(function () {})
+      .then(function () { sending[k] = false; if (again[k]) push(k); });
   }
   function adopt(k, items, at) {
-    keepLocal(k, items, at);
+    keepLocal(k, items, at); setBase(k, at); setDirty(k, false);
     if (k === key) { list = items; selected = null; pending = null; undoStack = []; sync(); redraw(); }
   }
   function pull(k) {
-    var seen = edits;
     fetch("/api/auth/drawings?key=" + encodeURIComponent(k), { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (b) {
-        if (!b || k !== key) return;
-        var mine = localAt(k), local = load(k);
-        // null: nothing stored for this chart yet (drawings made before the account copy move up). Deleted drawings
-        // come back as an empty list with its time, and are taken like any newer list.
-        if (!b.list) { if (local.length) push(k); return; }
-        if (edits !== seen) return; // edited while asking: the next send settles it
-        if (!mine || b.updatedAt > mine) adopt(k, b.list, b.updatedAt);
-        else if (mine > b.updatedAt) push(k);
+        if (!b || k !== key || sending[k]) return;
+        var base = baseFor(k), local = load(k);
+        // null: nothing stored for this chart yet. Drawings made here go up (base "" stands for "none yet"); so do
+        // copies from before the base mark (drawings made before the account copy existed).
+        if (!b.list) { if (local.length && (isDirty(k) || base === null)) { setBase(k, ""); push(k); } return; }
+        if (b.updatedAt === base) { if (isDirty(k)) push(k); return; } // in step: only this page's changes wait
+        if (base === "") { adopt(k, b.list, b.updatedAt); return; } // never had it (a new device): the account wins
+        // A copy from before the base mark that is newer by its old rule goes up once, as it would have then.
+        var mine = localAt(k);
+        if (base === null && mine && mine > b.updatedAt) { setBase(k, b.updatedAt); push(k); return; }
+        // The account changed (another device), or this browser never had its copy (a new device): the account's
+        // drawings win, also over drawings made here before they came. Deleted drawings come back as an empty list.
+        adopt(k, b.list, b.updatedAt);
       })
       .catch(function () {});
   }
@@ -99,6 +138,8 @@
     key = k; undoStack = []; selected = null; pending = null; drag = null; closeInput(false);
     // A shared analysis (README "Shared analyses") shows its own copy on its chart, read only, with no storage.
     if (shared) { list = shared.key === k ? JSON.parse(JSON.stringify(shared.list)) : []; sync(); return; }
+    checkOwner();
+    if (k && localAt(k) === null && baseOf(k) === null) fresh[k] = true;
     list = k ? load(k) : [];
     sync();
     if (k) pull(k);
