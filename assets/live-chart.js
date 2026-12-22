@@ -942,16 +942,23 @@ var LiveChart = (function () {
       // The drawn size is the chart's table (its element stretches with the container whatever is drawn).
       var el = chart.chartElement(), t = el && el.querySelector("table"), w = container.clientWidth, h = container.clientHeight;
       if (!t || !w || !h || (!force && Math.abs(t.offsetWidth - w) <= 1 && Math.abs(t.offsetHeight - h) <= 1)) return;
+      // Hidden for one layout, so the canvases are measured again from nothing (their size observers had missed the
+      // change on a second entry into full screen: the price pane kept its old picture and the axes stayed blank).
+      if (force && el) { el.style.display = "none"; void el.offsetWidth; el.style.display = ""; }
       chart.applyOptions({ autoSize: false }); chart.resize(w, h, true); chart.applyOptions({ autoSize: true });
       if (force && !indWrap.hidden && indBox.clientWidth && indBox.clientHeight) {
         chart2.applyOptions({ autoSize: false }); chart2.resize(indBox.clientWidth, indBox.clientHeight, true); chart2.applyOptions({ autoSize: true });
       }
       sizePanes();
     }
+    // The full-screen checks have timers of their own: the window resize that follows the change must not cancel them.
+    var fsTimers = [];
     function scheduleFit(force) {
       force = force === true;
-      fitTimers.forEach(clearTimeout);
-      fitTimers = (force ? [60, 300, 800, 1500] : [60, 300, 800]).map(function (ms) { return setTimeout(function () { fitNow(force); }, ms); });
+      var list = force ? fsTimers : fitTimers;
+      list.forEach(clearTimeout);
+      list = (force ? [60, 300, 800, 1500] : [60, 300, 800]).map(function (ms) { return setTimeout(function () { fitNow(force); }, ms); });
+      if (force) fsTimers = list; else fitTimers = list;
     }
     function onFullscreen() { if (indPaneCount > 0) fitHeight(); scheduleFit(true); }
     function onWindowResize() { if (indPaneCount > 0) fitHeight(); scheduleFit(); }
@@ -2464,7 +2471,7 @@ var LiveChart = (function () {
         window.removeEventListener("resize", onWindowResize);
         window.removeEventListener("orientationchange", scheduleFit);
         document.removeEventListener("fullscreenchange", onFullscreen);
-        fitTimers.forEach(clearTimeout);
+        fitTimers.forEach(clearTimeout); fsTimers.forEach(clearTimeout);
         chart.remove(); chart2.remove(); indWrap.remove(); container.textContent = ""; container.style.height = ""; container.style.removeProperty("--lc-ind");
       }
     };
