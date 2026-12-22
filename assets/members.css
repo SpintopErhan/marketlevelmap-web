@@ -25,5 +25,11 @@ main{padding:0 0 70px}[hidden]{display:none!important}
 .mb-card.big{grid-row:auto}.mb-card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--panel-2)}
 .mb-body{padding:14px 18px 16px}.mb-body h3{margin:0 0 6px;font-size:16px}.mb-body p{margin:0;color:var(--muted);font-size:13.5px}
 .mb-sample{margin:10px 0 0;color:var(--muted);font-size:11px}
-@media(max-width:900px){.ms-cols,.mb-grid{grid-template-columns:minmax(0,1fr)}.mb-card.big{grid-row:auto}.ms-steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.ms-steps ol{grid-template-columns:minmax(0,1fr)}}
+/* My board: four feature boxes and the links (the guide is in the library). */
+.ms-board{margin:34px 0 0}
+.ms-feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.ms-feats li{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px;color:var(--muted)}
+.ms-feats b{display:block;margin-bottom:6px;color:var(--fg);font-size:15px}
+.ms-guide{color:var(--accent);font-size:14px;text-decoration:none}.ms-guide:hover{text-decoration:underline}
+@media(max-width:900px){.ms-feats{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-cols,.mb-grid{grid-template-columns:minmax(0,1fr)}.mb-card.big{grid-row:auto}.ms-steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ms-feats{grid-template-columns:minmax(0,1fr)}.ms-steps ol{grid-template-columns:minmax(0,1fr)}}
