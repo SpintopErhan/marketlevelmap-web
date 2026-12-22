@@ -1,0 +1,12 @@
+id: my-board
+kind: site
+order: 57
+updated: 2026-12-22
+tr:
+  slug: panom-nasil-kullanilir
+  name: "Panom nasıl kullanılır?"
+  summary: "Panom, sitenin araçlarından kendi sayfanızı kurduğunuz üye alanıdır: analiz grafikleri, piyasa tablosu, ısı haritası, site bölümleri ve canlı akış panelleri bağımsız kartlar olarak tek ekranda. Bu sayfa pano açmayı, araç eklemeyi, kartları yerleştirmeyi ve sınırları anlatır."
+en:
+  slug: using-my-board
+  name: "How to use My board"
+  summary: "My board is the members' space where you build your own page from the site's tools: analysis charts, the market table, the heat map, site sections and live flow panels as independent cards on one screen. This page covers opening boards, adding tools, placing cards and the limits."

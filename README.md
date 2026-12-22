@@ -294,6 +294,9 @@ cache previews per link, so a link shared before a change keeps its old card for
   screenshots in both languages (`assets/members/*.jpg` Turkish, `*-en.jpg` English, swapped with the page language; made
   from the test feeds) and a call to action that follows the account:
   guests sign in to apply, applicants see their profile, members open the live flow.
+- `members.html` — Membership: what is open, what is for members (since 22 Dec 2026 also My board; the analysis
+  chart's indicators no longer list liquidations), how to join, the live tools, and a "My board" section (22 Dec
+  2026: four feature boxes, "Open my board" and the library guide link, which follows the page language).
 - `flow.html?asset=BTCUSDT` — members-only live order flow (see "Live order flow").
 - `scanner.html` — forwards to `/flow` (the scanner is a panel of the live flow; see "Zone scanner").
 - `weekly-events.html` — this/next week's events. `archive.html` — placeholder until archives are published.
@@ -345,9 +348,10 @@ downloaded again on every visit since the HTML is not cached): `account`, `admin
 its `?v=` is the first 8 hex of the file's sha256 (update it when the file changes). Left inline: the one-line
 `html.embed` rule of the embeddable pages and `offline.html` (the service worker's offline page has no network).
 - Reading guide (21 Dec 2026): a library category, "Siteyi okumak" / "Reading the site"
-  (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": seven pages
+  (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": eight pages
   (the analysis chart's two views, how to read a zone, key levels and timeframes, a chart in five steps, real
-  examples, reading the live flow, short glossary). The live flow help dialog's intro links "Reading the live flow". Their bodies are hand-written HTML in `content/library/site/` (see
+  examples, reading the live flow, how to use My board (22 Dec 2026, `my-board`: boards and marks, adding tools,
+  templates, the tools, placing cards, the 3-flow limit, saving, limits), short glossary). The live flow help dialog's intro links "Reading the live flow". Their bodies are hand-written HTML in `content/library/site/` (see
   `content/library/README.md`), built with the library's page, menu, search and previous/next links. The old
   `/tr/rehber/` and `/en/guide/` redirect to the category (`_redirects`); the analysis page's "How to read" opens
   the two-views page.
