@@ -947,6 +947,8 @@ var LiveChart = (function () {
       if (force && el) { el.style.display = "none"; void el.offsetWidth; el.style.display = ""; }
       chart.applyOptions({ autoSize: false }); chart.resize(w, h, true); chart.applyOptions({ autoSize: true });
       if (force && !indWrap.hidden && indBox.clientWidth && indBox.clientHeight) {
+        var el2 = chart2.chartElement(); /* the indicator chart had the same stale picture (seen in Brave) */
+        if (el2) { el2.style.display = "none"; void el2.offsetWidth; el2.style.display = ""; }
         chart2.applyOptions({ autoSize: false }); chart2.resize(indBox.clientWidth, indBox.clientHeight, true); chart2.applyOptions({ autoSize: true });
       }
       sizePanes();
