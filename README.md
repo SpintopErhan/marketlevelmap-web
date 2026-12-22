@@ -180,9 +180,9 @@ One list, in this order (priority set on 20 Nov 2026). Nothing here is built yet
    1440 candles; history cached 6 h per location, newest page refetched after a minute; a cold call takes ~11 s),
    as an orange line in each pane on a scale of its own so the shapes compare. Bybit klines carry no taker split. Nothing for the tokenized stocks.
 
-**Derivatives history** (built 16 Dec 2026; `assets/live-chart.js`, "Derivatives history"): five more Indicators, one pane
+**Derivatives history** (built 16 Dec 2026; `assets/live-chart.js`, "Derivatives history"): four more Indicators, one pane
 each, for the pair's USDT perpetual, fetched in the browser when turned on, back 1000 candles, refreshed every 5 minutes
-(`oi`, `fund`, `lsr`, `basis`, `liq` in `mlm-indicators-v1`):
+(`oi`, `fund`, `lsr`, `basis` in `mlm-indicators-v1`):
 - **Open interest** (Bybit `open-interest`, coins × the candle's close = USD; deep history, 4H back to 2021).
 - **Funding rate** (Binance `fundingRate`, else Bybit `funding/history`; every 8 h; a candle shows the mean of the
   fundings paid in it, %).
@@ -190,13 +190,13 @@ each, for the pair's USDT perpetual, fetched in the browser when turned on, back
 - **Spot–perp basis** (Binance perp close against the chart's Binance spot close of the same candle, in basis points
   as on the live flow page since 22 Dec 2026 (was %); when Binance
   futures is closed, Bybit's linear close, and a small constant offset between the two exchanges is part of it).
-- **Liquidations (Gate)** (Gate `contract_stats`: realized long liquidations below zero, short above, USD per candle;
-  Gate's own only, a sample of the market).
+- A fifth, **Liquidations (Gate)** (Gate `contract_stats`), was removed on 22 Dec 2026: one small exchange's figures
+  read as the market's. The live flow page keeps its liquidations panel and liquidation map.
 Open interest and long/short stay on Bybit (Binance keeps 30 days of them); Binance has no liquidation history.
 Weeks come from days. A page that fails ends the walk with what came before it. OKX's statistics are not open to
 browsers; nothing for the tokenized stocks. The live flow page keeps its own live derivatives panels.
 Each pane's label names its source once loaded (22 Dec 2026): "Open interest · Bybit", "Funding · Binance" (or
-Bybit), "Long/short · Bybit", "Perp basis · Binance" (or Bybit), "Short/Long liq. · Gate.io sample"; the Delta/CVD
+Bybit), "Long/short · Bybit", "Perp basis · Binance" (or Bybit); the Delta/CVD
 perp lines "· Binance" or "· OKX". The analysis chart shows one exchange's figures where the live flow page sums its
 venues, so the label says which. (Compared with the live flow panels on 22 Dec 2026: the two answer different
 questions, history per candle here and the live minutes there, so both stay.)

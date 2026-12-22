@@ -1,8 +1,8 @@
   // Indicators (Price Action charts): Bollinger 20/2 in the price pane, RSI 14 and MACD 12/26/9 in panes
   // under the volume. The choice is remembered; first visit: RSI and MACD on wide screens, Bollinger off.
   var IND_KEY="mlm-indicators-v1",indWrap=document.getElementById("ind-wrap"),indBtn=document.getElementById("ind-btn"),indMenu=document.getElementById("ind-menu");
-  var indPrefs=(function(){var wide=!window.matchMedia||matchMedia("(min-width:701px)").matches,def={ema:true,bb:false,rsi:wide,macd:wide,ev:true,sess:true};try{var v=JSON.parse(localStorage.getItem(IND_KEY)||"null");if(v&&typeof v==="object")return{ema:v.ema!==false,bb:!!v.bb,rsi:!!v.rsi,macd:!!v.macd,st:!!v.st,psar:!!v.psar,srsi:!!v.srsi,obv:!!v.obv,cvd:!!v.cvd,oi:!!v.oi,fund:!!v.fund,lsr:!!v.lsr,basis:!!v.basis,liq:!!v.liq,fp:!!v.fp,tpo:!!v.tpo,ichi:!!v.ichi,vwap:!!v.vwap,ev:v.ev!==false,sess:v.sess!==false}}catch(e){}return def})();
-  var IND_PRO=["cvd","oi","fund","lsr","basis","liq","fp","tpo"];
+  var indPrefs=(function(){var wide=!window.matchMedia||matchMedia("(min-width:701px)").matches,def={ema:true,bb:false,rsi:wide,macd:wide,ev:true,sess:true};try{var v=JSON.parse(localStorage.getItem(IND_KEY)||"null");if(v&&typeof v==="object")return{ema:v.ema!==false,bb:!!v.bb,rsi:!!v.rsi,macd:!!v.macd,st:!!v.st,psar:!!v.psar,srsi:!!v.srsi,obv:!!v.obv,cvd:!!v.cvd,oi:!!v.oi,fund:!!v.fund,lsr:!!v.lsr,basis:!!v.basis,fp:!!v.fp,tpo:!!v.tpo,ichi:!!v.ichi,vwap:!!v.vwap,ev:v.ev!==false,sess:v.sess!==false}}catch(e){}return def})();
+  var IND_PRO=["cvd","oi","fund","lsr","basis","fp","tpo"];
   function effIndPrefs(){if(isMember())return indPrefs;var o={};Object.keys(indPrefs).forEach(function(k){o[k]=IND_PRO.indexOf(k)>-1?false:indPrefs[k]});return o}
   function applyIndicators(){
     var on=!!liveChart&&!!liveChart.setIndicators;indWrap.hidden=!on;if(!on&&indMenu)closeIndMenu();
