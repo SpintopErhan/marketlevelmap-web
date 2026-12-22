@@ -52,7 +52,9 @@
       addTitle: "Add to my board", addTo: "Board", addBtn: "Add", addThere: "This board already has this tool.", addBad: "This link does not name a tool that can be added.",
       open: "Open on its page", toolSettings: "Tool settings", remove: "Remove", left: "Move left", right: "Move right", up: "Move up", down: "Move down", size: "Size", drag: "Drag to move",
       asset: "Asset", tf: "Timeframe", group: "Assets", groupCrypto: "Crypto", groupStocks: "Tokenized stocks", groupAll: "All", segStocks: "Stocks",
-      noAnalysis: "no analysis", chartFail: "The chart could not be loaded.", noQuotes: "Waiting for live prices…",
+      noAnalysis: "no analysis", chartFail: "The chart could not be loaded.", indicators: "Indicators",
+      indNote: "Up to half of the card; more panes scroll. On the chart itself: footprint and TPO.",
+      indNames: { srsi: "Stochastic RSI", oi: "Open interest", fund: "Funding rate", lsr: "Long/short ratio", basis: "Spot–perp basis" }, noQuotes: "Waiting for live prices…",
       colAsset: "Asset", colPrice: "Price", col24h: "24h", colWeek: "Week", colMonth: "Month", colAth: "From ATH",
       name: "Name", pcLabel: "Show on computers (PC)", mobileLabel: "Show on phones and tablets (Mobile)",
       mobileNote: "Only this board is displayed on mobile devices. Live flow data requires a continuous connection and may increase battery consumption and mobile data usage. When the device is locked or the app moves to the background, connections are suspended shortly afterwards and restored automatically when you return to the page.",
@@ -93,7 +95,9 @@
       addTitle: "Panoma ekle", addTo: "Pano", addBtn: "Ekle", addThere: "Bu panoda bu araç zaten var.", addBad: "Bu bağlantı eklenebilecek bir araç göstermiyor.",
       open: "Kendi sayfasında aç", toolSettings: "Araç ayarları", remove: "Kaldır", left: "Sola taşı", right: "Sağa taşı", up: "Yukarı taşı", down: "Aşağı taşı", size: "Boyut", drag: "Taşımak için sürükleyin",
       asset: "Varlık", tf: "Zaman dilimi", group: "Varlıklar", groupCrypto: "Kripto", groupStocks: "Tokenize hisseler", groupAll: "Tümü", segStocks: "Hisseler",
-      noAnalysis: "analiz yok", chartFail: "Grafik yüklenemedi.", noQuotes: "Canlı fiyatlar bekleniyor…",
+      noAnalysis: "analiz yok", chartFail: "Grafik yüklenemedi.", indicators: "Göstergeler",
+      indNote: "Kartın en çok yarısını kaplar; fazlası kaydırılır. Footprint ve TPO grafiğin kendi sayfasında.",
+      indNames: { srsi: "Stokastik RSI", oi: "Açık pozisyon", fund: "Fonlama oranı", lsr: "Long/short oranı", basis: "Spot-vadeli fark" }, noQuotes: "Canlı fiyatlar bekleniyor…",
       colAsset: "Varlık", colPrice: "Fiyat", col24h: "24s", colWeek: "Hafta", colMonth: "Ay", colAth: "Zirveden",
       name: "Ad", pcLabel: "Bilgisayarda göster (PC)", mobileLabel: "Telefon ve tablette göster (Mobil)",
       mobileNote: "Mobil cihazlarda yalnızca bu pano görüntülenir. Canlı akış verileri sürekli bağlantı gerektirdiğinden pil tüketimini ve mobil veri kullanımını artırabilir. Cihaz kilitlendiğinde veya uygulama arka plana alındığında bağlantılar kısa süre sonra askıya alınır; sayfaya dönüldüğünde otomatik olarak yeniden kurulur.",
@@ -170,6 +174,13 @@
   widget("returns", ["2x1", "2x2", "3x2", "4x1", "4x2"], "4x2", function (c) { return "returns?asset=" + encodeURIComponent(c.asset); },
     { single: false, gear: true, cfg: function () { return { asset: "BTCUSDT" }; } });
   TOOLS.chart.gear = TOOLS.flow.gear = true;
+  // Indicators of the chart card (cfg.ind, keys of the analysis chart's Indicators menu; footprint and TPO stay on the
+  // analysis page, they need a wide chart). Nothing by default.
+  var CHART_IND = ["ema", "bb", "st", "psar", "ichi", "vwap", "rsi", "srsi", "macd", "obv", "cvd", "oi", "fund", "lsr", "basis"];
+  var IND_FIXED = { ema: "EMA 20/50/200", bb: "Bollinger 20/2", st: "Supertrend 10/3", psar: "Parabolic SAR", ichi: "Ichimoku", vwap: "VWAP", rsi: "RSI 14", macd: "MACD 12/26/9", obv: "OBV", cvd: "Delta / CVD" };
+  function indName(k) { return IND_FIXED[k] || w().indNames[k] || k; }
+  function chartInd(c) { return (Array.isArray(c.ind) ? c.ind : []).filter(function (k) { return CHART_IND.indexOf(k) > -1; }); }
+  function indPrefsOf(c) { var on = chartInd(c), p = {}; CHART_IND.forEach(function (k) { p[k] = on.indexOf(k) > -1; }); return p; }
   var TOOL_ORDER = ["chart", "table", "heat", "mctx", "etf", "stable", "rot", "vol", "fed", "events", "returns"];
   // The live flow page's panels (src/flow, panel()) a board can hold: key → [en, tr, size]; the last four are futures
   // only. The scanner and big trades are left out (assets/scanner.js draws them, one per page).
@@ -220,11 +231,12 @@
         return;
       }
       msg.textContent = w().loading; msg.hidden = false;
-      var slot = el("div", "bd-chart"); body.appendChild(slot);
-      Promise.all([LiveChart.show(slot, { pair: c.asset, timeframe: c.tf, decimalsFor: MarketUI.digitsFor }), rep]).then(function (got) {
+      // The chart sits in a column: the price chart above, the indicator box (when indicators are on) below it.
+      var slot = el("div", "bd-chart"), host = el("div", "bd-chart-host"); slot.appendChild(host); body.appendChild(slot);
+      Promise.all([LiveChart.show(host, { pair: c.asset, timeframe: c.tf, decimalsFor: MarketUI.digitsFor, indPane: 90, indShare: 0.5 }), rep]).then(function (got) {
         var x = got[0];
         if (my !== gen || destroyed) { x.destroy(); slot.remove(); return; }
-        ctl = x; msg.hidden = true; if (ctl.setIndicators) ctl.setIndicators({ ema: false }); setZones(got[1]); paint();
+        ctl = x; msg.hidden = true; if (ctl.setIndicators) ctl.setIndicators(indPrefsOf(c)); setZones(got[1]); paint();
       }).catch(function () { if (my === gen) { slot.remove(); msg.textContent = w().chartFail; msg.hidden = false; } });
     }
     var destroyed = false;
@@ -754,7 +766,19 @@
           var a = select(assets.map(function (s) { return [s, MarketUI.baseOf(s) + " · " + MarketUI.nameOf(s) + (analysed[s] ? "" : " · " + t.noAnalysis)]; }), it.cfg.asset);
           var tf = select(TFS.map(function (x) { return [x, x.toUpperCase()]; }), it.cfg.tf);
           f.appendChild(labelled(t.asset, a)); f.appendChild(labelled(t.tf, tf));
-          get = function () { return { asset: a.value, tf: tf.value }; };
+          var on = chartInd(it.cfg), box = el("fieldset", "bd-inds"), boxes = [];
+          box.appendChild(el("legend", "", t.indicators));
+          CHART_IND.forEach(function (k) {
+            var l = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.value = k; cb.checked = on.indexOf(k) > -1;
+            l.appendChild(cb); l.appendChild(document.createTextNode(indName(k))); box.appendChild(l); boxes.push(cb);
+          });
+          box.appendChild(el("p", "bd-note bd-note-flat", t.indNote));
+          f.appendChild(box);
+          get = function () {
+            var next = { asset: a.value, tf: tf.value }, ind = boxes.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+            if (ind.length) next.ind = ind;
+            return next;
+          };
         } else if (it.type === "returns") {
           var RT = window.MLMReturnsTable, ra = el("select"), grp = function (label, list) { var g = el("optgroup"); g.label = label; list.forEach(function (x) { var o = el("option", "", x[1]); o.value = x[0]; g.appendChild(o); }); ra.appendChild(g); };
           grp(t.groupCrypto, assets.filter(function (s) { return !MarketUI.isTokenized(s); }).map(function (s) { return [s, MarketUI.baseOf(s) + " · " + MarketUI.nameOf(s)]; }));

@@ -703,7 +703,7 @@ var LiveChart = (function () {
         // Price-axis decimals: an explicit value, else the site's size rule applied to the last close.
         var lastClose = rows[rows.length - 1][4];
         var decimals = options.decimals != null ? options.decimals : options.decimalsFor ? options.decimalsFor(lastClose) : null;
-        return build(LC, container, { pair: pair, tf: tf, rows: rows, tail: [], remaining: remaining, decimals: decimals, onChange: options.onChange });
+        return build(LC, container, { pair: pair, tf: tf, rows: rows, tail: [], remaining: remaining, decimals: decimals, onChange: options.onChange, indPane: options.indPane, indShare: options.indShare });
       });
     });
   }
@@ -868,7 +868,8 @@ var LiveChart = (function () {
         { text: "marketlevelmap.com", color: pal().watermark2, fontSize: Math.round(big * 0.4), fontFamily: WATERMARK_FONT, fontStyle: "" }
       ] });
     }
-    var IND_PANE = 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, oi: false, fund: false, lsr: false, basis: false, ichi: false, vwap: false, fp: false, tpo: false }, indSeries = {};
+    // state.indPane (show's options): the height of one indicator pane (130 px; the board's chart card asks for less).
+    var IND_PANE = Number(state.indPane) || 130, indPaneCount = 0, indPrefs = { bb: false, rsi: false, macd: false, st: false, psar: false, srsi: false, obv: false, cvd: false, oi: false, fund: false, lsr: false, basis: false, ichi: false, vwap: false, fp: false, tpo: false }, indSeries = {};
     function sizePanes() {
       var panes = chart.panes(), height = container.clientHeight;
       // Stretch factors are relative, so each pane gets its height in pixels and the price pane the rest.
@@ -894,6 +895,9 @@ var LiveChart = (function () {
     function fitHeight() {
       container.style.height = "";
       var n = indPaneCount, view = n ? Math.round(Math.min(n, IND_VIEW) * IND_PANE) : 0;
+      // state.indShare (board card): the box takes at most that share of the parent, whose height is fixed; the
+      // price chart has the rest, and more panes scroll.
+      if (view && state.indShare && container.parentNode && container.parentNode.clientHeight) view = Math.min(view, Math.floor(container.parentNode.clientHeight * state.indShare));
       indWrap.hidden = !n;
       if (n && !indWrap.parentNode && container.parentNode) container.parentNode.insertBefore(indWrap, container.nextSibling);
       indWrap.style.height = (view ? view + 1 : 0) + "px"; /* + its 1 px top line */ indBox.style.height = (n * IND_PANE) + "px";
@@ -909,7 +913,15 @@ var LiveChart = (function () {
     // autoSize follows the container through a ResizeObserver, but some phone browsers miss the change when the
     // screen turns (the chart stayed at its upright width). After a turn, a window resize or a full-screen change the
     // chart is checked against its container a few times and resized when they differ.
-    var fitTimers = [];
+    var fitTimers = [], shareObserver = null, shareFrame = 0;
+    if (state.indShare && window.ResizeObserver && container.parentNode) {
+      // The card can be resized: the box's share is measured again.
+      shareObserver = new ResizeObserver(function () {
+        if (shareFrame || !indPaneCount) return;
+        shareFrame = requestAnimationFrame(function () { shareFrame = 0; if (!destroyed && indPaneCount) fitHeight(); });
+      });
+      shareObserver.observe(container.parentNode);
+    }
     function fitNow() {
       if (destroyed) return;
       // The drawn size is the chart's table (its element stretches with the container whatever is drawn).
@@ -2427,6 +2439,7 @@ var LiveChart = (function () {
         if (themeObserver) themeObserver.disconnect();
         if (themeQuery && themeQuery.removeEventListener) themeQuery.removeEventListener("change", repaint);
         if (paneObserver) paneObserver.disconnect();
+        if (shareObserver) shareObserver.disconnect();
         window.removeEventListener("resize", onWindowResize);
         window.removeEventListener("orientationchange", scheduleFit);
         document.removeEventListener("fullscreenchange", scheduleFit);
