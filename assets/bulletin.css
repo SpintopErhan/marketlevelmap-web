@@ -64,8 +64,8 @@ main:not([data-state="live"]) #analysis,main:not([data-state="live"]) .head-meta
 .chart .live-chart{height:clamp(340px,62vh,640px)}
 .chart .live-chart[hidden],.chart[data-mode="live"] img{display:none}
 .chart-panel:fullscreen{background:var(--panel);overflow:auto}
-.chart-panel:fullscreen .live-chart{height:calc(100vh - 96px)!important}
-.chart-panel.fs-sel:fullscreen .live-chart{height:calc(100vh - 152px)!important}
+.chart-panel:fullscreen .live-chart{height:calc(100vh - 96px - var(--lc-ind,0px))!important}
+.chart-panel.fs-sel:fullscreen .live-chart{height:calc(100vh - 152px - var(--lc-ind,0px))!important}
 .chart-panel.fs-sel>.fs-row{display:flex;align-items:center;gap:12px;margin:0 0 10px}
 .fs-row>.selectors-chart{flex:1 1 auto}
 .fs-asset{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -79,7 +79,7 @@ main:not([data-state="live"]) #analysis,main:not([data-state="live"]) .head-meta
   .chart-panel.fs-sel .fs-row .tab,.chart-panel.fs-sel .fs-row .method-switch button{min-height:28px;padding:0 10px;font-size:12px}
   .chart-panel.fs-sel .fs-asset{min-height:30px;padding:0 9px;font-size:13px}
   .chart-panel.fs-sel:fullscreen>.chart{flex:1 1 auto;min-height:0}
-  .chart-panel.fs-sel:fullscreen .live-chart{height:100%!important}
+  .chart-panel.fs-sel:fullscreen .live-chart{height:calc(100% - var(--lc-ind,0px))!important}
 }
 .chart[data-state="loading"] img{visibility:hidden}
 .chart[data-state="loading"]::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
