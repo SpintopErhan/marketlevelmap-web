@@ -1282,7 +1282,10 @@ phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page b
   device, on iPads (MacIntel with touch points) and by the user agent; an app installed on a computer is a computer.
   The Mobile checkbox carries the note on battery and mobile data.
 - **Tools** (`TOOLS` in `assets/board.js`): analysis chart (asset, timeframe, the zones of the asset's Critical
-  Zones report and the live price, as in the multi view), market table (one a board; Crypto / Stocks / All
+  Zones report and the live price, as in the multi view; since 22 Dec 2026 its gear also picks indicators, `cfg.ind`,
+  any of the analysis chart's menu but footprint and TPO, none by default: they sit under the price chart in the
+  indicator box at 90 px a pane, the box at most half the card (`indShare` 0.5, measured again when the card is
+  resized), more panes scroll), market table (one a board; Crypto / Stocks / All
   chosen on the card like the chart's timeframes, "All" with both groups under their own heading; every asset of the group is
   listed and the card scrolls, no settings: price, 24h, week, month, from ATH; a row opens that analysis) and market heat map (one a board; the heat
   map module draws one map a page, so one element moves into the open board's card). Each card has its settings and a
