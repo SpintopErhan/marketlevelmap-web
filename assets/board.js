@@ -52,7 +52,8 @@
       addTitle: "Add to my board", addTo: "Board", addBtn: "Add", addThere: "This board already has this tool.", addBad: "This link does not name a tool that can be added.",
       open: "Open on its page", toolSettings: "Tool settings", remove: "Remove", left: "Move left", right: "Move right", up: "Move up", down: "Move down", size: "Size", drag: "Drag to move",
       asset: "Asset", tf: "Timeframe", group: "Assets", groupCrypto: "Crypto", groupStocks: "Tokenized stocks", groupAll: "All", segStocks: "Stocks",
-      noAnalysis: "no analysis", chartFail: "The chart could not be loaded.", indicators: "Indicators",
+      noAnalysis: "no analysis", chartFail: "The chart could not be loaded.", indicators: "Indicators", czBtn: "Critical zones", saveView: "Save what is shown", viewSaved: "What is shown is saved", rCand: "candidate",
+      paNames: { structure: "BOS / CHoCH", swings: "Highs and lows (HH / LL)", avwap: "AVWAP", fvg: "FVG", range: "Range (RH / EQ / RL)" },
       indNote: "Up to half of the card; more panes scroll. On the chart itself: footprint and TPO.",
       indNames: { srsi: "Stochastic RSI", oi: "Open interest", fund: "Funding rate", lsr: "Long/short ratio", basis: "Spot–perp basis" }, noQuotes: "Waiting for live prices…",
       colAsset: "Asset", colPrice: "Price", col24h: "24h", colWeek: "Week", colMonth: "Month", colAth: "From ATH",
@@ -95,7 +96,8 @@
       addTitle: "Panoma ekle", addTo: "Pano", addBtn: "Ekle", addThere: "Bu panoda bu araç zaten var.", addBad: "Bu bağlantı eklenebilecek bir araç göstermiyor.",
       open: "Kendi sayfasında aç", toolSettings: "Araç ayarları", remove: "Kaldır", left: "Sola taşı", right: "Sağa taşı", up: "Yukarı taşı", down: "Aşağı taşı", size: "Boyut", drag: "Taşımak için sürükleyin",
       asset: "Varlık", tf: "Zaman dilimi", group: "Varlıklar", groupCrypto: "Kripto", groupStocks: "Tokenize hisseler", groupAll: "Tümü", segStocks: "Hisseler",
-      noAnalysis: "analiz yok", chartFail: "Grafik yüklenemedi.", indicators: "Göstergeler",
+      noAnalysis: "analiz yok", chartFail: "Grafik yüklenemedi.", indicators: "Göstergeler", czBtn: "Kritik bölgeler", saveView: "Görüneni kaydet", viewSaved: "Görünen kayıtlı", rCand: "aday",
+      paNames: { structure: "BOS / CHoCH", swings: "Tepe ve dipler (HH / LL)", avwap: "AVWAP", fvg: "FVG", range: "Aralık (RH / EQ / RL)" },
       indNote: "Kartın en çok yarısını kaplar; fazlası kaydırılır. Footprint ve TPO grafiğin kendi sayfasında.",
       indNames: { srsi: "Stokastik RSI", oi: "Açık pozisyon", fund: "Fonlama oranı", lsr: "Long/short oranı", basis: "Spot-vadeli fark" }, noQuotes: "Canlı fiyatlar bekleniyor…",
       colAsset: "Varlık", colPrice: "Fiyat", col24h: "24s", colWeek: "Hafta", colMonth: "Ay", colAth: "Zirveden",
@@ -118,7 +120,11 @@
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     pc: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>',
-    open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
+    open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    ind: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+    pa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>',
+    cz: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="4" rx="1"/><rect x="3" y="15" width="18" height="4" rx="1"/><path class="cz-slash" d="M4 2l16 20"/></svg>',
+    save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>'
   };
 
   // ---- Device: phones and tablets show the Mobile board only. A touch screen as the main input (no hover) holds even
@@ -198,8 +204,16 @@
   function flowLabel(key) { var p = key.split(":"); return MarketUI.baseOf(p[0]) + " " + w()[p[1]].toLowerCase(); }
   function isFlowAsset(a) { return /^[A-Z0-9]{2,15}USDT$/.test(a); }
 
+  // Analysis chart card. What it shows (indicators, PA layers, Critical Zones) is switched on the card itself, at
+  // once; the save icon (lit while the screen differs from what is saved) keeps it in the board (cfg.ind, cfg.pa,
+  // cfg.cz false = zones hidden). Unsaved switches stay on screen until the page is loaded again.
+  var PA_LAYERS = ["structure", "swings", "avwap", "fvg", "range"];
+  var PA_SW = { structure: "#e27bd0", swings: "var(--up,#3c7a57)", avwap: "var(--fg)", fvg: "var(--muted)", range: "#2f5d7c" };
+  function viewOf(c) { return { ind: chartInd(c), pa: (Array.isArray(c.pa) ? c.pa : []).filter(function (k) { return PA_LAYERS.indexOf(k) > -1; }), cz: c.cz !== false }; }
+  function sameView(a, b) { return a.cz === b.cz && a.ind.slice().sort().join() === b.ind.slice().sort().join() && a.pa.slice().sort().join() === b.pa.slice().sort().join(); }
+  function putView(c, v) { delete c.ind; delete c.pa; delete c.cz; if (v.ind.length) c.ind = v.ind.slice(); if (v.pa.length) c.pa = v.pa.slice(); if (!v.cz) c.cz = false; }
   function mountChart(card, item) {
-    var c = item.cfg, gen = 0, ctl = null, digits = null, body = card.body;
+    var c = item.cfg, gen = 0, ctl = null, digits = null, body = card.body, rep = null, view = viewOf(c);
     var head = card.extra, price = el("span", "bd-price"), tfs = el("div", "bd-tfs");
     tfs.setAttribute("role", "group");
     TFS.forEach(function (tf) {
@@ -207,8 +221,73 @@
       b.addEventListener("click", function () { if (c.tf === tf) return; c.tf = tf; changed(); draw(); });
       tfs.appendChild(b);
     });
-    head.appendChild(tfs); head.appendChild(price);
+    // The switches: Indicators and PA open a list; Critical Zones turns the zones on and off.
+    var sw = el("span", "bd-sw"), indB = el("button", "bd-icon"), paB = el("button", "bd-icon"), czB = el("button", "bd-icon"), pop = null;
+    indB.type = paB.type = czB.type = "button"; indB.innerHTML = ICON.ind; paB.innerHTML = ICON.pa; czB.innerHTML = ICON.cz;
+    indB.setAttribute("aria-haspopup", "true"); paB.setAttribute("aria-haspopup", "true");
+    sw.appendChild(indB); sw.appendChild(paB); sw.appendChild(czB);
+    head.appendChild(tfs); head.appendChild(price); head.appendChild(sw);
+    var saveB = card.addIcon(ICON.save, function () { putView(c, view); changed(); syncSw(); });
     var msg = el("div", "bd-msg"); body.appendChild(msg);
+    function syncSw() {
+      var t = w(), hasPa = !!paOf(), hasZones = !!(rep && !rep.locked && Array.isArray(rep.zones) && rep.zones.length);
+      indB.title = t.indicators + (view.ind.length ? " (" + view.ind.length + ")" : ""); indB.setAttribute("aria-label", indB.title); indB.dataset.n = view.ind.length || "";
+      paB.title = "PA" + (view.pa.length ? " (" + view.pa.length + ")" : ""); paB.setAttribute("aria-label", paB.title); paB.dataset.n = view.pa.length || ""; paB.hidden = !hasPa;
+      czB.title = t.czBtn; czB.setAttribute("aria-label", t.czBtn); czB.setAttribute("aria-pressed", String(view.cz)); czB.hidden = !hasZones;
+      var dirty = !sameView(view, viewOf(c));
+      saveB.disabled = !dirty; saveB.classList.toggle("on", dirty); saveB.title = dirty ? t.saveView : t.viewSaved; saveB.setAttribute("aria-label", saveB.title);
+    }
+    function paOf() { return rep && !rep.locked && rep.pa && typeof rep.pa === "object" ? rep.pa : null; }
+    // The nearest open FVG to the live price and the newest one (as on the analysis page).
+    function fvgPick(list) {
+      var pa = paOf(), q = quote(c.asset), p = (q && q.price) || (pa && Number(pa.close)), open = (list || []).filter(function (f) { return Number(f.low) > 0 && Number(f.high) > Number(f.low); });
+      if (!open.length) return []; if (!(p > 0)) return open.slice(0, 1);
+      var gap = function (f) { return p > f.high ? p - f.high : p < f.low ? f.low - p : 0; }, near = open[0], newest = open[0];
+      open.forEach(function (f) { if (gap(f) < gap(near)) near = f; if (Date.parse(f.createdAt) > Date.parse(newest.createdAt)) newest = f; });
+      return near === newest ? [near] : [near, newest];
+    }
+    function applyView() {
+      if (!ctl) return syncSw();
+      if (ctl.setIndicators) ctl.setIndicators(indPrefsOf({ ind: view.ind }));
+      // Only the report's zones go (the chart's own "zones visible" would take the PA layers with them).
+      ctl.setZones(view.cz && rep && !rep.locked && Array.isArray(rep.zones) ? rep.zones : [], rep && rep.priceDecimals);
+      var pa = paOf(), on = {}, st = pa && pa.structure, rg = pa && pa.range && pa.range.status === "READY" ? pa.range : null;
+      view.pa.forEach(function (k) { on[k] = true; });
+      if (ctl.setFvg) ctl.setFvg(pa && on.fvg ? fvgPick(pa.fvg) : []);
+      if (ctl.setStructure) ctl.setStructure(st && (on.structure || on.avwap || on.swings) ? { state: st.state, events: on.structure ? st.events || [] : [], sweeps: [],
+        avwap: on.avwap && st.avwap ? { points: (st.avwap.points || []).map(function (x) { return { time: x[0], value: x[1] }; }) } : null,
+        points: on.swings ? { main: (pa.swings || []).map(function (x) { return { label: x[3], time: x[1], price: x[2] }; }) } : null } : null);
+      if (ctl.setPaRange) {
+        var d = rep && rep.priceDecimals != null ? rep.priceDecimals : digits, lbl = function (name, e) { return name + " " + MarketUI.price(Number(e.price), d) + (e.confirmed === false ? " · " + w().rCand : ""); };
+        var start = rg ? (Date.parse(rg.rh.time) < Date.parse(rg.rl.time) ? rg.rh.time : rg.rl.time) : null;
+        ctl.setPaRange(rg && on.range ? { start: start, bands: [["resistance", rg.rh.band[0], rg.rh.band[1], lbl("RH", rg.rh)], ["equilibrium", rg.eq.band[0], rg.eq.band[1], lbl("EQ", rg.eq)], ["support", rg.rl.band[0], rg.rl.band[1], lbl("RL", rg.rl)]] } : null);
+      }
+      syncSw();
+    }
+    function setView(next) { view = next; applyView(); }
+    function closePop() { if (!pop) return; pop.remove(); pop = null; indB.setAttribute("aria-expanded", "false"); paB.setAttribute("aria-expanded", "false"); document.removeEventListener("click", outside, true); document.removeEventListener("keydown", onKey); }
+    function outside(e) { if (pop && !pop.contains(e.target) && e.target !== indB && e.target !== paB && !indB.contains(e.target) && !paB.contains(e.target)) closePop(); }
+    function onKey(e) { if (e.key === "Escape") closePop(); }
+    function openPop(btn, keys, name, swatch, key) {
+      var again = pop && pop.dataset.key === key; closePop(); if (again) return;
+      pop = el("div", "bd-pop"); pop.dataset.key = key;
+      keys.forEach(function (k) {
+        var l = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.checked = view[key].indexOf(k) > -1;
+        cb.addEventListener("change", function () {
+          var list = view[key].filter(function (x) { return x !== k; }); if (cb.checked) list.push(k);
+          var next = { ind: view.ind, pa: view.pa, cz: view.cz }; next[key] = list; setView(next);
+        });
+        l.appendChild(cb); if (swatch) { var i = el("i", "bd-swatch"); i.style.background = swatch[k]; l.appendChild(i); } l.appendChild(document.createTextNode(name(k))); pop.appendChild(l);
+      });
+      card.root.appendChild(pop);
+      var r = btn.getBoundingClientRect(), base = card.root.getBoundingClientRect();
+      pop.style.top = (r.bottom - base.top + 4) + "px"; pop.style.left = Math.max(6, Math.min(r.left - base.left, base.width - pop.offsetWidth - 6)) + "px";
+      btn.setAttribute("aria-expanded", "true");
+      setTimeout(function () { document.addEventListener("click", outside, true); document.addEventListener("keydown", onKey); }, 0);
+    }
+    indB.addEventListener("click", function () { openPop(indB, CHART_IND, indName, null, "ind"); });
+    paB.addEventListener("click", function () { openPop(paB, PA_LAYERS, function (k) { return w().paNames[k]; }, PA_SW, "pa"); });
+    czB.addEventListener("click", function () { setView({ ind: view.ind, pa: view.pa, cz: !view.cz }); });
     function paint() {
       var d = quote(c.asset); price.textContent = ""; if (!d) return;
       if (digits == null) digits = MarketUI.digitsFor(d.price);
@@ -219,38 +298,42 @@
     // The candles and the zones' report load side by side; the zones go on as soon as both are in (as on the home
     // page), not after the candles.
     function report() { return ready.then(function () { return reportOf(entryOf(c.asset, c.tf)); }); }
-    function setZones(rep) { if (ctl) ctl.setZones(rep && !rep.locked && Array.isArray(rep.zones) ? rep.zones : [], rep && rep.priceDecimals); }
+    function setZones(r) { rep = r; applyView(); }
     function draw() {
-      var my = ++gen, rep = report(); digits = null;
+      var my = ++gen, repP = report(); digits = null; rep = null; closePop();
       card.setPills([MarketUI.baseOf(c.asset)]); card.setHref(TOOLS.chart.href(c));
       tfs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tf === c.tf)); });
-      paint();
+      paint(); syncSw();
       if (ctl && ctl.reload) {
-        Promise.all([ctl.reload(c.tf, { pair: c.asset, decimalsFor: MarketUI.digitsFor }), rep]).then(function (got) { if (my !== gen) return; msg.hidden = true; setZones(got[1]); paint(); })
+        Promise.all([ctl.reload(c.tf, { pair: c.asset, decimalsFor: MarketUI.digitsFor }), repP]).then(function (got) { if (my !== gen) return; msg.hidden = true; setZones(got[1]); paint(); })
           .catch(function () { if (my === gen) { msg.textContent = w().chartFail; msg.hidden = false; } });
         return;
       }
       msg.textContent = w().loading; msg.hidden = false;
       // The chart sits in a column: the price chart above, the indicator box (when indicators are on) below it.
       var slot = el("div", "bd-chart"), host = el("div", "bd-chart-host"); slot.appendChild(host); body.appendChild(slot);
-      Promise.all([LiveChart.show(host, { pair: c.asset, timeframe: c.tf, decimalsFor: MarketUI.digitsFor, indPane: 90, indShare: 0.5 }), rep]).then(function (got) {
+      Promise.all([LiveChart.show(host, { pair: c.asset, timeframe: c.tf, decimalsFor: MarketUI.digitsFor, indPane: 90, indShare: 0.5 }), repP]).then(function (got) {
         var x = got[0];
         if (my !== gen || destroyed) { x.destroy(); slot.remove(); return; }
-        ctl = x; msg.hidden = true; if (ctl.setIndicators) ctl.setIndicators(indPrefsOf(c)); setZones(got[1]); paint();
+        ctl = x; msg.hidden = true; setZones(got[1]); paint();
       }).catch(function () { if (my === gen) { slot.remove(); msg.textContent = w().chartFail; msg.hidden = false; } });
     }
     var destroyed = false;
     function onQuotes() { paint(); }
     document.addEventListener("mlm-quotes", onQuotes);
-    var langObs = new MutationObserver(function () { if (ctl && ctl.setLocale) ctl.setLocale(); paint(); });
+    var langObs = new MutationObserver(function () { if (ctl && ctl.setLocale) ctl.setLocale(); paint(); applyView(); });
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     draw();
     return {
-      update: function () { ctl && ctl.destroy(); ctl = null; body.querySelectorAll(".bd-chart").forEach(function (x) { x.remove(); }); draw(); },
-      destroy: function () { destroyed = true; gen++; document.removeEventListener("mlm-quotes", onQuotes); langObs.disconnect(); if (ctl) ctl.destroy(); ctl = null; }
+      // After the gear dialog: a new asset or timeframe redraws; the shown switches are those just saved.
+      update: function () { view = viewOf(c); ctl && ctl.destroy(); ctl = null; body.querySelectorAll(".bd-chart").forEach(function (x) { x.remove(); }); draw(); },
+      // The dialog's indicator boxes act on the screen at once (not saved until Save).
+      view: function () { return view; },
+      setView: setView,
+      saved: function () { syncSw(); },
+      destroy: function () { destroyed = true; gen++; closePop(); document.removeEventListener("mlm-quotes", onQuotes); langObs.disconnect(); if (ctl) ctl.destroy(); ctl = null; }
     };
   }
-
   // Market table: the asset group is chosen on the card (Crypto / Stocks / All, as the chart's timeframes); "All" lists
   // both groups under their own heading. Every asset of the group is listed (no row limit, no settings): the card
   // scrolls inside.
@@ -609,7 +692,9 @@
     return {
       root: root, body: body, extra: extra, title: title, sizeSel: sizeSel, left: left, right: right,
       setPills: function (list, cls) { pills.textContent = ""; list.forEach(function (p) { pills.appendChild(el("span", "bd-pill" + (cls ? " " + cls : ""), p)); }); },
-      setHref: function (h) { link.href = h; }
+      setHref: function (h) { link.href = h; },
+      // A tool's own icon, before the gear.
+      addIcon: function (svg, onClick) { var b = el("button", "bd-icon"); b.type = "button"; b.innerHTML = svg; b.addEventListener("click", onClick); icons.insertBefore(b, icons.firstChild); return b; }
     };
   }
 
@@ -766,17 +851,26 @@
           var a = select(assets.map(function (s) { return [s, MarketUI.baseOf(s) + " · " + MarketUI.nameOf(s) + (analysed[s] ? "" : " · " + t.noAnalysis)]; }), it.cfg.asset);
           var tf = select(TFS.map(function (x) { return [x, x.toUpperCase()]; }), it.cfg.tf);
           f.appendChild(labelled(t.asset, a)); f.appendChild(labelled(t.tf, tf));
-          var on = chartInd(it.cfg), box = el("fieldset", "bd-inds"), boxes = [];
+          // The boxes start from what the card shows and act on it at once; Cancel leaves them on screen unsaved,
+          // Save keeps everything shown (indicators, PA, zones) with the asset and timeframe.
+          var inst = mounted[it.id] && mounted[it.id].inst, shown = inst && inst.view ? inst.view() : viewOf(it.cfg);
+          var box = el("fieldset", "bd-inds"), boxes = [];
           box.appendChild(el("legend", "", t.indicators));
           CHART_IND.forEach(function (k) {
-            var l = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.value = k; cb.checked = on.indexOf(k) > -1;
+            var l = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.value = k; cb.checked = shown.ind.indexOf(k) > -1;
+            cb.addEventListener("change", function () {
+              if (!inst || !inst.setView) return; var v = inst.view();
+              inst.setView({ ind: boxes.filter(function (x) { return x.checked; }).map(function (x) { return x.value; }), pa: v.pa, cz: v.cz });
+            });
             l.appendChild(cb); l.appendChild(document.createTextNode(indName(k))); box.appendChild(l); boxes.push(cb);
           });
           box.appendChild(el("p", "bd-note bd-note-flat", t.indNote));
           f.appendChild(box);
           get = function () {
-            var next = { asset: a.value, tf: tf.value }, ind = boxes.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
-            if (ind.length) next.ind = ind;
+            var v = inst && inst.view ? inst.view() : { ind: boxes.filter(function (x) { return x.checked; }).map(function (x) { return x.value; }), pa: shown.pa, cz: shown.cz };
+            var next = { asset: a.value, tf: tf.value }; putView(next, v);
+            // Same chart: kept as it is, only saved (no reload).
+            if (next.asset === it.cfg.asset && next.tf === it.cfg.tf) { Object.keys(it.cfg).forEach(function (k) { delete it.cfg[k]; }); Object.assign(it.cfg, next); changed(); if (inst && inst.saved) inst.saved(); return "kept"; }
             return next;
           };
         } else if (it.type === "returns") {
@@ -806,7 +900,7 @@
           };
         }
         buttons(f, d, function () {
-          var next = get(); if (!next) return false;
+          var next = get(); if (!next) return false; if (next === "kept") return;
           // In place: the tool on the board holds this object.
           Object.keys(it.cfg).forEach(function (k) { delete it.cfg[k]; }); Object.assign(it.cfg, next); changed();
           var m = mounted[it.id]; if (m && m.inst.update) m.inst.update();
