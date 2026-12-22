@@ -633,8 +633,45 @@
   function cols() { return MOBILE || matchMedia("(max-width: 640px)").matches ? 1 : matchMedia("(max-width: 1100px)").matches ? 2 : 4; }
   function unmount(id) { var m = mounted[id]; if (!m) return; try { m.inst.destroy(); } catch (e) {} m.card.root.remove(); delete mounted[id]; }
   function unmountAll() { Object.keys(mounted).forEach(unmount); }
+  // ---- Layout (README "Personal board", layout; the places: assets/grid-place.js). On a four-column screen every
+  // card has a place, it.x (column 0–3) and it.y (row); empty cells stay empty, so a card can be dragged into a gap.
+  // Narrower screens show the cards in the same order (by row, then column), as before.
+  var GRID_COLS = 4, GP = window.MLMGridPlace;
+  var GPO = { cols: GRID_COLS, size: function (it) { return it.size; }, key: function (it) { return it.id; } };
+  function span(it) { return GP.span(it, GPO); }
+  function settle(items, first) { GP.settle(items, first, null, GPO); }
+  var dragger = GP.dragger(Object.assign({
+    grid: function () { return $("bd-grid"); }, items: function () { return board().items; },
+    on: function () { return editing && cols() === GRID_COLS; },
+    show: layoutCards, keep: function () { changed(); grid(); }
+  }, GPO));
+  function dragging() { return dragger.current(); }
+  // Moves a card by the arrow buttons: a column left or right on four columns; elsewhere it trades places with the card
+  // before or after it.
+  function nudge(it, d) {
+    var items = board().items;
+    if (cols() === GRID_COLS) { var x = it.x + d; if (x < 0 || x + span(it).w > GRID_COLS) return; it.x = x; settle(items, it); }
+    else {
+      var i = items.indexOf(it), o = items[i + d]; if (!o) return;
+      var p = [it.x, it.y]; it.x = o.x; it.y = o.y; o.x = p[0]; o.y = p[1]; settle(items, it);
+    }
+    changed(); grid();
+  }
+  // Puts every card on its place (four columns) or in order with its width (narrower). While editing on four columns
+  // the empty cells show as dashed boxes, with one empty row under the last card, so a card can go below everything.
+  function layoutCards() {
+    var b = board(), g = $("bd-grid"), n = cols();
+    b.items.forEach(function (it, i) {
+      var m = mounted[it.id]; if (!m) return; var sp = span(it);
+      if (n === GRID_COLS) { m.card.root.style.gridColumn = (it.x + 1) + " / span " + sp.w; m.card.root.style.gridRow = (it.y + 1) + " / span " + sp.h; m.card.left.disabled = it.x === 0; m.card.right.disabled = it.x + sp.w >= GRID_COLS; }
+      else { m.card.root.style.gridColumn = "span " + Math.min(sp.w, n); m.card.root.style.gridRow = n === 1 ? "auto" : "span " + sp.h; m.card.left.disabled = i === 0; m.card.right.disabled = i === b.items.length - 1; }
+    });
+    var d = dragging(), rows = editing && n === GRID_COLS && b.items.length ? Math.max(GP.bottom(b.items, GPO), d ? d.bottom : 0) + 1 : 0;
+    GP.slots(g, b.items, GPO, rows, "bd-slot");
+  }
   function grid() {
     var b = board(), g = $("bd-grid"), n = cols(), ids = {};
+    settle(b.items, null);
     g.classList.toggle("one", n === 1); g.classList.toggle("editing", editing);
     b.items.forEach(function (it) { ids[it.id] = 1; });
     Object.keys(mounted).forEach(function (id) { if (!ids[id]) unmount(id); });
@@ -642,14 +679,13 @@
       var m = mounted[it.id];
       if (!m) { m = mounted[it.id] = { card: makeCard(it) }; g.appendChild(m.card.root); m.inst = TOOLS[it.type].mount(m.card, it); }
       g.appendChild(m.card.root); // order
-      var wh = it.size.split("x");
-      m.card.root.style.gridColumn = "span " + Math.min(+wh[0], n); m.card.root.style.gridRow = n === 1 ? "auto" : "span " + wh[1];
-      m.card.sizeSel.value = it.size; m.card.left.disabled = i === 0; m.card.right.disabled = i === b.items.length - 1;
+      m.card.sizeSel.value = it.size;
       // One column (phones): the cards move up and down.
       m.card.left.textContent = n === 1 ? "↑" : "←"; m.card.right.textContent = n === 1 ? "↓" : "→";
       m.card.left.title = n === 1 ? w().up : w().left; m.card.right.title = n === 1 ? w().down : w().right;
       m.card.title.textContent = toolTitle(it);
     });
+    layoutCards();
     g.querySelectorAll(".bd-fp").forEach(function (h) { h.classList.toggle("one", n === 1); });
     var add = $("bd-add-card");
     if (!editing && !b.items.length) { g.appendChild(add); add.hidden = false; add.textContent = "+ " + w().addTool; } else add.hidden = true;
@@ -674,20 +710,22 @@
     TOOLS[it.type].sizes.forEach(function (s) { var o = el("option", "", s.replace("x", "×")); o.value = s; sizeSel.appendChild(o); });
     ed.appendChild(grip); ed.appendChild(left); ed.appendChild(right); ed.appendChild(sizeSel); ed.appendChild(rm);
     root.appendChild(headEl); root.appendChild(body); root.appendChild(ed);
-    function move(d) { var items = board().items, i = items.indexOf(it), j = i + d; if (j < 0 || j >= items.length) return; items.splice(i, 1); items.splice(j, 0, it); changed(); grid(); }
-    left.addEventListener("click", function () { move(-1); }); right.addEventListener("click", function () { move(1); });
-    sizeSel.addEventListener("change", function () { it.size = sizeSel.value; changed(); grid(); window.dispatchEvent(new Event("resize")); });
+    left.addEventListener("click", function () { nudge(it, -1); }); right.addEventListener("click", function () { nudge(it, 1); });
+    // A new size keeps the card's place; cards it now covers move down.
+    sizeSel.addEventListener("change", function () { it.size = sizeSel.value; settle(board().items, it); changed(); grid(); window.dispatchEvent(new Event("resize")); });
     rm.addEventListener("click", function () { removeItem(it); });
     gear.addEventListener("click", function () { toolDialog(it); });
-    // Drag and drop (computers): drop a card on another to take its place.
+    // Drag and drop (computers). Four columns: anywhere on the grid (dragOver, on the grid). Two columns: dropped on
+    // another card, the two trade places.
     grip.draggable = true;
-    grip.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", it.id); e.dataTransfer.effectAllowed = "move"; });
-    root.addEventListener("dragover", function (e) { if (!editing) return; e.preventDefault(); root.classList.add("drag-over"); });
+    grip.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", it.id); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setDragImage(root, 20, 20); } catch (x) {} dragger.start(it, root, e); });
+    grip.addEventListener("dragend", dragger.end);
+    root.addEventListener("dragover", function (e) { var d = dragging(); if (!editing || !d || cols() === GRID_COLS || d.it === it) return; e.preventDefault(); root.classList.add("drag-over"); });
     root.addEventListener("dragleave", function () { root.classList.remove("drag-over"); });
     root.addEventListener("drop", function (e) {
-      e.preventDefault(); root.classList.remove("drag-over");
-      var from = e.dataTransfer.getData("text/plain"), items = board().items, a = items.filter(function (x) { return x.id === from; })[0];
-      if (!a || a === it) return; items.splice(items.indexOf(a), 1); items.splice(items.indexOf(it), 0, a); changed(); grid();
+      root.classList.remove("drag-over");
+      var d = dragging(); if (!d || cols() === GRID_COLS || d.it === it) return; e.preventDefault();
+      var a = d.it, p = [a.x, a.y]; a.x = it.x; a.y = it.y; it.x = p[0]; it.y = p[1]; settle(board().items, a); dragger.dropped();
     });
     return {
       root: root, body: body, extra: extra, title: title, sizeSel: sizeSel, left: left, right: right,
@@ -1024,6 +1062,8 @@
     $("bd-add").addEventListener("click", toggleTools); $("bd-madd").addEventListener("click", toggleTools);
     $("bd-add-card").addEventListener("click", function () { setTools(true); render(); });
     $("bd-set").addEventListener("click", boardDialog); $("bd-mset").addEventListener("click", boardDialog);
+    $("bd-grid").addEventListener("dragover", dragger.over);
+    $("bd-grid").addEventListener("drop", dragger.drop);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && editing && !$("bd-dlg").open) { setTools(false); render(); } });
     ready.then(function () { if (editing) drawTools(); });
     var lastCols = cols();

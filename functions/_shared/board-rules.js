@@ -21,6 +21,8 @@ export function boardProblem(data) {
     const here = new Set();
     for (const it of b.items) {
       if (!it || !BOARD_ID.test(String(it.id)) || !BOARD_TYPES[it.type] || !BOARD_SIZE.test(String(it.size)) || typeof it.cfg !== "object" || !it.cfg) return "item";
+      // A place on the four-column grid (it.x column 0–3, it.y row), when given.
+      if (("x" in it || "y" in it) && !(Number.isInteger(it.x) && Number.isInteger(it.y) && it.x >= 0 && it.x <= 3 && it.y >= 0 && it.y <= 500)) return "item";
       if (BOARD_ONCE[it.type]) { if (once.has(it.type)) return it.type === "heat" ? "heat" : "once"; once.add(it.type); }
       if (it.type === "returns" && !/^[A-Za-z0-9]{2,20}$/.test(String(it.cfg.asset || ""))) return "item";
       if (it.type === "flow") {

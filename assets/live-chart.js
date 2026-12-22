@@ -765,7 +765,8 @@ var LiveChart = (function () {
     indWrap.style.cssText = "position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-top:1px solid " + frame.rightPriceScale.borderColor;
     indBox.style.cssText = "position:relative;width:100%"; indWrap.appendChild(indBox);
     var chart2 = LC.createChart(indBox, {
-      autoSize: true, layout: frame.layout, grid: frame.grid, rightPriceScale: frame.rightPriceScale,
+      // The price chart above carries the TradingView mark; once is enough.
+      autoSize: true, layout: Object.assign({}, frame.layout, { attributionLogo: false }), grid: frame.grid, rightPriceScale: frame.rightPriceScale,
       timeScale: { visible: false, rightOffset: 12 },
       crosshair: { mode: LC.CrosshairMode.Normal, horzLine: { visible: false, labelVisible: false } },
       handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
@@ -780,9 +781,21 @@ var LiveChart = (function () {
     };
     // On a scale of its own: on the shared right scale its number format would be used for the first indicator pane.
     var indSlots = chart2.addSeries(LC.LineSeries, { priceScaleId: "slots", visible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, 0);
-    var indSync = false;
+    var indSync = false, indHand = false;
+    // The indicator chart moves the price chart only while the viewer drags or pinches it (indHand): left alone it
+    // sets a range of its own when it is created or resized (all of its slots), which would zoom the price chart out
+    // to the whole history, past its first candle.
+    // Caught on the way down (capture), so the chart's own handlers cannot stop it.
+    ["pointerdown", "mousedown", "touchstart"].forEach(function (name) { indWrap.addEventListener(name, function () { indHand = true; }, { passive: true, capture: true }); });
+    var IND_UP = ["pointerup", "pointercancel", "touchend", "touchcancel"];
+    function indUp() { indHand = false; }
+    IND_UP.forEach(function (name) { window.addEventListener(name, indUp, { passive: true }); });
     function syncRange(from, to) {
-      return function (r) { if (indSync || !r || indWrap.hidden) return; indSync = true; try { to.timeScale().setVisibleLogicalRange(r); } catch (e) {} indSync = false; alignAxes(); };
+      return function (r) {
+        if (indSync || !r || indWrap.hidden) return;
+        if (from === chart2 && !indHand) { var own = chart.timeScale().getVisibleLogicalRange(); if (own) { indSync = true; try { chart2.timeScale().setVisibleLogicalRange(own); } catch (e) {} indSync = false; } return; }
+        indSync = true; try { to.timeScale().setVisibleLogicalRange(r); } catch (e) {} indSync = false; alignAxes();
+      };
     }
     chart.timeScale().subscribeVisibleLogicalRangeChange(syncRange(chart, chart2));
     chart2.timeScale().subscribeVisibleLogicalRangeChange(syncRange(chart2, chart));
@@ -2440,6 +2453,7 @@ var LiveChart = (function () {
         if (themeQuery && themeQuery.removeEventListener) themeQuery.removeEventListener("change", repaint);
         if (paneObserver) paneObserver.disconnect();
         if (shareObserver) shareObserver.disconnect();
+        IND_UP.forEach(function (name) { window.removeEventListener(name, indUp); });
         window.removeEventListener("resize", onWindowResize);
         window.removeEventListener("orientationchange", scheduleFit);
         document.removeEventListener("fullscreenchange", scheduleFit);
