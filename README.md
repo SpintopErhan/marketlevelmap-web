@@ -418,7 +418,10 @@ page in its own unminimised window.
   high. "Edit layout" shows per card a drag handle (⠿, desktop), a size picker limited to the sizes that suit the panel
   (heatmap 2×1…4×2; depth/CVD 1×1…2×2; volume profile, liquidations, zone flow 1×1/1×2/2×1; order book 1×1/1×2/2×2;
   "Gerçekleşen işlemler" (Time & Sales) 1×1…2×2; funding and OI 2×1/2×2/4×1; scanner 2×1…4×2; big trades 1×1…2×2), ↑ ↓ and hide (×); hidden panels can be added
-  back, and "Reset to default" restores the default. Holes stay holes (no automatic packing). The layout is kept in
+  back, and "Reset to default" restores the default. Holes stay holes (no automatic packing). Since 22 Dec 2026 the
+  panels have places on four columns (`x`, `y` in the saved items) and are dragged anywhere a panel fits, a gap
+  included; a panel it lands on makes room (README "Card layout"); ↑ ↓ trade places with the panel before or after;
+  on two columns a panel dropped on another trades places with it. The layout is kept in
   `localStorage` `mlm-flow-layout-spot` / `-futures`. Defaults — futures: heatmap 3×1 and volume profile 1×1; CVD, depth,
   trades, order book 1×1; liquidations 1×1, zone flow 1×1, funding and OI 2×1; scanner 2×2, big trades 1×2 and market
   context 1×2. Spot: the same first two rows, then zone flow 2×1 and big trades 2×1, then the scanner 3×1 and market
@@ -1317,9 +1320,17 @@ phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page b
   tools and the live flow panels (asset, Spot / Futures, then the panels) each have "+": the card is added to the
   open board at once, outlined for a moment and scrolled into view; "✓" marks what the board holds and removes it when
   pressed. The flow count (x of 3) and the account's flows are listed under the panels. While the panel is open the
-  cards show their edit controls: drag a card onto another (computers) or move it left / right, choose its size
+  cards show their edit controls: drag a card (computers) or move it left / right, choose its size
   (columns × rows of a 4-column grid with 300 px rows; 2 columns up to 1100 px, 1 column on phones, where sizes are
-  ignored) and remove it. "Done" or Escape closes it. Only the open board is drawn: switching boards closes the tools
+  ignored) and remove it. Layout (22 Dec 2026): on four columns every card has a place, `x` (column 0–3) and `y`
+  (row), and empty cells stay empty; while editing they show as dashed boxes, with one empty row under the last card.
+  A dragged card follows the pointer cell by cell and drops into any place it fits, a gap included; a card it lands on
+  moves to the place the dragged card left when it fits there, else down (the ones below follow); Escape or a drop
+  outside puts everything back. A new size keeps the card's place and pushes covered cards down; ← → move a column.
+  A new card takes the first gap it fits; boards saved before places keep their old look. On two columns the cards keep the same
+  order (row, then column) and a card dropped on another trades places with it. The server checks `x` 0–3 and `y`
+  0–500 when given (`functions/_shared/board-rules.js`). The places are worked out by `assets/grid-place.js`, which
+  the live flow's layout uses too (README "Card layout"). "Done" or Escape closes it. Only the open board is drawn: switching boards closes the tools
   of the one left.
 - **Templates** (`PRESETS`, at the top of the tools panel): "Market overview" (market table, heat map, market context,
   ETF flows), "Macro and calendar" (weekly events, Fed and inflation, stablecoins, ETF flows, market context) and
@@ -1695,16 +1706,30 @@ On short screens (at most 560 px high: a phone on its side) full screen is compa
 line are hidden, the controls shrink to one row ending in an exit button ("Tam ekrandan çık"), and the chart takes all
 the height left, less the indicator box.
 
-Indicator panes (22 Dec 2026): RSI, MACD, OBV, delta/CVD, open interest, funding, long/short, basis, liquidations and
+Indicator panes (22 Dec 2026): RSI, MACD, OBV, delta/CVD, open interest, funding, long/short, basis and
 the comparison ratio are drawn in a second chart under the price chart (`assets/live-chart.js`, `.lc-ind`), 130 px
 a pane, in a box as tall as the panes up to three (no scroll bar) that scrolls on its own from the fourth; the price chart keeps the height its
 page gives it, however many indicators are open. The indicator chart has an empty slot for every candle, so both
 charts count the same bars: the visible range and the crosshair move together, and the right axes are kept so the
 plotting areas line up (the box's scroll bar is taken from the indicator axis). The mouse wheel scrolls the box
-(zooming stays on the price chart, where both charts follow); dragging pans both charts. Wheel zoom on the
+(zooming stays on the price chart, where both charts follow); dragging pans both charts. The indicator chart moves
+the price chart only while it is pressed (dragged or pinched): left alone it sets a range of its own when it is
+created or resized (all its slots), which zoomed the price chart out to the whole history, past its first candle,
+on first open with indicators on (fixed 22 Dec 2026); otherwise it takes the price chart's range. It shows no
+TradingView mark (the price chart above has it). Wheel zoom on the
 indicators was tried and taken back (22 Dec 2026): the box could then only be scrolled with its scroll bar. The box height is set as `--lc-ind` on the chart, and full screen leaves
 room for it. The downloaded and shared image adds the whole indicator chart (every open pane, also those scrolled out of
 view) under the price chart.
+
+**Card layout** (22 Dec 2026; `assets/grid-place.js`, loaded by `board.html` and `flow.html`): the places of cards
+on a column grid, shared by the personal board and the live flow's layout. Every card has a place, `x` (column) and
+`y` (row); empty cells stay empty and show as dashed boxes while editing, with one empty row under the last card.
+A dragged card follows the pointer cell by cell and drops anywhere it fits, a gap included; a card it lands on goes
+to the place the dragged card left when it fits there, else down (the ones below follow); a drag that ends elsewhere
+(Escape, outside) puts everything back. A resized card keeps its place and pushes covered cards down. Cards with no
+place yet (new ones, layouts saved before places) go in order, each after the one before, as the browser's grid
+placement did, so old layouts look as they did. Items are kept sorted by place, so narrower screens show the same
+order.
 
 Chart size: autoSize follows the container, but some phone browsers miss the change when the screen turns (the chart
 stayed at its upright width). After a turn, a window resize or a full-screen change the chart is compared with its

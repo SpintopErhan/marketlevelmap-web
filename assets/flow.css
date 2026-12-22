@@ -88,6 +88,7 @@ canvas{display:block;width:100%}#fl-cvd{height:170px}#fl-depth{height:200px}.car
 .board.editing .ed{display:flex;align-items:center;gap:4px;position:absolute;top:8px;right:8px;z-index:6;padding:4px;border:1px solid var(--accent);border-radius:9px;background:var(--panel);box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .ed .grip{padding:0 6px;color:var(--muted);font-size:16px;cursor:grab;user-select:none}.ed select{height:26px;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font-size:12px}
 .ed button{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;color:var(--fg);font-size:13px;cursor:pointer}.ed button:hover{border-color:var(--accent);color:var(--accent)}
+.fl-slot{border:1.5px dashed var(--accent);border-radius:14px;opacity:.35;pointer-events:none}
 .board.editing>.card{outline:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:-2px}.board>.card.drop{outline:2px solid var(--cz)}.board>.card.dragging{opacity:.45}
 .editbar{margin:0 0 14px;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}.editbar[hidden]{display:none}.editbar p{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .eb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px}
