@@ -345,7 +345,8 @@ Each hand-written page's own styles are in `assets/<page>.css` (21 Dec 2026; the
 downloaded again on every visit since the HTML is not cached): `account`, `admin`, `archive`, `etf`, `flow` (22 KB),
 `market-map`, `members`, `messages`, `multi`, `returns`, `weekly-events`; the home and analysis pages already had
 `home.css` and `bulletin.css`. The link sits right after `site.css`, where the block was, so the order is the same;
-its `?v=` is the first 8 hex of the file's sha256 (update it when the file changes). Left inline: the one-line
+its `?v=` is the first 8 hex of the file's sha256 (`scripts/build-hashes.mjs` keeps it up to date, see "Shared
+assets and browser caches"). Left inline: the one-line
 `html.embed` rule of the embeddable pages and `offline.html` (the service worker's offline page has no network).
 - Reading guide (21 Dec 2026): a library category, "Siteyi okumak" / "Reading the site"
   (`/tr/kutuphane/siteyi-okumak/`, `/en/library/reading-the-site/`), under "Başlarken" / "Getting started": eight pages
@@ -1355,12 +1356,14 @@ phone layout stage 4 (21 Dec 2026). The page is meant as the member's own page b
 - **Analysis chart:** in its own frame inside the card; the candles and the zones' report load side by side and the
   zones go on as soon as both are in (as on the home page), not after the candles.
 - **Storage:** with the account, `GET` / `POST /api/auth/board` (D1 table `boards`, one row a member, at most
-  32 KB), with a copy in this browser (`mlm-board-v1`, the open tab in `mlm-board-v1-tab`). The newer copy wins, as
-  with the chart drawings: a save older than the stored one gets 409 and the stored boards. Changes are saved 0.8 s
-  after the last one; the page takes the newer copy again when it comes back to the front. A browser without a copy
-  (a new device) starts from the example board, dated as never saved: it takes the account's boards when they come,
-  even if changed before, and is not sent until it is changed. The browser's copy carries the member's email
-  (`owner`) and is not used for another member on the same browser.
+  32 KB), with a copy in this browser (`mlm-board-v1`, the open tab in `mlm-board-v1-tab`). Saves follow the same
+  rule as the chart drawings (below, "Sync"): the server stamps the time, a save names the account copy it starts
+  from (`base`) and gets 409 with the stored boards when that copy changed meanwhile. The browser copy keeps `base`
+  and `dirty` (changed here, not yet saved). Changes are saved 0.8 s after the last one, one save at a time; the page
+  asks again when it comes back to the front and takes the account's boards unless it is in step with them. A
+  browser without a copy (a new device) starts from the example board: it takes the account's boards when they come,
+  even if changed before, and the example board is not sent until it is changed. The browser's copy carries the
+  member's email (`owner`) and is not used for another member on the same browser.
 - **Rules** (`functions/_shared/board-rules.js`, checked by the server before storing; the page drops what does not
   fit): 5 boards, the Mobile mark on at most one, every board with a mark, 24 cards a board, the market table, the heat map
 and each site section except monthly returns once a board (a monthly returns card names its asset, `cfg.asset`) and
@@ -1552,19 +1555,27 @@ enough); the choice is kept in the browser (`localStorage` `mlm-draw-hidden`). G
   delete all (asks first).
 - **Storage:** drawings are kept per pair and timeframe with the member's account, so they follow them to other
   devices, and in the browser for an instant start (`localStorage` `mlm-draw:<PAIR>:<tf>`, last change time in
-  `mlm-draw-at:<PAIR>:<tf>`).
+  `mlm-draw-at:<PAIR>:<tf>`, the account copy's time it was last in step with in `mlm-draw-base:<PAIR>:<tf>`, and
+  `mlm-draw-dirty:<PAIR>:<tf>` while a change made here is not yet saved). The copies belong to the member in
+  `mlm-draw-owner` (their e-mail): when another member signs in on the browser, the copies of the one before are
+  removed (theirs are kept with their account).
   - **Server:** `GET /api/auth/drawings?key=<PAIR>:<tf>` → `{ key, list, updatedAt }`; `POST /api/auth/drawings
-    { key, list, updatedAt }` stores the list unless the stored one is newer (409 with the stored one). An empty
+    { key, list, base }` stores the list unless the stored one changed since the page last had it: `base` is the
+    stored copy's time the page starts from (null: none yet), and the time stored is the server's own, never the
+    device's clock (user 2026-12-22 review: device clocks decided before). 409 answers with the stored one. Pages from
+    before `base` send `updatedAt` only and are compared by it as before. An empty
     list is kept as an empty row with its time (user 2026-12-15: drawings deleted on the desktop came back on a
     phone, which took "nothing stored" for "never sent" and sent its old copy up again); other devices take it like
     any newer list and clear their copy. Empty rows do not count toward the chart limit. Approved members only.
   - **Table:** `drawings (user_id, key, data, updated_at)` in `USERS_DB`, created by the code like the others.
   - **Limits:** 200 drawings and 64 KB per chart, 300 charts with drawings per member.
   - **Account deletion** removes the member's drawings.
-  - **Sync:** on opening a chart the browser copy shows at once, then the newer of the two copies wins; changes are
-    sent 1.5 s after the last one, and at once when switching charts or leaving the page. A failed send leaves the
-    browser copy newer, so it goes up next time. Drawings made before the account copy existed move up on first
-    open. Two devices editing the same chart at once: the later save wins (lists are not merged).
+  - **Sync:** on opening a chart the browser copy shows at once; the account copy then replaces it unless the
+    browser copy is in step with it (same `base`), so a new device takes the account's drawings, also over drawings
+    made before they came. Changes are sent 1.5 s after the last one, one save of a chart at a time, and at once when
+    switching charts or leaving the page. A failed send leaves the copy marked changed, so it goes up next time.
+    Drawings made before the account copy existed move up on first open. Two devices editing the same chart at
+    once: the first save wins and the other device takes it (lists are not merged).
 - **Placement:** points are stored as candle time and price, so drawings stay on their candles when the chart scrolls,
   zooms, loads older candles or gets new ones (past the last candle, time runs on in candle steps). They are drawn by
   a series primitive on the price pane, so "Download" and "Share with image" carry them; hidden drawings are left out.
@@ -2069,6 +2080,9 @@ Sign-in with Google, the profile, membership verification, the admin panel and t
 ## Shared assets and browser caches
 
 Pages link the files in `assets/` (`site.css`, `disclaimer.js`, `market-cache.js`, `market-feed.js`,
-`market-ui.js`, `demo-data.js`, `sparkline.js`, `features.js`, `live-chart.js`) with a `?v=` content hash (the library
-pages get theirs from the build script) so browsers pick up new versions. After editing
-one, update its hash in every page that loads it, e.g. `sha1sum assets/site.css | cut -c1-8`.
+`market-ui.js`, `demo-data.js`, `sparkline.js`, `features.js`, `live-chart.js` and the rest) with a `?v=` content hash
+so browsers, the CDN and the service worker pick up new versions. After editing any of them run
+`cd scripts && node build-hashes.mjs`: every `assets/…?v=` tag in the root pages gets the first 8 hex of the file's
+SHA-256. CI runs it with `--check` and fails on a tag that does not match its file (22 Dec 2026 review: tags were
+updated by hand and `bulletin-words.js` and `account.js` had fallen behind). The header logos get theirs from
+`build-pages.mjs` (SHA-1), the library pages from `build-library.mjs`, the flow and analysis scripts from their builds.

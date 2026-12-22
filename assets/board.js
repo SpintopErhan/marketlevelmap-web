@@ -2,9 +2,11 @@
    - Up to 5 boards; each carries the PC mark, the Mobile mark or both. Computers show the PC boards as tabs; phones
      and tablets (touch devices, also in "desktop site" mode) show only the one Mobile board, without tabs.
    - Only the open board is drawn; switching boards closes the tools of the one left.
-   - The boards are kept with the account (/api/auth/board, D1) and a copy in this browser ("mlm-board-v1"): the
-     newer copy wins, as the chart drawings do. A browser without a copy (another device) starts from the example
-     board and takes the account's boards when they come; the example board is never sent until it is changed.
+   - The boards are kept with the account (/api/auth/board, D1) and a copy in this browser ("mlm-board-v1"), as the
+     chart drawings are. The server stamps the time; a save names the account copy it starts from and is refused
+     when that copy changed meanwhile, and the account's copy is taken. A browser without a copy (another device)
+     starts from the example board and takes the account's boards when they come; the example board is never sent
+     until it is changed.
    - The same rules as functions/_shared/board-rules.js: 5 boards, the Mobile mark on one board, 24 cards a board,
      one market heat map a board, 3 live flows in the whole account (one asset and market is one flow, whatever its
      panels and boards) and a flow's panel once a board.
@@ -20,7 +22,7 @@
    (MLMFlowSrc in board.html). */
 (function () {
   "use strict";
-  var KEY = "mlm-board-v1", NEVER = new Date(0).toISOString(), owner = "", fresh = false, MAX_BOARDS = 5, MAX_ITEMS = 24, TFS = ["1h", "4h", "1d", "1w"];
+  var KEY = "mlm-board-v1", NEVER = new Date(0).toISOString(), owner = "", sending = false, again = false, MAX_BOARDS = 5, MAX_ITEMS = 24, TFS = ["1h", "4h", "1d", "1w"];
   var WORDS = {
     en: {
       loading: "Loading…", gateGuest: "My board is for members. Sign in to apply.", gatePending: "My board opens once your membership is approved.",
@@ -524,7 +526,7 @@
       { id: uid(), type: "chart", size: "2x2", cfg: { asset: "BTCUSDT", tf: "4h" } },
       { id: uid(), type: "table", size: "2x1", cfg: { group: "crypto" } },
       { id: uid(), type: "heat", size: "2x2", cfg: {} }
-    ] }], updatedAt: NEVER }; // never saved: the account's copy always wins over it, and it is not sent until changed
+    ] }], updatedAt: NEVER, base: null, dirty: false }; // never saved: the account's copy wins over it; not sent until changed
   }
   // The page's own check of the rules (the server checks them again): drops what does not fit instead of failing.
   function clean(d) {
@@ -562,26 +564,52 @@
     return { v: 1, boards: boards, updatedAt: d.updatedAt || new Date(0).toISOString() };
   }
   // The browser's copy belongs to the member who saved it: another member signing in on this browser does not get it.
-  function local() { try { var d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && (d.owner === owner || d.owner === undefined) /* copies from before the owner mark are taken */ ? clean(d) : null; } catch (e) { return null; } }
+  // Besides the boards it keeps base (the account copy's time it was last in step with, null: none yet; missing in
+  // copies from before this) and dirty (changed here and not yet saved with the account).
+  function local() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!d || !(d.owner === owner || d.owner === undefined)) return null; // copies from before the owner mark are taken
+      var c = clean(d); if (!c) return null;
+      c.base = typeof d.base === "string" || d.base === null ? d.base : undefined; c.dirty = !!d.dirty;
+      return c;
+    } catch (e) { return null; }
+  }
   function keepLocal() { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ owner: owner }, data))); } catch (e) {} }
   function payload() { return { v: 1, boards: data.boards }; }
-  function changed() { data.updatedAt = new Date().toISOString(); keepLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(push, 800); }
+  function changed() { data.updatedAt = new Date().toISOString(); data.dirty = true; keepLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(push, 800); }
+  // The account's copy as this page's: in step with it, nothing waiting.
+  function take(raw, at) { var d = clean(Object.assign({}, raw, { updatedAt: at })); if (!d) return false; d.base = at; d.dirty = false; data = d; keepLocal(); render(); return true; }
+  // Saves go one at a time: each sends the account time it starts from (base), and the server refuses it (409, with
+  // its copy, which this page then takes) when its copy is not that one: changed meanwhile on another device. The
+  // time is the server's, never this device's clock.
   function push() {
-    fetch("/api/auth/board", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: payload(), updatedAt: data.updatedAt }) })
+    if (sending) { again = true; return; }
+    sending = true; again = false;
+    var sentAt = data.updatedAt, body = { data: payload(), updatedAt: data.updatedAt };
+    if (data.base !== undefined) body.base = data.base;
+    fetch("/api/auth/board", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
       .then(function (res) {
-        if (res.status === 409 && res.body && res.body.data) { var d = clean(Object.assign({}, res.body.data, { updatedAt: res.body.updatedAt })); if (d) { data = d; keepLocal(); render(); } return; }
+        if (res.status === 409 && res.body && res.body.data) { take(res.body.data, res.body.updatedAt); again = false; return; }
+        if (res.status === 200 && res.body && res.body.updatedAt) { data.base = res.body.updatedAt; if (data.updatedAt === sentAt) data.dirty = false; keepLocal(); }
         $("bd-sync").hidden = res.status === 200;
-      }).catch(function () { $("bd-sync").hidden = false; });
+      }).catch(function () { $("bd-sync").hidden = false; })
+      .then(function () { sending = false; if (again) push(); });
   }
   function pull() {
     return fetch("/api/auth/board", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
-      if (!b) return;
-      var server = b.data ? clean(Object.assign({}, b.data, { updatedAt: b.updatedAt })) : null;
-      // A browser that started from the example board takes the account's boards even when it was changed before they came.
-      var first = fresh; fresh = false;
-      if (server && (first || !data || server.updatedAt > data.updatedAt)) { data = server; keepLocal(); render(); }
-      else if (data && data.updatedAt > NEVER && (!server || data.updatedAt > server.updatedAt)) push();
+      if (!b || sending) return; // a save on its way settles it
+      if (!b.data) { // nothing with the account yet: this browser's boards go up once changed here (the example board does not)
+        if (data.dirty || (data.base === undefined && data.updatedAt > NEVER)) { data.base = null; push(); }
+        return;
+      }
+      if (b.updatedAt === data.base) { if (data.dirty) push(); return; } // in step: only this page's own changes are waiting
+      // A copy from before the base mark that is newer by its old rule goes up once, as it would have then.
+      if (data.base === undefined && data.updatedAt > NEVER && data.updatedAt > b.updatedAt) { data.base = b.updatedAt; push(); return; }
+      // The account changed (another device) or this page never had its copy (a new device, the example board): the
+      // account's boards win, also over changes made here before they came.
+      take(b.data, b.updatedAt);
     }).catch(function () {});
   }
 
@@ -1060,7 +1088,7 @@
   }
   function boot() {
     $("bd-status").hidden = true; $("bd-app").hidden = false;
-    data = local(); fresh = !data; if (fresh) data = defaults();
+    data = local() || defaults();
     render(); pull().then(function () { ready.then(linkAdd); });
     function toggleTools() { setTools(!editing); render(); }
     $("bd-add").addEventListener("click", toggleTools); $("bd-madd").addEventListener("click", toggleTools);

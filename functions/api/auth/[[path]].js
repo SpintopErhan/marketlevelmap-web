@@ -349,10 +349,20 @@ async function remove(request, env) {
 // ---------- chart drawings (README "Chart drawing tools"): members keep their drawings with the account ----------
 // One row per member and chart (pair:timeframe): the drawing list as JSON and when it was saved. GET /drawings?key=
 // answers { key, list, updatedAt } (list null when nothing is stored); POST /drawings { key, list, updatedAt }
-// stores the list unless the stored one is newer (then it answers 409 with the stored one). An empty list is kept as
+// stores the list unless the stored one changed since the page last saw it (then it answers 409 with the stored one).
+// The time is the server's own (stamped here, never the device's clock): the page sends `base`, the updatedAt of the
+// copy it last had from the account (null when it has none), and the save is refused when the stored copy's time is
+// another. Pages from before this send no `base`; for them the device time is compared as before. An empty list is kept as
 // an empty row with its time, not deleted: another device then sees the drawings were deleted and clears its own
 // copy, instead of taking "nothing stored" for "never sent" and sending its old copy back up.
 const DRAW_KEY = /^[A-Z0-9]{2,20}:(1h|4h|1d|1w)$/, DRAW_MAX_BYTES = 64 * 1024, DRAW_MAX_ITEMS = 200, DRAW_MAX_CHARTS = 300;
+// Whether a save must be refused because the stored copy is not the one the page last saw (see the drawings above).
+function stale(current, body) {
+  if (!current) return false;
+  if (body && "base" in body) return body.base !== current.updated_at;
+  const sent = Date.parse((body && body.updatedAt) || "");
+  return !!sent && current.updated_at > new Date(sent).toISOString(); // a page from before `base`
+}
 async function drawingsMember(request, env) {
   const row = await sessionUser(request, env);
   return row && row.status === "approved" ? row : null;
@@ -370,14 +380,14 @@ async function drawingsGet(request, env) {
 async function drawingsPost(request, env, body) {
   const row = await drawingsMember(request, env);
   if (!row) return json({ error: "members_only" }, 403);
-  const key = String(body.key || ""), list = body.list, at = Date.parse(body.updatedAt || "") ? new Date(Date.parse(body.updatedAt)).toISOString() : iso(now());
+  const key = String(body.key || ""), list = body.list, at = new Date().toISOString();
   if (!DRAW_KEY.test(key) || !Array.isArray(list)) return json({ error: "input" }, 400);
   if (list.length > DRAW_MAX_ITEMS) return json({ error: "too_many" }, 413);
   const data = JSON.stringify(list);
   if (data.length > DRAW_MAX_BYTES) return json({ error: "too_large" }, 413);
   const d = await db(env);
   const current = await d.prepare("SELECT data, updated_at FROM drawings WHERE user_id = ? AND key = ?").bind(row.id, key).first();
-  if (current && current.updated_at > at) {
+  if (stale(current, body)) {
     let stored = null; try { stored = JSON.parse(current.data); } catch (_) { stored = null; }
     return json({ error: "stale", key, list: stored, updatedAt: current.updated_at }, 409);
   }
@@ -392,8 +402,9 @@ async function drawingsPost(request, env, body) {
 
 // ---------- personal boards (README "Personal board"): a member's boards, kept with the account ----------
 // One row per member: { v, boards: [{ id, name, pc, mobile, items: [{ id, type, size, cfg }] }] } as JSON and when it
-// was saved. GET /board answers { data, updatedAt } (data null when nothing is stored); POST /board { data, updatedAt }
-// stores it unless the stored copy is newer (409 with the stored copy, as the drawings do). The rules are checked
+// was saved. GET /board answers { data, updatedAt } (data null when nothing is stored); POST /board { data, base }
+// stores it unless the stored copy changed since the page last saw it (409 with the stored copy, as the drawings do;
+// the time is the server's own). The rules are checked
 // here as well as on the page: at most 5 boards, each with the PC or the Mobile mark, the Mobile mark on one board at
 // most, at most 24 tools a board, one market heat map a board, and at most 3 live flows in the whole account (one
 // flow = asset + market; the same flow on several boards counts once; spot and futures of an asset are two).
@@ -416,14 +427,14 @@ async function boardGet(request, env) {
 async function boardPost(request, env, body) {
   const row = await drawingsMember(request, env);
   if (!row) return json({ error: "members_only" }, 403);
-  const at = Date.parse(body.updatedAt || "") ? new Date(Date.parse(body.updatedAt)).toISOString() : iso(now());
+  const at = new Date().toISOString();
   const problem = boardProblem(body.data);
   if (problem) return json({ error: "input", problem }, 400);
   const data = JSON.stringify(body.data);
   if (data.length > BOARD_MAX_BYTES) return json({ error: "too_large" }, 413);
   const d = await db(env);
   const current = await d.prepare("SELECT data, updated_at FROM boards WHERE user_id = ?").bind(row.id).first();
-  if (current && current.updated_at > at) {
+  if (stale(current, body)) {
     let stored = null; try { stored = JSON.parse(current.data); } catch (_) { stored = null; }
     return json({ error: "stale", data: stored, updatedAt: current.updated_at }, 409);
   }
