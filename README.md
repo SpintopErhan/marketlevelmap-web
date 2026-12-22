@@ -256,6 +256,10 @@ The site is verified in Google Search Console (domain property) and `sitemap.xml
 
 ## Link previews
 
+**Page not found:** `404.html` (shared header and footer from `build-pages.mjs`, `noindex`, `<base href="/">` so its
+links work at any depth) is what Cloudflare Pages serves, with status 404, for an address with no file; before 22 Dec
+2026 every unknown address answered 200 with the home page.
+
 `functions/_middleware.js` adds description, Open Graph and Twitter tags to every HTML page. It also answers 404 for
 repository files that are not part of the site (`README.md`, `scripts/`, `workers/`, `content/`, `research/`,
 `functions/`, and since 21 Dec 2026 `src/`, the flow and analysis script sources; the pages load the built files). Every page,
@@ -1566,7 +1570,8 @@ enough); the choice is kept in the browser (`localStorage` `mlm-draw-hidden`). G
     before `base` send `updatedAt` only and are compared by it as before. An empty
     list is kept as an empty row with its time (user 2026-12-15: drawings deleted on the desktop came back on a
     phone, which took "nothing stored" for "never sent" and sent its old copy up again); other devices take it like
-    any newer list and clear their copy. Empty rows do not count toward the chart limit. Approved members only.
+    any newer list and clear their copy. Empty rows do not count toward the chart limit. Approved members and admins
+    (`ADMIN_EMAILS`), as for the alarms; the board and shared analyses follow the same rule.
   - **Table:** `drawings (user_id, key, data, updated_at)` in `USERS_DB`, created by the code like the others.
   - **Limits:** 200 drawings and 64 KB per chart, 300 charts with drawings per member.
   - **Account deletion** removes the member's drawings.
@@ -2020,7 +2025,9 @@ Sign-in with Google, the profile, membership verification, the admin panel and t
   the branch preview) must be listed under the client's origins and redirect URIs.
 - **Cookies:** `mlm_session` (HttpOnly, HMAC-signed with `SESSION_SECRET`, 30 days) and `mlm_li` (readable hint
   only, so pages ask `/api/auth/me` only when a session exists); `mlm_oauth` and `mlm_signup` are short-lived
-  and limited to `/api/auth`.
+  and limited to `/api/auth`. Each session token carries its own id (`jti`); signing out stores it in
+  `revoked_sessions` until the token would have expired, so a copied cookie stops working (22 Dec 2026 review; tokens
+  from before have no id and run out within 30 days). Signing out on one device does not end the others.
 - **Sign-up:** a new Google user is stored only after accepting the privacy notice on `/account`
   (consent version `2026-11-08` is saved with the account).
 - **Profile:** e-mail, name and picture from Google; X username (fixed once approved; saving it sends the account

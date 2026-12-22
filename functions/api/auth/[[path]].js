@@ -121,6 +121,8 @@ async function db(env) {
         approved_at TEXT
       )`),
       d.prepare(`CREATE TABLE IF NOT EXISTS x_locks (x_handle_lc TEXT PRIMARY KEY, until TEXT NOT NULL)`),
+      // Sessions ended by signing out, until they would have expired (exp, seconds), so a copied cookie stops working.
+      d.prepare(`CREATE TABLE IF NOT EXISTS revoked_sessions (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)`),
       d.prepare(`CREATE TABLE IF NOT EXISTS drawings (
         user_id INTEGER NOT NULL,
         key TEXT NOT NULL,
@@ -178,14 +180,31 @@ function publicUser(row, env) {
     isAdmin: adminEmails(env).includes(String(row.email).toLowerCase()),
   };
 }
+// A session token carries its own id (jti); signing out puts it in revoked_sessions. Tokens from before the id have
+// none and stay valid until they expire.
 async function sessionUser(request, env) {
   const session = await verify(env, readCookie(request, COOKIE.session));
   if (!session || !session.uid) return null;
-  return (await db(env)).prepare("SELECT * FROM users WHERE id = ? AND google_sub = ?").bind(session.uid, session.sub).first();
+  return (await db(env)).prepare("SELECT * FROM users WHERE id = ? AND google_sub = ? AND NOT EXISTS (SELECT 1 FROM revoked_sessions WHERE jti = ?)")
+    .bind(session.uid, session.sub, String(session.jti || "")).first();
+}
+async function logout(request, env) {
+  const session = await verify(env, readCookie(request, COOKIE.session));
+  if (session && session.jti && env.USERS_DB) {
+    try {
+      const d = await db(env);
+      await d.batch([
+        d.prepare("INSERT OR IGNORE INTO revoked_sessions (jti, exp) VALUES (?, ?)").bind(String(session.jti), Number(session.exp) || now()),
+        d.prepare("DELETE FROM revoked_sessions WHERE exp < ?").bind(now()),
+      ]);
+    } catch (_) { /* the cookies are cleared anyway */ }
+  }
+  return json({ ok: true }, 200, { "Set-Cookie": [clear(COOKIE.session), clear(COOKIE.hint, "/", false)] });
 }
 async function sessionCookies(env, user) {
   const maxAge = SESSION_DAYS * 86400;
-  const token = await sign(env, { uid: user.id, sub: user.google_sub, exp: now() + maxAge });
+  const jti = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  const token = await sign(env, { uid: user.id, sub: user.google_sub, exp: now() + maxAge, jti });
   return [cookie(COOKIE.session, token, { maxAge }), cookie(COOKIE.hint, "1", { maxAge, httpOnly: false })];
 }
 
@@ -363,10 +382,8 @@ function stale(current, body) {
   const sent = Date.parse((body && body.updatedAt) || "");
   return !!sent && current.updated_at > new Date(sent).toISOString(); // a page from before `base`
 }
-async function drawingsMember(request, env) {
-  const row = await sessionUser(request, env);
-  return row && row.status === "approved" ? row : null;
-}
+// Boards, drawings and shares: approved members and admins, the same rule as the alarms (alarmsMember below).
+async function drawingsMember(request, env) { return alarmsMember(request, env); }
 async function drawingsGet(request, env) {
   const row = await drawingsMember(request, env);
   if (!row) return json({ error: "members_only" }, 403);
@@ -819,7 +836,7 @@ export async function onRequest(context) {
     // Same-origin writes only (the cookies are SameSite=Lax as well).
     const origin = request.headers.get("Origin");
     if (origin && origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
-    if (route === "logout") return json({ ok: true }, 200, { "Set-Cookie": [clear(COOKIE.session), clear(COOKIE.hint, "/", false)] });
+    if (route === "logout") return await logout(request, env);
     let body = {};
     try { body = (await request.json()) || {}; } catch (_) { body = {}; }
     if (route === "register") return await register(request, env, body);

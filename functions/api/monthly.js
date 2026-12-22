@@ -45,7 +45,7 @@ export async function onRequestGet(context) {
   for (const host of ["query1", "query2"]) {
     try {
       const to = Math.floor(Date.now() / 1000), from = to - Math.round(11 * 365.25 * 86400);
-      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${from}&period2=${to}&interval=1d`, { headers: UA });
+      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${from}&period2=${to}&interval=1d`, { headers: UA, signal: AbortSignal.timeout(8000) });
       if (r.ok) { rows = monthlyRows(await r.json()); if (rows && rows.length) break; }
     } catch (e) { rows = null; }
   }

@@ -26,6 +26,7 @@ const PAGES = {
   "account.html": {},
   "messages.html": {},
   "admin.html": {},
+  "404.html": {},
 };
 const asset = (file) => `${file}?v=${createHash("sha1").update(readFileSync(join(ROOT, file))).digest("hex").slice(0, 8)}`;
 

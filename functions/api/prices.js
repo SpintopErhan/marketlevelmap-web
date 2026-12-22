@@ -22,7 +22,7 @@ function json(value, maxAge) {
 
 async function get(url, attempts) {
   try {
-    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": USER_AGENT } });
+    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(6000) }); // a stuck host moves on to the next
     attempts.push({ host: new URL(url).host, status: response.status });
     return response.ok ? await response.json() : null;
   } catch (_) {
