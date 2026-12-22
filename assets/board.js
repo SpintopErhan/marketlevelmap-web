@@ -3,7 +3,8 @@
      and tablets (touch devices, also in "desktop site" mode) show only the one Mobile board, without tabs.
    - Only the open board is drawn; switching boards closes the tools of the one left.
    - The boards are kept with the account (/api/auth/board, D1) and a copy in this browser ("mlm-board-v1"): the
-     newer copy wins, as the chart drawings do.
+     newer copy wins, as the chart drawings do. A browser without a copy (another device) starts from the example
+     board and takes the account's boards when they come; the example board is never sent until it is changed.
    - The same rules as functions/_shared/board-rules.js: 5 boards, the Mobile mark on one board, 24 cards a board,
      one market heat map a board, 3 live flows in the whole account (one asset and market is one flow, whatever its
      panels and boards) and a flow's panel once a board.
@@ -19,7 +20,7 @@
    (MLMFlowSrc in board.html). */
 (function () {
   "use strict";
-  var KEY = "mlm-board-v1", MAX_BOARDS = 5, MAX_ITEMS = 24, TFS = ["1h", "4h", "1d", "1w"];
+  var KEY = "mlm-board-v1", NEVER = new Date(0).toISOString(), owner = "", fresh = false, MAX_BOARDS = 5, MAX_ITEMS = 24, TFS = ["1h", "4h", "1d", "1w"];
   var WORDS = {
     en: {
       loading: "Loading…", gateGuest: "My board is for members. Sign in to apply.", gatePending: "My board opens once your membership is approved.",
@@ -523,7 +524,7 @@
       { id: uid(), type: "chart", size: "2x2", cfg: { asset: "BTCUSDT", tf: "4h" } },
       { id: uid(), type: "table", size: "2x1", cfg: { group: "crypto" } },
       { id: uid(), type: "heat", size: "2x2", cfg: {} }
-    ] }], updatedAt: new Date().toISOString() };
+    ] }], updatedAt: NEVER }; // never saved: the account's copy always wins over it, and it is not sent until changed
   }
   // The page's own check of the rules (the server checks them again): drops what does not fit instead of failing.
   function clean(d) {
@@ -560,8 +561,9 @@
     boards.forEach(function (b) { b.items = b.items.filter(function (it) { if (it.type !== "flow") return true; var k = flowKey(it.cfg); if (!keys[k] && Object.keys(keys).length >= 3) return false; keys[k] = 1; return true; }); });
     return { v: 1, boards: boards, updatedAt: d.updatedAt || new Date(0).toISOString() };
   }
-  function local() { try { return clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { return null; } }
-  function keepLocal() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  // The browser's copy belongs to the member who saved it: another member signing in on this browser does not get it.
+  function local() { try { var d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && (d.owner === owner || d.owner === undefined) /* copies from before the owner mark are taken */ ? clean(d) : null; } catch (e) { return null; } }
+  function keepLocal() { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ owner: owner }, data))); } catch (e) {} }
   function payload() { return { v: 1, boards: data.boards }; }
   function changed() { data.updatedAt = new Date().toISOString(); keepLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(push, 800); }
   function push() {
@@ -576,8 +578,10 @@
     return fetch("/api/auth/board", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
       if (!b) return;
       var server = b.data ? clean(Object.assign({}, b.data, { updatedAt: b.updatedAt })) : null;
-      if (server && (!data || server.updatedAt > data.updatedAt)) { data = server; keepLocal(); render(); }
-      else if (data && (!server || data.updatedAt > server.updatedAt)) push();
+      // A browser that started from the example board takes the account's boards even when it was changed before they came.
+      var first = fresh; fresh = false;
+      if (server && (first || !data || server.updatedAt > data.updatedAt)) { data = server; keepLocal(); render(); }
+      else if (data && data.updatedAt > NEVER && (!server || data.updatedAt > server.updatedAt)) push();
     }).catch(function () {});
   }
 
@@ -1056,7 +1060,7 @@
   }
   function boot() {
     $("bd-status").hidden = true; $("bd-app").hidden = false;
-    data = local() || defaults();
+    data = local(); fresh = !data; if (fresh) data = defaults();
     render(); pull().then(function () { ready.then(linkAdd); });
     function toggleTools() { setTools(!editing); render(); }
     $("bd-add").addEventListener("click", toggleTools); $("bd-madd").addEventListener("click", toggleTools);
@@ -1078,6 +1082,7 @@
     (window.MLMAccount ? MLMAccount.ready : Promise.resolve(null)).then(function (user) {
       member = !!(user && (user.status === "approved" || user.isAdmin));
       if (!member) { gateUser = user; gate(user); return; }
+      owner = String(user.email || "");
       boot();
     });
   }
