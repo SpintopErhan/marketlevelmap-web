@@ -935,22 +935,29 @@ var LiveChart = (function () {
       });
       shareObserver.observe(container.parentNode);
     }
-    function fitNow() {
+    // force (full-screen changes): resized whatever the table says. Entering full screen the table could already
+    // carry the new size while the chart was still drawn at the old one (seen on the analysis page in Chrome).
+    function fitNow(force) {
       if (destroyed) return;
       // The drawn size is the chart's table (its element stretches with the container whatever is drawn).
       var el = chart.chartElement(), t = el && el.querySelector("table"), w = container.clientWidth, h = container.clientHeight;
-      if (!t || !w || !h || (Math.abs(t.offsetWidth - w) <= 1 && Math.abs(t.offsetHeight - h) <= 1)) return;
+      if (!t || !w || !h || (!force && Math.abs(t.offsetWidth - w) <= 1 && Math.abs(t.offsetHeight - h) <= 1)) return;
       chart.applyOptions({ autoSize: false }); chart.resize(w, h, true); chart.applyOptions({ autoSize: true });
+      if (force && !indWrap.hidden && indBox.clientWidth && indBox.clientHeight) {
+        chart2.applyOptions({ autoSize: false }); chart2.resize(indBox.clientWidth, indBox.clientHeight, true); chart2.applyOptions({ autoSize: true });
+      }
       sizePanes();
     }
-    function scheduleFit() {
+    function scheduleFit(force) {
+      force = force === true;
       fitTimers.forEach(clearTimeout);
-      fitTimers = [60, 300, 800].map(function (ms) { return setTimeout(fitNow, ms); });
+      fitTimers = (force ? [60, 300, 800, 1500] : [60, 300, 800]).map(function (ms) { return setTimeout(function () { fitNow(force); }, ms); });
     }
+    function onFullscreen() { if (indPaneCount > 0) fitHeight(); scheduleFit(true); }
     function onWindowResize() { if (indPaneCount > 0) fitHeight(); scheduleFit(); }
     window.addEventListener("resize", onWindowResize);
     window.addEventListener("orientationchange", scheduleFit);
-    document.addEventListener("fullscreenchange", scheduleFit);
+    document.addEventListener("fullscreenchange", onFullscreen);
     var paneObserver = window.ResizeObserver ? new ResizeObserver(sizePanes) : null;
     if (paneObserver) paneObserver.observe(container);
     var emas = pal().ema.map(function (color) {
@@ -2456,7 +2463,7 @@ var LiveChart = (function () {
         IND_UP.forEach(function (name) { window.removeEventListener(name, indUp); });
         window.removeEventListener("resize", onWindowResize);
         window.removeEventListener("orientationchange", scheduleFit);
-        document.removeEventListener("fullscreenchange", scheduleFit);
+        document.removeEventListener("fullscreenchange", onFullscreen);
         fitTimers.forEach(clearTimeout);
         chart.remove(); chart2.remove(); indWrap.remove(); container.textContent = ""; container.style.height = ""; container.style.removeProperty("--lc-ind");
       }
