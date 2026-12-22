@@ -167,7 +167,8 @@ document.querySelectorAll(".mtabs button").forEach(function(b){b.addEventListene
 function adminTab(){if(window.MLMAccount)MLMAccount.ready.then(function(u){if(u&&u.isAdmin)$("tab-sent").hidden=false})}
 if(window.MLMAccount)adminTab();else document.addEventListener("DOMContentLoaded",adminTab);
 $("read-all").addEventListener("click",function(){markRead(null)});
-fetch("/api/auth/messages",{credentials:"same-origin",cache:"no-store"}).then(function(r){if(r.status===401){show("v-out");return null}return r.json()}).then(function(d){
+/* Signed out (no mlm_li hint cookie, as account.js): the signed-out view at once, without asking the server. */
+if(!/(?:^|;\s*)mlm_li=1/.test(document.cookie))show("v-out");else fetch("/api/auth/messages",{credentials:"same-origin",cache:"no-store"}).then(function(r){if(r.status===401){show("v-out");return null}return r.json()}).then(function(d){
   if(!d)return;list=(d.messages||[]).map(function(t){t.replies=t.replies||[];return t});if(d.replyMax)replyMax=d.replyMax;show("v-list");render();
 }).catch(function(){show("v-out")});
 </script>

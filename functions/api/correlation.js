@@ -42,7 +42,7 @@ export function correlation(a, b, windowSize) {
 async function yahoo(symbol) {
   for (const host of ["query1", "query2"]) {
     try {
-      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=6mo&interval=1d`, { headers: UA });
+      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=6mo&interval=1d`, { headers: UA, signal: AbortSignal.timeout(8000) });
       if (r.ok) { const c = dailyCloses(await r.json()); if (c && Object.keys(c).length) return c; }
     } catch (e) { /* next host */ }
   }
