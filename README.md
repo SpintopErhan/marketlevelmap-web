@@ -303,7 +303,12 @@ cache previews per link, so a link shared before a change keeps its old card for
   `assets/disclaimer.js`, shows a four-paragraph summary with a link to it; its storage key `mlm-disclaimer-v3` shows
   the rewritten notice once more). `tr/kullanici-sozlesmesi/`, `en/terms/` — Terms of use. Rewritten 21 Dec 2026: no
   output carries certainty, data comes from third parties, explanations are compiled from public sources, not
-  advice, everything is free (membership is the only condition), no payment is ever asked. Since 21 Dec 2026 all four are built by `scripts/build-library.mjs` from
+  advice, everything is free (membership is the only condition), no payment is ever asked. Updated 22 Dec 2026
+  after the reorganisation: the features (indicators, footprint, TPO, heat maps, scanner…) are the site's own
+  implementations of widely known methods compiled from public sources and can differ from same-named tools elsewhere;
+  personal boards (kept with the account, deleted with it, limits); the browser's data sources now listed in full
+  (Binance, OKX, Coinbase, Bybit, Bitget, Deribit, Gate; CoinGecko, CoinLore, gold-api.com for market context); the
+  notice window names boards and methods. Since 21 Dec 2026 all four are built by `scripts/build-library.mjs` from
   `content/pages/<id>.yaml` (path, title, description, eyebrow, name, lead per language) and `<id>.<lang>.html` (the
   body), with the library's page shell. Their left menu, in the library's style, lists the four pages, the one being read
   open with its headings under it (21 Dec 2026; the headings were an "On this page" card on the right). Edit those

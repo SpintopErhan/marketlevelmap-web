@@ -7,9 +7,9 @@
       eyebrow:"Important notice",
       title:"Information and Risk Notice",
       body:[
-        "Everything on MarketLevelMap (charts, zones, levels, analyses, indicators, the live flow, alarms and the library) is for general information only. It is not investment advice or a recommendation to buy, sell or hold any asset.",
+        "Everything on MarketLevelMap (charts, zones, levels, analyses, indicators, the live flow, personal boards, alarms and the library) is for general information only. It is not investment advice or a recommendation to buy, sell or hold any asset.",
         "The zones, levels, scenarios and other outputs come from software that applies fixed rules to past data. They carry no certainty and no guarantee of returns; past moves and past analyses do not indicate future results. Analyses reflect the assessment time stated on them and are not updated as the price moves.",
-        "Prices and market data come from third parties (exchanges and data providers) and may be wrong, late or missing. The library and the explanations are compiled from various public sources.",
+        "Prices and market data come from third parties (exchanges and data providers) and may be wrong, late or missing. Indicators and the other tools implement widely known methods; these methods, the library and the explanations are compiled from various public sources.",
         "Every feature is free; the only condition is membership. The site never asks for payment, exchange details or passwords. Trading carries significant risk, including the loss of the entire amount invested; your decisions are your responsibility."
       ],
       accept:"I understand",
@@ -20,9 +20,9 @@
       eyebrow:"Önemli bilgilendirme",
       title:"Bilgilendirme ve Risk Bildirimi",
       body:[
-        "MarketLevelMap’teki her şey (grafikler, bölgeler, seviyeler, analizler, göstergeler, canlı akış, alarmlar ve kütüphane) genel bilgilendirme amaçlıdır. Yatırım tavsiyesi ya da herhangi bir varlığı alma, satma veya tutma önerisi değildir.",
+        "MarketLevelMap’teki her şey (grafikler, bölgeler, seviyeler, analizler, göstergeler, canlı akış, kişisel panolar, alarmlar ve kütüphane) genel bilgilendirme amaçlıdır. Yatırım tavsiyesi ya da herhangi bir varlığı alma, satma veya tutma önerisi değildir.",
         "Bölgeler, seviyeler, senaryolar ve diğer çıktılar, geçmiş veriye sabit kurallar uygulayan bir yazılımdan gelir. Kesinlik ya da getiri garantisi taşımaz; geçmiş hareketler ve geçmiş analizler gelecekteki sonuçların göstergesi değildir. Analizler üzerlerinde yazan değerlendirme zamanını yansıtır, fiyat hareket ettikçe güncellenmez.",
-        "Fiyatlar ve piyasa verileri üçüncü taraf kaynaklardan (borsalar ve veri sağlayıcıları) alınır; hatalı, gecikmeli ya da eksik olabilir. Kütüphane ve açıklamalar kamuya açık çeşitli kaynaklardan derlenmiştir.",
+        "Fiyatlar ve piyasa verileri üçüncü taraf kaynaklardan (borsalar ve veri sağlayıcıları) alınır; hatalı, gecikmeli ya da eksik olabilir. Göstergeler ve diğer araçlar yaygın olarak bilinen yöntemlerin uygulamalarıdır; bu yöntemler, kütüphane ve açıklamalar kamuya açık çeşitli kaynaklardan derlenmiştir.",
         "Bütün özellikler ücretsizdir; tek şart üye olmaktır. Site hiçbir zaman ödeme, borsa bilgisi ya da parola istemez. İşlem yapmak, yatırılan tutarın tamamının kaybı dâhil önemli riskler taşır; kararlarınızın sorumluluğu size aittir."
       ],
       accept:"Anladım",
