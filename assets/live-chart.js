@@ -945,11 +945,13 @@ var LiveChart = (function () {
       // Hidden for one layout, so the canvases are measured again from nothing (their size observers had missed the
       // change on a second entry into full screen: the price pane kept its old picture and the axes stayed blank).
       if (force && el) { el.style.display = "none"; void el.offsetWidth; el.style.display = ""; }
-      chart.applyOptions({ autoSize: false }); chart.resize(w, h, true); chart.applyOptions({ autoSize: true });
+      // A size one pixel narrower first: the chart skips a resize to the size it already has, and only a real change
+      // makes the browser take the new picture.
+      chart.applyOptions({ autoSize: false }); if (force) chart.resize(w - 1, h, true); chart.resize(w, h, true); chart.applyOptions({ autoSize: true });
       if (force && !indWrap.hidden && indBox.clientWidth && indBox.clientHeight) {
-        var el2 = chart2.chartElement(); /* the indicator chart had the same stale picture (seen in Brave) */
+        var el2 = chart2.chartElement(), w2 = indBox.clientWidth, h2 = indBox.clientHeight; /* the indicator chart had the same stale picture (seen in Brave) */
         if (el2) { el2.style.display = "none"; void el2.offsetWidth; el2.style.display = ""; }
-        chart2.applyOptions({ autoSize: false }); chart2.resize(indBox.clientWidth, indBox.clientHeight, true); chart2.applyOptions({ autoSize: true });
+        chart2.applyOptions({ autoSize: false }); chart2.resize(w2 - 1, h2, true); chart2.resize(w2, h2, true); chart2.applyOptions({ autoSize: true });
       }
       sizePanes();
     }
@@ -962,8 +964,12 @@ var LiveChart = (function () {
       list = (force ? [60, 300, 800, 1500] : [60, 300, 800]).map(function (ms) { return setTimeout(function () { fitNow(force); }, ms); });
       if (force) fsTimers = list; else fitTimers = list;
     }
-    function onFullscreen() { if (indPaneCount > 0) fitHeight(); scheduleFit(true); }
-    function onWindowResize() { if (indPaneCount > 0) fitHeight(); scheduleFit(); }
+    // The window can finish growing into full screen (or shrinking out of it) well after the change event, slowly on
+    // some machines: a window resize in full screen or within 5 s of a change starts the full-screen checks again.
+    // Without them the browser could keep showing the chart's old picture, though the canvases were drawn anew.
+    var fsAt = 0;
+    function onFullscreen() { fsAt = Date.now(); if (indPaneCount > 0) fitHeight(); scheduleFit(true); }
+    function onWindowResize() { if (indPaneCount > 0) fitHeight(); scheduleFit(!!document.fullscreenElement || Date.now() - fsAt < 5000); }
     window.addEventListener("resize", onWindowResize);
     window.addEventListener("orientationchange", scheduleFit);
     document.addEventListener("fullscreenchange", onFullscreen);
