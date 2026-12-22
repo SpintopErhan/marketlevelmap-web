@@ -187,13 +187,19 @@ each, for the pair's USDT perpetual, fetched in the browser when turned on, back
 - **Funding rate** (Binance `fundingRate`, else Bybit `funding/history`; every 8 h; a candle shows the mean of the
   fundings paid in it, %).
 - **Long/short ratio** (Bybit `account-ratio`: share of accounts long / short; 1 dashed).
-- **Spot–perp basis** (Binance perp close against the chart's Binance spot close of the same candle, %; when Binance
+- **Spot–perp basis** (Binance perp close against the chart's Binance spot close of the same candle, in basis points
+  as on the live flow page since 22 Dec 2026 (was %); when Binance
   futures is closed, Bybit's linear close, and a small constant offset between the two exchanges is part of it).
 - **Liquidations (Gate)** (Gate `contract_stats`: realized long liquidations below zero, short above, USD per candle;
   Gate's own only, a sample of the market).
 Open interest and long/short stay on Bybit (Binance keeps 30 days of them); Binance has no liquidation history.
 Weeks come from days. A page that fails ends the walk with what came before it. OKX's statistics are not open to
 browsers; nothing for the tokenized stocks. The live flow page keeps its own live derivatives panels.
+Each pane's label names its source once loaded (22 Dec 2026): "Open interest · Bybit", "Funding · Binance" (or
+Bybit), "Long/short · Bybit", "Perp basis · Binance" (or Bybit), "Short/Long liq. · Gate.io sample"; the Delta/CVD
+perp lines "· Binance" or "· OKX". The analysis chart shows one exchange's figures where the live flow page sums its
+venues, so the label says which. (Compared with the live flow panels on 22 Dec 2026: the two answer different
+questions, history per candle here and the live minutes there, so both stay.)
 
 **Members-only indicators** (17 Dec 2026; `IND_PRO` in bulletin.html): Delta / CVD, open interest, funding,
 long/short, spot–perp basis, liquidations, footprint and TPO. Others see them greyed out and locked in the menu with a

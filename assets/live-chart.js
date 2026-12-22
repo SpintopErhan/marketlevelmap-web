@@ -778,7 +778,8 @@ var LiveChart = (function () {
       if (!options.priceFormat || options.priceFormat.type !== "custom") options.priceFormat = localFormat(options.priceFormat);
       var sr = addSeries2Raw(type, options, pane); sr.__c = chart2; return sr;
     };
-    var indSlots = chart2.addSeries(LC.LineSeries, { visible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, 0);
+    // On a scale of its own: on the shared right scale its number format would be used for the first indicator pane.
+    var indSlots = chart2.addSeries(LC.LineSeries, { priceScaleId: "slots", visible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, 0);
     var indSync = false;
     function syncRange(from, to) {
       return function (r) { if (indSync || !r || indWrap.hidden) return; indSync = true; try { to.timeScale().setVisibleLogicalRange(r); } catch (e) {} indSync = false; alignAxes(); };
@@ -1320,13 +1321,16 @@ var LiveChart = (function () {
         }
       }
       indSeries.delta.setData(bars); indSeries.cvd.setData(line);
+      // The perp lines say which exchange they come from (Binance futures, or OKX where it cannot be reached).
+      var fsrc = flowData.futSrc === "binance" ? "Binance" : flowData.futSrc === "okx" ? "OKX" : "", fw = document.documentElement.lang === "tr" ? "vadeli" : "perp";
+      if (fsrc && indSeries.deltaFut.__src !== fsrc) { indSeries.deltaFut.__src = fsrc; indSeries.deltaFut.applyOptions({ title: "Delta " + fw + " · " + fsrc }); indSeries.cvdFut.applyOptions({ title: "CVD " + fw + " · " + fsrc }); }
       indSeries.deltaFut.setData(futBars); indSeries.cvdFut.setData(futLine);
     }
     // ---- Derivatives history (README "Derivatives history") ----
     // The USDT perpetual of the pair on screen, fetched in the browser when a pane is turned on, back DERIV_CANDLES
     // candles. Binance futures (open to browsers, closed in some countries; then Bybit): funding (every 8 h; a candle
     // shows the mean of the fundings in it, in %) and the perp klines for the basis: perp close against the spot close
-    // of the same candle, in %. Bybit (Binance keeps only 30 days of these): open interest (coins, shown in USD at the
+    // of the same candle, in basis points (as on the live flow page). Bybit (Binance keeps only 30 days of these): open interest (coins, shown in USD at the
     // candle's close) and the account long/short ratio (longs / shorts). Gate (open to browsers):
     // realized liquidations in USD per candle, longs below zero, shorts above; Gate's own only, a sample of the market.
     // Binance keeps no liquidation history; OKX's statistics are not open to browsers. Weeks: from days (Bybit, Gate). Each
@@ -1335,7 +1339,8 @@ var LiveChart = (function () {
     function derivWords() {
       var tr = document.documentElement.lang === "tr";
       return { oi: tr ? "Açık pozisyon" : "Open interest", fund: tr ? "Fonlama" : "Funding", lsr: "Long/short",
-        basis: tr ? "Spot-vadeli fark" : "Perp basis", liqLong: tr ? "Long likidasyon" : "Long liq.", liqShort: tr ? "Short likidasyon" : "Short liq." };
+        basis: tr ? "Spot-vadeli fark" : "Perp basis", liqLong: tr ? "Long likidasyon" : "Long liq.", liqShort: tr ? "Short likidasyon" : "Short liq.",
+        sample: tr ? "{src} örneği" : "{src} sample" };
     }
     function getJson(url) { return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
     function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
@@ -1375,8 +1380,8 @@ var LiveChart = (function () {
           list = Array.isArray(list) ? list : [];
           return [list.map(function (x) { return [Number(x.fundingTime) / 1000, Number(x.fundingRate) * 100]; }), list.length ? Number(list[0].fundingTime) : 0];
         });
-      }, derivStart(), 6).then(function (list) { if (!list.length) throw new Error("no binance funding"); return list; })
-        .catch(function () { return loadFundBybit(sym); });
+      }, derivStart(), 6).then(function (list) { if (!list.length) throw new Error("no binance funding"); list.src = "Binance"; return list; })
+        .catch(function () { return loadFundBybit(sym).then(function (l) { l.src = "Bybit"; return l; }); });
     }
     function loadFundBybit(sym) {
       return backPages(function (end) {
@@ -1395,8 +1400,8 @@ var LiveChart = (function () {
       }, derivStart(), 10);
     }
     function loadPerpClose(sym) {
-      return binancePerp(DERIV_CANDLES, 2).then(function (list) { if (!list.length) throw new Error("no binance perp"); return list.map(function (k) { return [k[0], k[1]]; }); })
-        .catch(function () { return loadPerpCloseBybit(sym); });
+      return binancePerp(DERIV_CANDLES, 2).then(function (list) { if (!list.length) throw new Error("no binance perp"); var l = list.map(function (k) { return [k[0], k[1]]; }); l.src = "Binance"; return l; })
+        .catch(function () { return loadPerpCloseBybit(sym).then(function (l) { l.src = "Bybit"; return l; }); });
     }
     function loadPerpCloseBybit(sym) {
       var iv = { "1h": "60", "4h": "240", "1d": "D", "1w": "W" }[state.tf];
@@ -1429,10 +1434,11 @@ var LiveChart = (function () {
       var fresh = derivData.key !== key, data = fresh ? (derivData = { key: key }) : derivData;
       var want = { oi: indPrefs.oi, fund: indPrefs.fund, lsr: indPrefs.lsr, basis: indPrefs.basis, liq: indPrefs.liq };
       var jobs = { oi: loadOi, fund: loadFund, lsr: loadLsr, basis: loadPerpClose, liq: loadLiq };
+      var SRC = { oi: "Bybit", lsr: "Bybit", liq: "Gate.io" }; // the sources with no fallback
       Object.keys(want).forEach(function (k) {
         if (!want[k] || data[k + "Busy"] || (data[k] && !force)) return;
         data[k + "Busy"] = true;
-        jobs[k](k === "liq" ? base : sym).then(function (list) { if (derivData === data) data[k] = list; })
+        jobs[k](k === "liq" ? base : sym).then(function (list) { if (derivData === data) { data[k] = list; data[k + "Src"] = list.src || SRC[k]; } })
           .catch(function () { if (derivData === data && !data[k]) data[k] = []; })
           .then(function () { data[k + "Busy"] = false; if (derivData === data && !destroyed) drawIndicators(); });
       });
@@ -1462,6 +1468,13 @@ var LiveChart = (function () {
       loadDeriv(false);  // starts what is turned on and not loaded yet
       var T = rows.map(function (r) { return r[0]; }), close = {}, P = pal(), d = derivData.key === key ? derivData : {};
       rows.forEach(function (r) { close[r[0]] = r[4]; });
+      // Each pane says where its figures come from (one exchange, not the market; the live flow page sums its venues).
+      var dw = derivWords();
+      [["oi", "oi"], ["fund", "fund"], ["lsr", "lsr"], ["basis", "basis"], ["liqShort", "liq"], ["liqLong", "liq"]].forEach(function (x) {
+        var sr = indSeries[x[0]], src = d[x[1] + "Src"]; if (!sr || !src) return;
+        var title = dw[x[0]] + " · " + (x[1] === "liq" ? dw.sample.replace("{src}", src) : src);
+        if (sr.__title !== title) { sr.__title = title; sr.applyOptions({ title: title }); }
+      });
       var shown = function (t) { return replayAt === null || t <= replayAt; };
       function series(map, fn) { return T.filter(function (t) { return map[t] != null && shown(t); }).map(function (t) { return fn(t, map[t]); }); }
       if (indSeries.oi) { var oi = perCandle(T, d.oi, 1, "last"); indSeries.oi.setData(series(oi, function (t, v) { return { time: t, value: v * close[t] }; })); }
@@ -1473,7 +1486,7 @@ var LiveChart = (function () {
       if (indSeries.lsr) indSeries.lsr.setData(series(perCandle(T, d.lsr, 1, "last"), function (t, v) { return { time: t, value: v }; }));
       if (indSeries.basis) {
         var pc = perCandle(T, d.basis, 1, "last");
-        indSeries.basis.setData(series(pc, function (t, v) { var b = (v / close[t] - 1) * 100; return { time: t, value: b, color: rgba(b >= 0 ? P.upRgb : P.downRgb, 0.7) }; }));
+        indSeries.basis.setData(series(pc, function (t, v) { var b = (v / close[t] - 1) * 10000; return { time: t, value: b, color: rgba(b >= 0 ? P.upRgb : P.downRgb, 0.7) }; }));
       }
       if (indSeries.liqLong) {
         var ll = perCandle(T, d.liq, 1, "sum"), ls = perCandle(T, d.liq, 2, "sum");
@@ -1752,7 +1765,8 @@ var LiveChart = (function () {
         pane++;
       }
       if (indPrefs.basis) {
-        indSeries.basis = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.basis, priceFormat: pct(3) }, pane++);
+        // In basis points, as on the live flow page (1 bp = 0.01%).
+        indSeries.basis = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.basis, priceFormat: { type: "custom", minMove: 0.1, formatter: function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + " bp"; } } }, pane++);
       }
       if (indPrefs.liq) {
         indSeries.liqShort = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqShort, priceFormat: usdShort, color: rgba(pal().upRgb, 0.7) }, pane);
