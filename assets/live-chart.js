@@ -756,6 +756,63 @@ var LiveChart = (function () {
       if (!options.priceFormat || options.priceFormat.type !== "custom") options.priceFormat = localFormat(options.priceFormat);
       return addSeriesRaw(type, options, pane);
     };
+    // Indicator panes (README "Chart indicators"): a second chart under the price chart, in a box that scrolls on its
+    // own (indWrap), so the price chart keeps its height however many indicators are open. It holds an empty slot for
+    // every candle (indSlots), so both charts count the same bars; the visible range, the crosshair and the right
+    // axis width are kept equal. The mouse wheel scrolls the box (it does not zoom there); dragging pans both charts.
+    var indWrap = document.createElement("div"), indBox = document.createElement("div");
+    indWrap.className = "lc-ind"; indWrap.hidden = true;
+    indWrap.style.cssText = "position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-top:1px solid " + frame.rightPriceScale.borderColor;
+    indBox.style.cssText = "position:relative;width:100%"; indWrap.appendChild(indBox);
+    var chart2 = LC.createChart(indBox, {
+      autoSize: true, layout: frame.layout, grid: frame.grid, rightPriceScale: frame.rightPriceScale,
+      timeScale: { visible: false, rightOffset: 12 },
+      crosshair: { mode: LC.CrosshairMode.Normal, horzLine: { visible: false, labelVisible: false } },
+      handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: true },
+      localization: localization()
+    });
+    var addSeries2Raw = chart2.addSeries.bind(chart2);
+    chart2.addSeries = function (type, options, pane) {
+      options = Object.assign({}, options || {});
+      if (!options.priceFormat || options.priceFormat.type !== "custom") options.priceFormat = localFormat(options.priceFormat);
+      var sr = addSeries2Raw(type, options, pane); sr.__c = chart2; return sr;
+    };
+    var indSlots = chart2.addSeries(LC.LineSeries, { visible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, 0);
+    var indSync = false;
+    function syncRange(from, to) {
+      return function (r) { if (indSync || !r || indWrap.hidden) return; indSync = true; try { to.timeScale().setVisibleLogicalRange(r); } catch (e) {} indSync = false; alignAxes(); };
+    }
+    chart.timeScale().subscribeVisibleLogicalRangeChange(syncRange(chart, chart2));
+    chart2.timeScale().subscribeVisibleLogicalRangeChange(syncRange(chart2, chart));
+    var axisFrame = 0;
+    function alignAxes() {
+      if (axisFrame || indWrap.hidden) return;
+      axisFrame = requestAnimationFrame(function () {
+        axisFrame = 0; if (destroyed || indWrap.hidden) return;
+        // The box's scroll bar takes width from the indicator chart: its axis is that much narrower, so the plotting
+        // areas (and the candles) line up.
+        var a = 0, b = 0, sb = Math.max(0, indWrap.offsetWidth - indWrap.clientWidth);
+        try { a = chart.priceScale("right").width(); b = chart2.priceScale("right").width(); } catch (e) { return; }
+        var wv = Math.max(a, b + sb);
+        if (a !== wv || b !== wv - sb) { chart.applyOptions({ rightPriceScale: { minimumWidth: wv } }); chart2.applyOptions({ rightPriceScale: { minimumWidth: Math.max(0, wv - sb) } }); }
+      });
+    }
+    var crossSync = false;
+    function firstIndSeries() { for (var k in indSeries) if (indSeries[k].__c === chart2) return indSeries[k]; return null; }
+    chart.subscribeCrosshairMove(function (p) {
+      if (crossSync || indWrap.hidden) return; crossSync = true;
+      try { var sr = firstIndSeries(); if (p && p.time != null && sr) chart2.setCrosshairPosition(0, p.time, sr); else chart2.clearCrosshairPosition(); } catch (e) {}
+      crossSync = false;
+    });
+    chart2.subscribeCrosshairMove(function (p) {
+      if (crossSync) return; crossSync = true;
+      try {
+        if (p && p.time != null) { var row = null, rows = allRows(); for (var i = rows.length - 1; i >= 0; i--) if (rows[i][0] === p.time) { row = rows[i]; break; } if (row) chart.setCrosshairPosition(row[4], p.time, candles); }
+        else chart.clearCrosshairPosition();
+      } catch (e) {}
+      crossSync = false;
+    });
     // US market session hours (NYSE/Nasdaq, same hours; XNYS calendar) for the tokenized stocks: faint full-height bands over the candles that overlap the session
     // (the short part of the day; nights, weekends and holidays stay plain), with a small "Shaded: US market open" label
     // in the price pane. Off with setSessions(false) (the page's Indicators menu). Nothing for crypto.
@@ -829,9 +886,23 @@ var LiveChart = (function () {
     sizePanes();
     // The stylesheet sets the chart's height; indicator panes are added below it, so it is measured again
     // without the inline height whenever the panes or the window change.
+    // The price chart keeps the height its page gives it. The indicator box shows up to IND_VIEW panes whole and
+    // scrolls for more; its height is published as --lc-ind on the container, so a page that fixes the whole chart's height
+    // (full screen) can leave room for it.
+    var IND_VIEW = 3; // up to three panes show whole, without a scroll bar; more scroll
     function fitHeight() {
       container.style.height = "";
-      if (indPaneCount > 0) container.style.height = (container.clientHeight + indPaneCount * IND_PANE) + "px";
+      var n = indPaneCount, view = n ? Math.round(Math.min(n, IND_VIEW) * IND_PANE) : 0;
+      indWrap.hidden = !n;
+      if (n && !indWrap.parentNode && container.parentNode) container.parentNode.insertBefore(indWrap, container.nextSibling);
+      indWrap.style.height = (view ? view + 1 : 0) + "px"; /* + its 1 px top line */ indBox.style.height = (n * IND_PANE) + "px";
+      container.style.setProperty("--lc-ind", (view ? view + 1 : 0) + "px");
+      if (n) {
+        var ps = chart2.panes();
+        for (var p = 0; p < ps.length; p++) ps[p].setStretchFactor(1);
+        var r = chart.timeScale().getVisibleLogicalRange(); if (r) { indSync = true; try { chart2.timeScale().setVisibleLogicalRange(r); } catch (e) {} indSync = false; }
+        alignAxes();
+      } else { chart.applyOptions({ rightPriceScale: { minimumWidth: 0 } }); }
       sizePanes();
     }
     // autoSize follows the container through a ResizeObserver, but some phone browsers miss the change when the
@@ -1091,7 +1162,7 @@ var LiveChart = (function () {
     function applyPrecision() {
       if (decimals == null) return;
       var format = localFormat({ minMove: Math.pow(10, -decimals) });
-      chart.applyOptions({ localization: localization() });
+      chart.applyOptions({ localization: localization() }); chart2.applyOptions({ localization: localization() });
       candles.applyOptions({ priceFormat: format });
       emas.forEach(function (s) { s.applyOptions({ priceFormat: format }); });
       avwap.applyOptions({ priceFormat: format });
@@ -1615,50 +1686,54 @@ var LiveChart = (function () {
       }
     });
     function layoutIndicators() {
-      Object.keys(indSeries).forEach(function (key) { chart.removeSeries(indSeries[key]); });
+      Object.keys(indSeries).forEach(function (key) { (indSeries[key].__c || chart).removeSeries(indSeries[key]); });
       indSeries = {};
       while (chart.panes().length > 2) chart.removePane(chart.panes().length - 1);
+      while (chart2.panes().length > 1) chart2.removePane(chart2.panes().length - 1);
+      // Pane 0 and 1 are the price and volume panes of the price chart; indicator pane k (from 2) is pane k − 2 of
+      // the indicator chart.
+      var add = function (type, options, p) { return p >= 2 ? chart2.addSeries(type, options, p - 2) : chart.addSeries(type, options, p); };
       var priceFormat = decimals == null ? undefined : { type: "price", precision: decimals, minMove: Math.pow(10, -decimals) };
       var line = function (color, extra) { return Object.assign({ color: color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, extra || {}); };
       if (indPrefs.bb) {
         // Upper gold, middle pink, lower purple (2 px), so the three bands read apart from the EMAs.
         var bb = function (color) { return line(color, Object.assign({ lineWidth: 2 }, priceFormat ? { priceFormat: priceFormat } : {})); };
-        indSeries.bbUpper = chart.addSeries(LC.LineSeries, bb(pal().gold), 0);
-        indSeries.bbMid = chart.addSeries(LC.LineSeries, bb(pal().pink), 0);
-        indSeries.bbLower = chart.addSeries(LC.LineSeries, bb(pal().purple), 0);
+        indSeries.bbUpper = add(LC.LineSeries, bb(pal().gold), 0);
+        indSeries.bbMid = add(LC.LineSeries, bb(pal().pink), 0);
+        indSeries.bbLower = add(LC.LineSeries, bb(pal().purple), 0);
       }
       var pane = 2;
       if (indPrefs.rsi) {
-        indSeries.rsi = chart.addSeries(LC.LineSeries, line(pal().purple, { lineWidth: 1.5, lastValueVisible: true, title: "RSI 14", priceFormat: { type: "price", precision: 1, minMove: 0.1 },
+        indSeries.rsi = add(LC.LineSeries, line(pal().purple, { lineWidth: 1.5, lastValueVisible: true, title: "RSI 14", priceFormat: { type: "price", precision: 1, minMove: 0.1 },
           autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 100 } }; } }), pane++);
         [70, 30].forEach(function (level) { indSeries.rsi.createPriceLine({ price: level, color: pal().guide, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" }); });
       }
       if (indPrefs.srsi) {
         var pct = { type: "price", precision: 1, minMove: 0.1 }, range = function () { return { priceRange: { minValue: 0, maxValue: 100 } }; };
-        indSeries.srsiK = chart.addSeries(LC.LineSeries, line(pal().blue, { lineWidth: 1.5, lastValueVisible: true, title: "Stoch RSI", priceFormat: pct, autoscaleInfoProvider: range }), pane);
-        indSeries.srsiD = chart.addSeries(LC.LineSeries, line(pal().orange, { priceFormat: pct, autoscaleInfoProvider: range }), pane);
+        indSeries.srsiK = add(LC.LineSeries, line(pal().blue, { lineWidth: 1.5, lastValueVisible: true, title: "Stoch RSI", priceFormat: pct, autoscaleInfoProvider: range }), pane);
+        indSeries.srsiD = add(LC.LineSeries, line(pal().orange, { priceFormat: pct, autoscaleInfoProvider: range }), pane);
         [80, 20].forEach(function (level) { indSeries.srsiK.createPriceLine({ price: level, color: pal().guide, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" }); });
         pane++;
       }
       if (indPrefs.macd) {
         var macdFormat = { type: "price", precision: Math.max(2, decimals == null ? 2 : decimals), minMove: Math.pow(10, -Math.max(2, decimals == null ? 2 : decimals)) };
-        indSeries.hist = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: macdFormat }, pane);
-        indSeries.macd = chart.addSeries(LC.LineSeries, line(pal().blue, { lineWidth: 1.5, lastValueVisible: true, title: "MACD 12/26/9", priceFormat: macdFormat }), pane);
-        indSeries.signal = chart.addSeries(LC.LineSeries, line(pal().orange, { priceFormat: macdFormat }), pane);
+        indSeries.hist = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: macdFormat }, pane);
+        indSeries.macd = add(LC.LineSeries, line(pal().blue, { lineWidth: 1.5, lastValueVisible: true, title: "MACD 12/26/9", priceFormat: macdFormat }), pane);
+        indSeries.signal = add(LC.LineSeries, line(pal().orange, { priceFormat: macdFormat }), pane);
         pane++;
       }
-      if (indPrefs.obv) indSeries.obv = chart.addSeries(LC.LineSeries, line(pal().sand, { lineWidth: 1.5, lastValueVisible: true, title: "OBV", priceFormat: { type: "volume" } }), pane++);
+      if (indPrefs.obv) indSeries.obv = add(LC.LineSeries, line(pal().sand, { lineWidth: 1.5, lastValueVisible: true, title: "OBV", priceFormat: { type: "volume" } }), pane++);
       if (indPrefs.cvd) {
         var usd = { type: "custom", minMove: 1, formatter: function (v) {
           var a = Math.abs(v), sign = v < 0 ? "-" : "";
           return sign + (a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M" : a >= 1e3 ? (a / 1e3).toFixed(0) + "K" : a.toFixed(0));
         } };
         var fut = document.documentElement.lang === "tr" ? "vadeli" : "perp";
-        indSeries.delta = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: "Delta spot", priceFormat: usd }, pane);
+        indSeries.delta = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: "Delta spot", priceFormat: usd }, pane);
         // The perp series sit on scales of their own (perp volume is several times spot's), so each line keeps its shape.
-        indSeries.deltaFut = chart.addSeries(LC.LineSeries, line(pal().orange, { lineWidth: 1.5, lastValueVisible: true, title: "Delta " + fut, priceFormat: usd, priceScaleId: "perpDelta" }), pane++);
-        indSeries.cvd = chart.addSeries(LC.LineSeries, line(pal().cyan, { lineWidth: 1.5, lastValueVisible: true, title: "CVD spot", priceFormat: usd }), pane);
-        indSeries.cvdFut = chart.addSeries(LC.LineSeries, line(pal().orange, { lineWidth: 1.5, lastValueVisible: true, title: "CVD " + fut, priceFormat: usd, priceScaleId: "perpCvd" }), pane++);
+        indSeries.deltaFut = add(LC.LineSeries, line(pal().orange, { lineWidth: 1.5, lastValueVisible: true, title: "Delta " + fut, priceFormat: usd, priceScaleId: "perpDelta" }), pane++);
+        indSeries.cvd = add(LC.LineSeries, line(pal().cyan, { lineWidth: 1.5, lastValueVisible: true, title: "CVD spot", priceFormat: usd }), pane);
+        indSeries.cvdFut = add(LC.LineSeries, line(pal().orange, { lineWidth: 1.5, lastValueVisible: true, title: "CVD " + fut, priceFormat: usd, priceScaleId: "perpCvd" }), pane++);
       }
       // Derivatives history (README "Derivatives history"): one pane each, in this order.
       var pct = function (digits) { return { type: "custom", minMove: Math.pow(10, -digits), formatter: function (v) { return (v > 0 ? "+" : "") + v.toFixed(digits) + "%"; } }; };
@@ -1667,27 +1742,27 @@ var LiveChart = (function () {
         return sign + (a >= 1e9 ? (a / 1e9).toFixed(2) + "B" : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 1) + "M" : a >= 1e3 ? (a / 1e3).toFixed(0) + "K" : a.toFixed(0));
       } };
       var dw = derivWords();
-      if (indPrefs.oi) indSeries.oi = chart.addSeries(LC.AreaSeries, { lineColor: pal().blue, topColor: rgba("47,93,124", 0.25), bottomColor: rgba("47,93,124", 0.02), lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, title: dw.oi, priceFormat: usdShort, crosshairMarkerVisible: false }, pane++);
+      if (indPrefs.oi) indSeries.oi = add(LC.AreaSeries, { lineColor: pal().blue, topColor: rgba("47,93,124", 0.25), bottomColor: rgba("47,93,124", 0.02), lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, title: dw.oi, priceFormat: usdShort, crosshairMarkerVisible: false }, pane++);
       if (indPrefs.fund) {
-        indSeries.fund = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.fund, priceFormat: pct(4) }, pane++);
+        indSeries.fund = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.fund, priceFormat: pct(4) }, pane++);
       }
       if (indPrefs.lsr) {
-        indSeries.lsr = chart.addSeries(LC.LineSeries, line(pal().purple, { lineWidth: 1.5, lastValueVisible: true, title: dw.lsr, priceFormat: { type: "price", precision: 2, minMove: 0.01 } }), pane);
+        indSeries.lsr = add(LC.LineSeries, line(pal().purple, { lineWidth: 1.5, lastValueVisible: true, title: dw.lsr, priceFormat: { type: "price", precision: 2, minMove: 0.01 } }), pane);
         indSeries.lsr.createPriceLine({ price: 1, color: pal().guide, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: false, title: "" });
         pane++;
       }
       if (indPrefs.basis) {
-        indSeries.basis = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.basis, priceFormat: pct(3) }, pane++);
+        indSeries.basis = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: true, title: dw.basis, priceFormat: pct(3) }, pane++);
       }
       if (indPrefs.liq) {
-        indSeries.liqShort = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqShort, priceFormat: usdShort, color: rgba(pal().upRgb, 0.7) }, pane);
-        indSeries.liqLong = chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqLong, priceFormat: usdShort, color: rgba(pal().downRgb, 0.7) }, pane++);
+        indSeries.liqShort = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqShort, priceFormat: usdShort, color: rgba(pal().upRgb, 0.7) }, pane);
+        indSeries.liqLong = add(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: dw.liqLong, priceFormat: usdShort, color: rgba(pal().downRgb, 0.7) }, pane++);
       }
       if (cmp) {
-        indSeries.cmpLine = chart.addSeries(LC.LineSeries, line(pal().cmp, Object.assign({ lineWidth: 1.5, autoscaleInfoProvider: function () { return null; } }, priceFormat ? { priceFormat: priceFormat } : {})), 0);
-        indSeries.ratio = chart.addSeries(LC.LineSeries, line(pal().cmp, { lineWidth: 1.5, lastValueVisible: true }), pane++);
+        indSeries.cmpLine = add(LC.LineSeries, line(pal().cmp, Object.assign({ lineWidth: 1.5, autoscaleInfoProvider: function () { return null; } }, priceFormat ? { priceFormat: priceFormat } : {})), 0);
+        indSeries.ratio = add(LC.LineSeries, line(pal().cmp, { lineWidth: 1.5, lastValueVisible: true }), pane++);
       }
-      // The chart grows by one pane height for each indicator pane, so the candles keep their room.
+      // Indicator panes go to the scrolling indicator box (fitHeight); the price chart keeps its height.
       indPaneCount = pane - 2;
       fitHeight();
       drawIndicators();
@@ -1811,7 +1886,8 @@ var LiveChart = (function () {
       cmpLabel.style.top = (legend.offsetHeight + 8) + "px";
       cmpLabel.style.left = (bar && bar.offsetParent ? bar.offsetLeft + bar.offsetWidth + 8 : 8) + "px";
       if (!indSeries.ratio) return;
-      var panes = chart.panes(), idx = indSeries.ratio.getPane().paneIndex(), top = 0;
+      if (ratioLabel.parentNode !== indBox) indBox.appendChild(ratioLabel); // the ratio pane is in the indicator chart
+      var panes = chart2.panes(), idx = indSeries.ratio.getPane().paneIndex(), top = 0;
       for (var p = 0; p < idx; p++) top += panes[p].getHeight() + 1;
       ratioLabel.style.top = (top + 4) + "px";
     }
@@ -1822,17 +1898,17 @@ var LiveChart = (function () {
 
     var divList = [], divShown = true, divSeries = [];
     function drawDivergences() {
-      divSeries.forEach(function (sr) { try { chart.removeSeries(sr); } catch (e) {} }); divSeries = [];
+      divSeries.forEach(function (sr) { try { (sr.__c || chart).removeSeries(sr); } catch (e) {} }); divSeries = [];
       if (!divShown || destroyed) return;
       divList.forEach(function (d) {
         var color = d.type === "bull" ? pal().up : pal().down;
-        function seg(points, pane) {
-          var sr = chart.addSeries(LC.LineSeries, { color: color, lineWidth: 2, lineStyle: LC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, pane);
+        function seg(points, pane, on) {
+          var sr = (on || chart).addSeries(LC.LineSeries, { color: color, lineWidth: 2, lineStyle: LC.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }, pane);
           sr.setData(points); divSeries.push(sr);
         }
         seg([{ time: d.t1, value: d.p1 }, { time: d.t2, value: d.p2 }], 0);
         var target = d.kind === "rsi" ? indSeries.rsi : d.kind === "macd" ? indSeries.macd : null;
-        if (target) { try { seg([{ time: d.t1, value: d.v1 }, { time: d.t2, value: d.v2 }], target.getPane().paneIndex()); } catch (e) {} }
+        if (target) { try { seg([{ time: d.t1, value: d.v1 }, { time: d.t2, value: d.v2 }], target.getPane().paneIndex(), target.__c); } catch (e) {} }
       });
     }
 
@@ -1840,6 +1916,7 @@ var LiveChart = (function () {
       var rows = allRows(), cut = replayAt;
       var shown = function (r) { return cut === null || r[0] <= cut; };
       candles.setData(rows.map(function (r) { return shown(r) ? { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] } : { time: r[0] }; }));
+      indSlots.setData(rows.map(function (r) { return { time: r[0] }; }));
       volume.setData(rows.map(function (r) { return shown(r) ? { time: r[0], value: usdVolume(r), color: rgba(r[4] >= r[1] ? pal().upRgb : pal().downRgb, 0.5) } : { time: r[0] }; }));
       refreshLegend();
       emas.forEach(function (series, i) {
@@ -1856,6 +1933,7 @@ var LiveChart = (function () {
     function drawForming() {
       if (!forming || replayAt !== null) return;
       var up = forming[4] >= forming[1], tone = rgba(up ? pal().upRgb : pal().downRgb, 0.38);
+      indSlots.update({ time: forming[0] });
       candles.update({ time: forming[0], open: forming[1], high: forming[2], low: forming[3], close: forming[4], color: tone, wickColor: tone, borderColor: tone });
       volume.update({ time: forming[0], value: usdVolume(forming), color: rgba(up ? pal().upRgb : pal().downRgb, 0.25) });
       if (sessionList && sessionList.length && sessionShade.data && sessionShade.data.off.length === allRows().length) paintSessions();
@@ -1877,6 +1955,7 @@ var LiveChart = (function () {
       if (last && row[0] <= last[0]) return false;
       var full = withEma(last, row);
       state.tail.push(full);
+      indSlots.update({ time: full[0] });
       if (replayAt !== null) { candles.update({ time: full[0] }); volume.update({ time: full[0] }); return true; }  // replay: an empty slot
       candles.update({ time: full[0], open: full[1], high: full[2], low: full[3], close: full[4] });
       volume.update({ time: full[0], value: usdVolume(full), color: rgba(full[4] >= full[1] ? pal().upRgb : pal().downRgb, 0.5) });
@@ -1969,6 +2048,7 @@ var LiveChart = (function () {
       if (destroyed) return;
       var P = pal(), f = frameOptions();
       chart.applyOptions({ layout: f.layout, grid: f.grid, rightPriceScale: f.rightPriceScale, timeScale: f.timeScale });
+      chart2.applyOptions({ layout: f.layout, grid: f.grid, rightPriceScale: f.rightPriceScale }); indWrap.style.borderTopColor = f.rightPriceScale.borderColor;
       candles.applyOptions({ upColor: P.up, downColor: P.down, wickUpColor: P.up, wickDownColor: P.down });
       emas.forEach(function (series, i) { series.applyOptions({ color: P.ema[i] }); });
       avwap.applyOptions({ color: P.avwap });
@@ -2122,12 +2202,26 @@ var LiveChart = (function () {
       // size { w, h } (CSS px): drawn at that size instead of the container's (a narrow phone chart gives a standard
       // image). Resized, captured and put back in the same task, so nothing changes on screen; the right edge and
       // the candle width are kept, so a wider image shows more candles to the left.
+      // With indicators open, the indicator chart (all of its panes, not only the part scrolled into view) is added
+      // under the price chart.
       screenshot: function (size) {
-        if (!size || !(size.w > 0) || !(size.h > 0)) return chart.takeScreenshot(true, false);
-        var w0 = container.clientWidth, h0 = container.clientHeight;
+        function both() {
+          var top = chart.takeScreenshot(true, false);
+          if (indWrap.hidden) return top;
+          var low = chart2.takeScreenshot(true, false), out = document.createElement("canvas");
+          out.width = top.width; out.height = top.height + low.height;
+          var g = out.getContext("2d"); g.drawImage(top, 0, 0); g.drawImage(low, 0, top.height, top.width, low.height);
+          return out;
+        }
+        if (!size || !(size.w > 0) || !(size.h > 0)) return both();
+        var w0 = container.clientWidth, h0 = container.clientHeight, h2 = indBox.clientHeight;
         chart.applyOptions({ autoSize: false }); chart.resize(size.w, size.h, true);
-        try { return chart.takeScreenshot(true, false); }
-        finally { chart.resize(w0, h0, true); chart.applyOptions({ autoSize: true }); }
+        if (!indWrap.hidden) { chart2.applyOptions({ autoSize: false }); chart2.resize(size.w, h2, true); }
+        try { return both(); }
+        finally {
+          chart.resize(w0, h0, true); chart.applyOptions({ autoSize: true });
+          if (!indWrap.hidden) { chart2.resize(container.clientWidth, h2, true); chart2.applyOptions({ autoSize: true }); }
+        }
       },
       // The last closed candle as drawn (R2 or browser tail): open time (the chart's label) and close time.
       lastClosedCandle: function () {
@@ -2279,7 +2373,7 @@ var LiveChart = (function () {
         if (!liveLine) liveLine = candles.createPriceLine({ price: p, color: pal().live, lineWidth: 1, lineStyle: LC.LineStyle.Dashed, axisLabelVisible: true, title: "" });
         else liveLine.applyOptions({ price: p });
       },
-      setLocale: function () { if (!destroyed) { chart.applyOptions({ localization: localization() }); refreshLegend(); if (cmp) drawIndicators(); if (!sessionNote.hidden) placeSessionNote(); } },
+      setLocale: function () { if (!destroyed) { chart.applyOptions({ localization: localization() }); chart2.applyOptions({ localization: localization() }); refreshLegend(); if (cmp) drawIndicators(); if (!sessionNote.hidden) placeSessionNote(); } },
       // Change timeframe without tearing the chart down. 1H in particular is a lot of candles;
       // rebuilding the widget blanked the panel and redrew it.
       // Also another asset in the same chart (opts.pair, with opts.decimalsFor for its price-axis decimals): the analysis
@@ -2329,6 +2423,7 @@ var LiveChart = (function () {
             // A price scale the viewer dragged or pinched is manual and would keep the previous range (the old asset's
             // prices after an asset switch); every load starts with all price scales fitting their data again.
             chart.panes().forEach(function (pane, i) { try { chart.priceScale("right", i).applyOptions({ autoScale: true }); } catch (e) {} });
+            chart2.panes().forEach(function (pane, i) { try { chart2.priceScale("right", i).applyOptions({ autoScale: true }); } catch (e) {} });
             initialView();
             if (cmp) loadCompare();
             fillTail().then(function () {
@@ -2349,7 +2444,7 @@ var LiveChart = (function () {
         window.removeEventListener("orientationchange", scheduleFit);
         document.removeEventListener("fullscreenchange", scheduleFit);
         fitTimers.forEach(clearTimeout);
-        chart.remove(); container.textContent = ""; container.style.height = "";
+        chart.remove(); chart2.remove(); indWrap.remove(); container.textContent = ""; container.style.height = ""; container.style.removeProperty("--lc-ind");
       }
     };
   }

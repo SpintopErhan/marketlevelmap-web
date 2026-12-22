@@ -1679,8 +1679,18 @@ window opens inside the full-screen element when there is one (only that element
 
 On short screens (at most 560 px high: a phone on its side) full screen is compact: the chart header and the footer
 line are hidden, the controls shrink to one row ending in an exit button ("Tam ekrandan çık"), and the chart takes all
-the height left. Indicator panes keep 130 px each but together never more than 40% of a chart whose height is fixed,
-so the price pane stays readable there.
+the height left, less the indicator box.
+
+Indicator panes (22 Dec 2026): RSI, MACD, OBV, delta/CVD, open interest, funding, long/short, basis, liquidations and
+the comparison ratio are drawn in a second chart under the price chart (`assets/live-chart.js`, `.lc-ind`), 130 px
+a pane, in a box as tall as the panes up to three (no scroll bar) that scrolls on its own from the fourth; the price chart keeps the height its
+page gives it, however many indicators are open. The indicator chart has an empty slot for every candle, so both
+charts count the same bars: the visible range and the crosshair move together, and the right axes are kept so the
+plotting areas line up (the box's scroll bar is taken from the indicator axis). The mouse wheel scrolls the box
+(zooming stays on the price chart, where both charts follow); dragging pans both charts. Wheel zoom on the
+indicators was tried and taken back (22 Dec 2026): the box could then only be scrolled with its scroll bar. The box height is set as `--lc-ind` on the chart, and full screen leaves
+room for it. The downloaded and shared image adds the whole indicator chart (every open pane, also those scrolled out of
+view) under the price chart.
 
 Chart size: autoSize follows the container, but some phone browsers miss the change when the screen turns (the chart
 stayed at its upright width). After a turn, a window resize or a full-screen change the chart is compared with its
