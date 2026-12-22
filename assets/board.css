@@ -110,6 +110,17 @@ main{padding:0 0 70px}
 /* The analysis chart in its own frame */
 .bd-card[data-type=chart] .bd-chart{inset:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .bd-chart-host{position:relative;flex:1 1 auto;min-height:0}
+.bd-sw{display:inline-flex;gap:2px}
+.bd-sw .bd-icon{position:relative}
+.bd-sw .bd-icon[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:1px;right:0;min-width:12px;height:12px;padding:0 2px;border-radius:6px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;line-height:12px;text-align:center}
+.bd-sw .bd-icon[aria-pressed=true]{color:var(--accent)}
+.bd-sw .bd-icon[aria-pressed=false] .cz-slash{display:inline}
+.bd-icon .cz-slash{display:none}
+.bd-icon:disabled{opacity:.35;cursor:default;background:none;color:var(--muted)}
+.bd-icon.on{color:var(--accent)}
+.bd-pop{position:absolute;z-index:20;min-width:200px;max-height:70%;overflow:auto;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.bd-pop .chk{display:flex;align-items:center;gap:8px;margin:0;padding:4px 2px;font-size:13px;cursor:pointer;white-space:nowrap}
+.bd-swatch{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
 .bd-chart .lc-ind{flex:0 0 auto}
 .bd-dlg .bd-inds{margin:0 0 12px;padding:10px 12px 4px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 .bd-dlg .bd-inds legend{padding:0 4px;font-size:13px;font-weight:600}
