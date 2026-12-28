@@ -20,7 +20,6 @@
   function catOf(sym) { return MarketUI.category ? MarketUI.category(sym) : "crypto"; }
   function favs() { try { var v = JSON.parse(localStorage.getItem("mlm-favorites") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function ordered() { var f = favs(); return assets.filter(function (s) { return f.indexOf(s) > -1; }).concat(assets.filter(function (s) { return f.indexOf(s) < 0; })); }
-  function hue(sym) { var base = sym.replace(/(USDT|USDC|FDUSD|BUSD|USD|TRY|EUR)$/, "") || sym, h = 0; for (var i = 0; i < base.length; i++) h = (h * 31 + base.charCodeAt(i)) % 360; return h; }
   function href(sym) { var u = new URL(location.href); u.searchParams.set("asset", sym); u.hash = ""; return u.pathname + u.search; }
   function go(sym) {
     if (sym === current) { closeAll(); return; }
@@ -43,7 +42,7 @@
   function row(sym, isFav) {
     var a = document.createElement("a"); a.className = "ap-row"; a.href = href(sym); a.dataset.sym = sym;
     if (sym === current) a.setAttribute("aria-current", "page");
-    var base = MarketUI.baseOf(sym), ic = document.createElement("span"); ic.className = "ap-ic"; ic.textContent = base.slice(0, 4); ic.style.background = "hsl(" + hue(sym) + " 62% 64%)";
+    var base = MarketUI.baseOf(sym), ic = document.createElement("span"); ic.className = "ap-ic"; ic.setAttribute("aria-hidden", "true"); AssetLogo.paint(ic, sym);
     var nm = document.createElement("span"); nm.className = "ap-nm"; nm.innerHTML = "<b></b><small></small>"; nm.firstChild.textContent = base + (isFav ? " ★" : ""); nm.lastChild.textContent = MarketUI.nameOf(sym) + (catOf(sym) === "stock" ? " · " + w().stockTag : "");
     var pr = document.createElement("span"), ch = document.createElement("span"); pr.className = "ap-pr num"; ch.className = "ap-ch num";
     a.appendChild(ic); a.appendChild(nm); a.appendChild(pr); a.appendChild(ch);

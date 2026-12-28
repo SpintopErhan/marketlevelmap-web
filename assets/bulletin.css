@@ -197,7 +197,8 @@ body{line-height:1.5}
 .asset-title{display:flex;align-items:center;gap:14px;flex:none}
 /* Narrow phones: the price drops under the name instead of pushing the page wider than the screen. */
 @media(max-width:520px){.asset-title{flex:1 1 100%;min-width:0;flex-wrap:wrap;row-gap:8px}.asset-title .head-price{flex:1 1 100%}}
-.asset-icon{flex:none;min-width:44px;height:44px;padding:0 8px;display:grid;place-items:center;border-radius:22px;color:var(--on-accent);font-size:12px;font-weight:700;letter-spacing:-.2px}
+.asset-head h1 .asset-tick{font-family:"Segoe UI",system-ui,sans-serif;color:var(--muted);font-size:14px;font-weight:600;letter-spacing:.2px}
+.asset-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--on-accent);font-size:12px;font-weight:700;letter-spacing:-.2px}
 .asset-head h1{font-size:clamp(28px,3vw,34px);letter-spacing:-.5px;line-height:1}
 .head-price{display:flex;align-items:baseline;text-align:left;transform:translateY(3px)}
 .head-price .big{font-size:30px;font-weight:650;line-height:1}

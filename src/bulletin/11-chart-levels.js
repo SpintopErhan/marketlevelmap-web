@@ -23,10 +23,11 @@
     applyLevelsToChart();
   }
   function paintAssetHead(){
-    document.getElementById("title").textContent=MarketUI.nameOf(asset);
-    var base=MarketUI.baseOf(asset)||asset,hue=0,icon=document.getElementById("asset-icon");
+    var title=document.getElementById("title"),name=MarketUI.nameOf(asset),tick=MarketUI.baseOf(asset);title.textContent=name;
+    if(tick!==name){var small=document.createElement("small");small.className="asset-tick";small.textContent=tick;title.append(" ",small)}
+    AssetLogo.paint(document.getElementById("asset-icon"),asset);
     // Tokenized stocks (README "Tokenized stocks"): what their price is, and what the grey bands on the chart mean.
-    document.getElementById("stock-note").hidden=document.getElementById("stock-short").hidden=!MarketUI.isTokenized(asset);shareWarn();for(var i=0;i<base.length;i++)hue=(hue*31+base.charCodeAt(i))%360;icon.textContent=base;icon.style.background="hsl("+hue+" 62% 64%)";
+    document.getElementById("stock-note").hidden=document.getElementById("stock-short").hidden=!MarketUI.isTokenized(asset);shareWarn();
     document.getElementById("archive-title").textContent=words().archiveTitle.replace("{asset}",asset);
     document.title=asset+" · "+(copy[document.getElementById("lang").value]||copy.en).title;
     var f=document.getElementById("flow-link");if(f){f.hidden=!/USDT$/.test(asset);if(!f.hidden)f.href="flow?asset="+encodeURIComponent(asset)}
