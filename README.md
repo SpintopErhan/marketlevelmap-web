@@ -775,6 +775,22 @@ each with its licence file beside it, byte for byte the npm release (checked wit
 The privacy pages say the chart libraries are served by the site. To update one: put the new release's file next to
 the old with its version in the name, change the path, keep the licence file.
 
+## Asset logos
+
+Since 28 Dec 2026 an asset's round icon is its logo instead of a coloured badge with its ticker: the market table, the
+analysis page's heading, the asset search window and the watchlist. One module draws it (`assets/asset-logo.js`,
+`AssetLogo.paint(element, symbol)`); the file is `assets/coins/<ticker>.svg` with the site's ticker (`BTC.svg`,
+`NVDAc.svg` for a tokenized stock). While the file loads, and for an asset without one, the badge stays, so a new asset
+needs no code: put its file in the folder (square, 24×24 box, background to the edges; the page crops it to a circle).
+The ticker stands beside the name (under it on phones), left out where the name is the ticker.
+
+Sources: web3icons (MIT, `assets/coins/web3icons.LICENSE`) for the crypto assets except HYPE (Hyperliquid's brand kit),
+ENA (ethena.fi) and TAO (Bittensor's media kit; the web3icons file shows another mark); gilbarbara/logos (CC0) for AAPLc,
+GOOGLc, MSFTc, METAc; simple-icons (CC0) for NVDAc, AMDc, MSTRc, SPCXc, TSLAc, ANTc; Bootstrap Icons (MIT,
+`assets/coins/bootstrap-icons.LICENSE`) for AMZNc. DOGE's white background was made gold. The licences cover the
+drawings; the marks belong to their owners. Before the site opens to the public: a line saying so in the footer, and a
+look at the owners' rules (Hyperliquid asks for a ™/® marking).
+
 ## Back to top
 
 `assets/to-top.js` (28 Nov 2026): a round ↑ button at the bottom right that appears once a page has been scrolled
@@ -860,7 +876,7 @@ have an analysis.
 - **Market table:** all of them in today's order (crypto by popularity, PAXG last, then tokenized stocks
   alphabetically); a "With analysis" / "Analizli" filter (the filter row scrolls inside itself on phones). No tags
   beside the names. In the asset cell: star, type (KR / TH, in English CR / TS, the full name as the title, fixed
-  width), badge (all the same width, so the names line up), name. The last two columns are "7 days" (the sparkline;
+  width), logo (see "Asset logos"), name, ticker. The last two columns are "7 days" (the sparkline;
   not on phones) and "Analysis": its icon is there only for assets with an analysis (`tr.no-analysis` hides it; marked
   only when the list of analyses was read); every row still opens the asset's page.
 - **Height:** the table's box is as tall as its header and ten rows (`fitHeight`, measured after the rows and their

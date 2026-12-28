@@ -112,9 +112,7 @@ td{padding:12px 14px;border-top:1px solid var(--line);text-align:right;white-spa
 .asset-cell strong{display:block;font-size:14px;font-weight:600}
 .asset-icon{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--on-accent);font-size:10px;font-weight:700;letter-spacing:-.2px;transform-style:preserve-3d}
 .asset-icon.spin{animation:iconFlip 1.25s cubic-bezier(.33,.02,.2,1) forwards}
-/* Every badge the same width (tickers from BTC to GOOGLc), so the names line up. */
-.asset-icon{width:54px;border-radius:18px}.asset-icon.long{font-size:9px;letter-spacing:-.3px}
-@media(max-width:400px){.asset-cell{gap:6px}.asset-icon{width:46px;height:32px}.asset-icon.long{font-size:8.5px}.type-abbr{width:18px;font-size:9px}}
+@media(max-width:400px){.asset-cell{gap:6px}.asset-icon{width:32px;height:32px;font-size:9px}.type-abbr{width:18px;font-size:9px}}
 .chg{display:inline-block;min-width:68px;padding:3px 8px;border-radius:6px;font-size:13px;text-align:right}
 .chg.up{background:color-mix(in srgb,var(--up) 14%,transparent)}.chg.down{background:color-mix(in srgb,var(--down) 14%,transparent)}
 .asset-cell small{display:block;color:var(--muted);font-size:12px}
@@ -153,7 +151,9 @@ tr.no-analysis .analysis-link{visibility:hidden}
 .lh-tag{padding:0 4px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:9.5px;font-weight:700;vertical-align:1px}
 /* Name and its tags: side by side on wide screens; on phones the tags go under the name, so the first column stays
    narrow and the price columns stay in view. */
-.asset-name{display:inline-flex;align-items:center;gap:6px;min-width:0}.asset-tags{display:inline-flex;gap:4px}.asset-tags:empty{display:none}
+.asset-name{display:inline-flex;align-items:center;gap:6px;min-width:0}.asset-tick{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.2px}.asset-tick:empty{display:none}
+@media(max-width:700px){.asset-name{flex-direction:column;align-items:flex-start;gap:1px}}
+.asset-tags{display:inline-flex;gap:4px}.asset-tags:empty{display:none}
 
 
 /* Market table on the left. This week's events beside it, topic of the week under the events. */
